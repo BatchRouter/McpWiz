@@ -123,7 +123,9 @@ def check_install(path):
     """Unpack the bundle like a host app and list the tools in read-only and write mode."""
     contents = checked_bundle(path)
     manifest = json.loads(contents["manifest.json"])
-    with TemporaryDirectory(prefix="mcpwiz-bundle-") as temp_dir:
+    # Windows on ARM can hold an emulated x64 executable open briefly after it exits, so a failed
+    # temporary-folder cleanup does not fail the check.
+    with TemporaryDirectory(prefix="mcpwiz-bundle-", ignore_cleanup_errors=True) as temp_dir:
         directory = Path(temp_dir).resolve() / "extension"
         # zipfile drops Unix modes on extraction, which also exercises the launcher's chmod fallback.
         with zipfile.ZipFile(path) as bundle:
