@@ -1,34 +1,40 @@
 # McpWiz
 
-McpWiz connects the Wiz command-line tools to a local Model Context Protocol (MCP) client. Scan disk usage, find filenames and inspect archives inside a folder you choose. Enable write tools when you want to copy files or pack and unpack archives. Made by [BatchRouter](https://batchrouter.com).
+Search filenames, scan disk usage and inspect archives from your local Model Context Protocol (MCP) client, inside a workspace you choose. McpWiz is made by [BatchRouter](https://batchrouter.com).
 
-[Website](https://batchrouter.github.io/McpWiz/) · [Downloads](https://github.com/BatchRouter/McpWiz/releases/tag/v0.1.0) · [Client setup](docs/clients.md) · [Tool reference](docs/tools.md)
+[Install](#install) · [Website](https://batchrouter.github.io/McpWiz/) · [Downloads](https://github.com/BatchRouter/McpWiz/releases/tag/v0.1.0) · [Client setup](docs/clients.md) · [Wiz suite](https://batchrouter.github.io/StartWiz/)
+
+![McpWiz calls searchwiz_search in a read-only session and returns notes/meeting-notes.txt.](docs/media/readme.png)
+
+In the generated workspace below, a read-only McpWiz 0.1.0 session calls SearchWiz 0.3.1 with the query `meeting-notes` and finds `notes/meeting-notes.txt`.
 
 ## Install
 
 Install McpWiz and the Wiz command-line tools you plan to use. For the first search below, install SearchWiz. [Wiz installer catalog](https://batchrouter.github.io/StartWiz/) · [Platform downloads, checksums and backend setup](docs/install.md)
 
-**Windows with Scoop** installs `mcpwiz.exe` for your account. Run this in PowerShell with [Scoop](https://scoop.sh/) installed. The release page also provides portable ZIP downloads.
+**Windows x64 and ARM64.** Run this in PowerShell with [Scoop](https://scoop.sh/) installed. It installs `mcpwiz.exe` for your account.
 
 ```powershell
 scoop install https://raw.githubusercontent.com/BatchRouter/StartWiz/main/bucket/mcpwiz.json
 ```
 
-**macOS and Linux** can install the native binary from a POSIX shell with curl, tar and either `shasum` or `sha256sum`. The installer verifies the package checksum and installs the binary for the current user. [Installer checksum instructions](docs/install.md#verify-the-installer)
+The release also provides portable Windows ZIPs. [Download and verify the Windows archives](docs/install.md#windows)
+
+**macOS 12+ on Apple Silicon or Intel and Linux x64 and ARM64 with glibc 2.35+.** Run the installer from a POSIX shell with curl, tar and either `shasum` or `sha256sum`. It selects the native build and verifies its package checksum. [Installer checksum instructions](docs/install.md#verify-the-installer)
 
 ```sh
 installer=$(curl -q -fsSL --proto '=https' --proto-redir '=https' https://github.com/BatchRouter/McpWiz/releases/download/v0.1.0/install.sh) && [ -n "$installer" ] && sh -c "$installer" sh v0.1.0
 ```
 
-Run `mcpwiz --version` to verify the installation. On macOS and Linux, the default installer location is `~/.local/bin/mcpwiz`.
+Run `mcpwiz --version` to check the installation. If the shell cannot find it on macOS or Linux, run `"${XDG_BIN_HOME:-$HOME/.local/bin}/mcpwiz" --version` and add that bin directory to your PATH before the quick start.
 
 ## Quick start
 
-With SearchWiz and Codex CLI installed, create a sample inside your home directory and register the read-only server. Run these commands in a new demo folder.
+Install SearchWiz and Codex CLI for this example. Create a demo workspace inside your home directory and register the local server with read-only tools.
 
 ```sh
-mkdir -p "$HOME/mcpwiz-demo"
-touch "$HOME/mcpwiz-demo/meeting-notes.txt"
+mkdir -p "$HOME/mcpwiz-demo/notes"
+touch "$HOME/mcpwiz-demo/notes/meeting-notes.txt"
 codex mcp add mcpwiz -- "$(command -v mcpwiz)" --root "$HOME/mcpwiz-demo"
 codex mcp list
 ```
@@ -36,13 +42,14 @@ codex mcp list
 On Windows, use PowerShell.
 
 ```powershell
-$demo = New-Item -ItemType Directory -Force (Join-Path $env:USERPROFILE 'mcpwiz-demo')
-New-Item -ItemType File -Path (Join-Path $demo.FullName 'meeting-notes.txt')
-codex mcp add mcpwiz -- (Get-Command mcpwiz).Source --root $demo.FullName
+$demo = Join-Path $env:USERPROFILE 'mcpwiz-demo'
+$notes = New-Item -ItemType Directory -Force (Join-Path $demo 'notes')
+New-Item -ItemType File -Path (Join-Path $notes.FullName 'meeting-notes.txt')
+codex mcp add mcpwiz -- (Get-Command mcpwiz).Source --root $demo
 codex mcp list
 ```
 
-Open a new Codex session, enter `/mcp` to check the connection, and ask “Use McpWiz to find filenames containing `meeting-notes` in the workspace.” The result includes `meeting-notes.txt` as a workspace-relative path. [Claude Desktop, manual configuration and troubleshooting](docs/clients.md)
+Open a new Codex session, enter `/mcp` to check the connection, and ask “Use McpWiz to find filenames containing `meeting-notes` in the workspace.” The result includes `notes/meeting-notes.txt` as a workspace-relative path. [Claude Desktop, manual configuration and troubleshooting](docs/clients.md)
 
 ## Features
 
@@ -55,13 +62,15 @@ Open a new Codex session, enter `/mcp` to check the connection, and ask “Use M
 | Copy a file or directory to a new path | CopyWiz | `copywiz_copy` |
 | Create and extract archives at new paths | ZipWiz | `zipwiz_create`, `zipwiz_extract` |
 
-Point `--root` at an existing workspace. The server exposes read-only tools by default. Launch it with `--allow-write` to expose copy, archive creation and extraction in a trusted workspace. [Tool arguments, format limits and example workflows](docs/tools.md) · [How the local bridge works](docs/design.md)
+Point `--root` at an existing workspace. McpWiz starts locally, passes validated paths to the installed Wiz executables and returns results through the client. Use `wiz_status` to see which executables it found. Search builds a temporary index for the requested subtree.
+
+The server exposes read-only tools by default. Launch with `--allow-write` in a trusted workspace to expose copy, archive creation and extraction. Write tools require new destination paths. [Tool arguments, format limits and example workflows](docs/tools.md) · [Workspace model and operation limits](docs/design.md)
 
 ## Research and benchmarks
 
-The design uses published Wiz CLI interfaces as its reference for scan, search, copy and archive behavior. The verification plan covers MCP startup, the tool inventory, the workspace boundary and operations on small fixture trees and archives. [Design and verification](docs/design.md)
+The design uses published Wiz CLI interfaces for scan, search, copy and archive behavior. The stdio test connects through the MCP Python SDK, verifies pinned release packages and checks generated fixtures against expected scan totals, matching paths and restored bytes. It also checks read-only discovery, missing backends and refusals outside the workspace. [Run the stdio integration tests](tests/e2e/README.md) · [Design and verification](docs/design.md)
 
-McpWiz publishes functional checks. The Wiz tools have their own performance measurements for their respective workloads. [Suite research and benchmarks](https://batchrouter.github.io/CoreWiz/#research)
+The published McpWiz evidence covers functional checks. For transfer speed and compression measurements, see the studies for the underlying Wiz tools. [Suite research and benchmarks](https://batchrouter.github.io/CoreWiz/#research)
 
 ## Build from source
 
@@ -84,7 +93,9 @@ The build produces `target/release/mcpwiz` on macOS and Linux and `target/releas
 
 ## The Wiz family
 
-SpaceWiz surveys disk usage, SearchWiz finds files by name, CopyWiz handles file transfers and ZipWiz manages archives. McpWiz lets a local MCP client call those tools from a configured workspace. StartWiz is the installer catalog. CoreWiz provides shared components and guidance for the suite. [StartWiz](https://batchrouter.github.io/StartWiz/) · [CoreWiz](https://github.com/BatchRouter/CoreWiz) · [BatchRouter](https://batchrouter.com)
+[SpaceWiz](https://batchrouter.github.io/SpaceWiz/) surveys disk usage, [SearchWiz](https://batchrouter.github.io/SearchWiz/) finds files by name, [CopyWiz](https://batchrouter.github.io/CopyWiz/) handles file transfers and [ZipWiz](https://batchrouter.github.io/ZipWiz/) manages archives. McpWiz lets a local MCP client call those tools from a configured workspace.
+
+[StartWiz](https://batchrouter.github.io/StartWiz/) is the installer catalog. [CoreWiz](https://batchrouter.github.io/CoreWiz/) publishes shared code, documentation and research.
 
 ## License
 

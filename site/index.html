@@ -4,43 +4,90 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0c1421">
-  <meta name="description" content="Connect SpaceWiz, SearchWiz, CopyWiz and ZipWiz to a local MCP client on Windows, macOS or Linux.">
-  <link rel="canonical" href="https://batchrouter.github.io/McpWiz/">
   <link rel="icon" type="image/png" href="assets/mcpwiz.png">
   <link rel="apple-touch-icon" href="assets/mcpwiz.png">
   <link rel="stylesheet" href="assets/site.css">
   <script src="assets/site.js" defer></script>
+  <!-- wiz:assets -->
+  <link rel="stylesheet" href="./assets/wiz-shell.css">
+  <!-- /wiz:assets -->
+  <!-- wiz:seo -->
+  <title>McpWiz | Local MCP Server for the Wiz File Tools</title>
+  <meta name="description" content="Connect the Wiz file tools to a local MCP client. Inspect disk usage, find files and read archives in a chosen workspace with read-only defaults.">
+  <link rel="canonical" href="https://batchrouter.github.io/McpWiz/">
+  <meta name="robots" content="max-image-preview:large">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="McpWiz">
-  <meta property="og:title" content="McpWiz | Connect the Wiz tools to your MCP client">
-  <meta property="og:description" content="Find files, scan disk usage and work with archives from a local MCP client.">
+  <meta property="og:title" content="McpWiz | Local MCP Server for the Wiz File Tools">
+  <meta property="og:description" content="Connect the Wiz file tools to a local MCP client. Inspect disk usage, find files and read archives in a chosen workspace with read-only defaults.">
   <meta property="og:url" content="https://batchrouter.github.io/McpWiz/">
   <meta property="og:image" content="https://batchrouter.github.io/McpWiz/assets/social-card.png">
-  <meta property="og:image:alt" content="McpWiz by BatchRouter. Connect the Wiz tools to your MCP client.">
+  <meta property="og:image:type" content="image/png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="McpWiz connects a local MCP client to the Wiz file tools in a workspace. The tools are read-only by default.">
   <meta name="twitter:card" content="summary_large_image">
-  <title>McpWiz | Local MCP for the Wiz tools</title>
+  <meta name="twitter:title" content="McpWiz | Local MCP Server for the Wiz File Tools">
+  <meta name="twitter:description" content="Connect the Wiz file tools to a local MCP client. Inspect disk usage, find files and read archives in a chosen workspace with read-only defaults.">
+  <meta name="twitter:image" content="https://batchrouter.github.io/McpWiz/assets/social-card.png">
+  <meta name="twitter:image:alt" content="McpWiz connects a local MCP client to the Wiz file tools in a workspace. The tools are read-only by default.">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "url": "https://batchrouter.github.io/McpWiz/",
+    "description": "Connect the Wiz file tools to a local MCP client. Inspect disk usage, find files and read archives in a chosen workspace with read-only defaults.",
+    "publisher": {
+      "@type": "Organization",
+      "name": "BatchRouter",
+      "url": "https://batchrouter.com/"
+    },
+    "name": "McpWiz",
+    "image": "https://batchrouter.github.io/McpWiz/assets/social-card.png",
+    "applicationCategory": "UtilitiesApplication",
+    "operatingSystem": [
+      "Windows",
+      "macOS",
+      "Linux"
+    ],
+    "offers": {
+      "@type": "Offer",
+      "price": 0
+    }
+  }
+  </script>
+  <!-- /wiz:seo -->
 </head>
 <body>
-  <a class="skip" href="#main">Skip to content</a>
-  <header class="masthead">
-    <nav class="shell nav-inner" aria-label="Main navigation">
-      <a class="brand" href="./"><img src="assets/mcpwiz.png" width="38" height="38" alt="">McpWiz</a>
-      <div class="nav-links">
-        <a href="#tools">Tools</a>
-        <a href="#connect">Client setup</a>
-        <a href="https://github.com/BatchRouter/McpWiz">Source</a>
-        <a class="nav-action" href="#install">Install</a>
+  <!-- wiz:header -->
+  <header class="wiz-chrome wiz-header" data-wiz-product="mcpwiz">
+    <a class="wiz-skip" href="#main">Skip to content</a>
+    <nav class="wiz-frame wiz-nav" aria-label="Main navigation">
+      <a class="wiz-brand" href="./">
+        <img src="./assets/mcpwiz.png" width="32" height="32" alt="">
+        <span>McpWiz</span>
+      </a>
+      <div class="wiz-nav-links">
+        <a href="https://batchrouter.github.io/StartWiz/#downloads">Wiz tools</a>
+        <a href="https://github.com/BatchRouter/McpWiz/blob/main/docs/clients.md">Docs</a>
+        <a href="https://github.com/BatchRouter/McpWiz">GitHub</a>
+        <a class="wiz-action" href="#install">Install</a>
       </div>
     </nav>
   </header>
+  <!-- /wiz:header -->
 
   <main id="main" tabindex="-1">
+    <nav class="shell product-nav" aria-label="On this page">
+      <a href="#how-it-works">Workspace access</a>
+      <a href="#tools">Available tools</a>
+      <a href="#install">Platform downloads</a>
+      <a href="#connect">Client setup</a>
+    </nav>
     <section class="hero shell" aria-labelledby="hero-title">
       <div class="hero-copy">
-        <h1 id="hero-title">Your Wiz tools,<br> <em>in your MCP client.</em></h1>
-        <p class="intro">Find filenames, scan disk usage and inspect archives from one folder you choose. Read-only access is the default.</p>
+        <h1 id="hero-title">Wiz file tools, <em>inside your MCP client.</em></h1>
+        <p class="intro">Find filenames, scan disk usage and inspect archives from a local Model Context Protocol client. Choose a workspace folder and start with read-only tools.</p>
         <div class="actions">
           <a class="button primary" href="#install">Install McpWiz <span aria-hidden="true">↓</span></a>
           <a class="text-link" href="#connect">Connect a client <span aria-hidden="true">↗</span></a>
@@ -48,6 +95,7 @@
         <p class="platform-note">Windows, macOS and Linux · x64 and ARM64</p>
       </div>
       <figure class="example">
+        <div class="example-context"><strong>Filename search</strong><span>Read-only</span></div>
         <div class="example-route" role="group" aria-label="The MCP client calls McpWiz, which runs SearchWiz">
           <span>MCP client</span><span class="route-arrow" aria-hidden="true">→</span>
           <strong><img src="assets/mcpwiz.png" width="25" height="25" alt="">McpWiz</strong><span class="route-arrow" aria-hidden="true">→</span>
@@ -68,19 +116,19 @@
             <code>notes/meeting-notes.txt</code>
           </div>
         </div>
-        <figcaption>Example search in a local workspace.</figcaption>
+        <figcaption>Result excerpt from McpWiz 0.1.0 using SearchWiz 0.3.1 in a generated workspace.</figcaption>
       </figure>
     </section>
 
     <section class="working section shell" id="how-it-works" aria-labelledby="working-title">
       <div class="section-head">
-        <h2 id="working-title">One folder per connection</h2>
-        <p>The client starts McpWiz as a local stdio process. McpWiz validates the workspace paths, runs the matching Wiz command and returns the result to the client.</p>
+        <h2 id="working-title">One workspace, read-only by default</h2>
+        <p>Your client starts McpWiz locally over standard input and output. McpWiz checks the requested paths against the workspace, runs the selected Wiz CLI and returns the result.</p>
       </div>
       <div class="workflow">
         <article>
           <h3>Choose a workspace</h3>
-          <p>Point <code>--root</code> at an existing folder. Enter tool paths relative to that workspace.</p>
+          <p>Point <code>--root</code> at an existing folder. Supply paths relative to it, such as <code>notes/meeting-notes.txt</code>.</p>
         </article>
         <article>
           <h3>Check your backends</h3>
@@ -88,7 +136,7 @@
         </article>
         <article>
           <h3>Opt in to writes</h3>
-          <p>Use <code>--allow-write</code> in a trusted folder to copy, pack and unpack to new paths.</p>
+          <p>Use <code>--allow-write</code> in a trusted folder to copy, pack and unpack to new paths. Writes refuse to replace an existing destination.</p>
         </article>
       </div>
       <a class="text-link" href="https://github.com/BatchRouter/McpWiz/blob/main/docs/design.md">Read the design and verification guide <span aria-hidden="true">↗</span></a>
@@ -133,8 +181,8 @@
 
     <section class="section shell" id="install" aria-labelledby="install-title">
       <div class="section-head">
-        <h2 id="install-title">Install McpWiz 0.1.0</h2>
-        <p>Use a portable download or a terminal install. Get the matching backend CLIs from <a href="https://batchrouter.github.io/StartWiz/">StartWiz</a>.</p>
+        <h2 id="install-title">Install McpWiz</h2>
+        <p>Install McpWiz 0.1.0 on the machine that runs your MCP client. Get the CLI for each tool you need from <a href="https://batchrouter.github.io/StartWiz/">StartWiz</a>.</p>
       </div>
       <div class="install-grid">
         <article class="panel">
@@ -154,7 +202,7 @@
         </article>
         <article class="panel">
           <h3>macOS and Linux</h3>
-          <p>In a POSIX shell with curl, tar and <code>sha256sum</code> or <code>shasum</code>, the installer verifies the native package and puts the binary in <code>~/.local/bin</code> by default.</p>
+          <p>The installer checks the downloaded package and installs to <code>~/.local/bin</code> by default. Use a shell with curl, tar and <code>sha256sum</code> or <code>shasum</code> on macOS 12+ or Linux with glibc 2.35+.</p>
           <ul class="download-list">
             <li><a href="https://github.com/BatchRouter/McpWiz/releases/download/v0.1.0/mcpwiz-0.1.0-aarch64-apple-darwin.tar.gz">macOS Apple Silicon</a></li>
             <li><a href="https://github.com/BatchRouter/McpWiz/releases/download/v0.1.0/mcpwiz-0.1.0-x86_64-apple-darwin.tar.gz">macOS Intel</a></li>
@@ -183,8 +231,10 @@
         <div class="install-grid">
           <article class="panel">
             <div class="command-head"><h3>Codex CLI</h3><button type="button" class="copy" data-copy="codex-command" aria-label="Copy Codex configuration command" hidden>Copy</button></div>
-            <p>Register the local process. Replace the sample paths with yours and start a new session.</p>
-            <pre id="codex-command"><code>codex mcp add mcpwiz -- /home/sam/.local/bin/mcpwiz --root /home/sam/mcpwiz-demo
+            <p>Install SearchWiz for the first search. Register the server from a POSIX shell and start a new session. <a href="https://github.com/BatchRouter/McpWiz/blob/main/docs/clients.md#codex">PowerShell setup</a></p>
+            <pre id="codex-command"><code>mkdir -p "$HOME/mcpwiz-demo/notes"
+touch "$HOME/mcpwiz-demo/notes/meeting-notes.txt"
+codex mcp add mcpwiz -- "$(command -v mcpwiz)" --root "$HOME/mcpwiz-demo"
 codex mcp list</code></pre>
           </article>
           <article class="panel">
@@ -202,23 +252,51 @@ codex mcp list</code></pre>
         </div>
         <div class="first-call">
           <h3>Ask for a filename</h3>
-          <p>With SearchWiz installed, put a sample <code>meeting-notes.txt</code> inside your workspace. Ask your client “Use McpWiz to find filenames containing <code>meeting-notes</code>.”</p>
+          <p>Put a sample file at <code>notes/meeting-notes.txt</code> inside your workspace if you used the manual setup. Open a new client session and ask “Use McpWiz to find filenames containing <code>meeting-notes</code>.” Matches come back as workspace-relative paths.</p>
           <a class="text-link" href="https://github.com/BatchRouter/McpWiz/blob/main/docs/clients.md">Full client setup and troubleshooting <span aria-hidden="true">↗</span></a>
         </div>
       </div>
     </section>
+    <section class="section shell verification" aria-labelledby="verification-title">
+      <div class="section-head">
+        <h2 id="verification-title">Tested with the released tools</h2>
+        <p>The stdio tests use public backend binaries and disposable fixtures to check filename matches, scan totals, archive integrity, restored bytes and workspace limits.</p>
+      </div>
+      <p class="related"><a href="https://github.com/BatchRouter/McpWiz/tree/main/tests/e2e">Run the integration tests</a><a href="https://batchrouter.github.io/CoreWiz/#research">Explore Wiz tool benchmarks</a></p>
+    </section>
   </main>
 
-  <footer class="shell footer">
-    <a class="brand" href="./"><img src="assets/mcpwiz.png" width="34" height="34" alt="">McpWiz</a>
-    <nav aria-label="Related links">
-      <a href="https://batchrouter.github.io/StartWiz/">StartWiz</a>
-      <a href="https://github.com/BatchRouter/CoreWiz">CoreWiz</a>
-      <a href="https://github.com/BatchRouter/McpWiz/issues">Report an issue</a>
-      <a href="https://github.com/BatchRouter/McpWiz/blob/main/LICENSE">Apache-2.0</a>
-    </nav>
-    <p>Made by <a href="https://batchrouter.com">BatchRouter</a>.</p>
+  <!-- wiz:footer -->
+  <footer class="wiz-chrome wiz-footer" data-wiz-product="mcpwiz">
+    <div class="wiz-frame wiz-footer-inner">
+      <div class="wiz-footer-identity">
+        <a class="wiz-footer-home" href="https://batchrouter.github.io/StartWiz/#downloads">Wiz tools</a>
+        <p>Made by <a href="https://batchrouter.com">BatchRouter</a></p>
+      </div>
+      <div class="wiz-footer-nav">
+        <nav aria-label="Wiz projects">
+          <ul class="wiz-footer-list" role="list">
+            <li><a href="https://batchrouter.github.io/StartWiz/">StartWiz</a></li>
+            <li><a href="https://batchrouter.github.io/SpaceWiz/">SpaceWiz</a></li>
+            <li><a href="https://batchrouter.github.io/SearchWiz/">SearchWiz</a></li>
+            <li><a href="https://batchrouter.github.io/CopyWiz/">CopyWiz</a></li>
+            <li><a href="https://batchrouter.github.io/ZipWiz/">ZipWiz</a></li>
+            <li><a href="https://batchrouter.github.io/McpWiz/" aria-current="page">McpWiz</a></li>
+            <li><a href="https://batchrouter.github.io/CoreWiz/">CoreWiz</a></li>
+          </ul>
+        </nav>
+        <nav class="wiz-project-links" aria-label="Project links">
+          <ul class="wiz-footer-list" role="list">
+            <li><a href="https://github.com/BatchRouter/McpWiz">Source</a></li>
+            <li><a href="https://github.com/BatchRouter/McpWiz/issues">Report an issue</a></li>
+            <li><a href="https://github.com/BatchRouter/McpWiz/blob/main/LICENSE">License</a></li>
+            <li><a href="./sitemap.xml">Sitemap</a></li>
+          </ul>
+        </nav>
+      </div>
+    </div>
   </footer>
+  <!-- /wiz:footer -->
   <div class="sr-only" role="status" id="copy-status"></div>
 </body>
 </html>
