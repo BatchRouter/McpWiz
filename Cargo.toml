@@ -1,0 +1,27 @@
+[package]
+name = "mcpwiz"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.88"
+description = "A local Model Context Protocol server for the Wiz file tools over stdio"
+license = "Apache-2.0"
+repository = "https://github.com/BatchRouter/McpWiz"
+homepage = "https://batchrouter.github.io/McpWiz/"
+categories = ["command-line-utilities", "filesystem"]
+
+[dependencies]
+clap = { version = "4.5", features = ["derive"] }
+rmcp = { version = "3.13", default-features = false, features = ["server", "transport-io"] }
+same-file = "1"
+schemars = "1"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tempfile = "3"
+tokio = { version = "1", features = ["io-util", "macros", "process", "rt-multi-thread", "sync", "time"] }
+tokio-util = "0.7"
+
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_Security", "Win32_Storage_FileSystem", "Win32_System_Diagnostics_ToolHelp", "Win32_System_JobObjects", "Win32_System_Threading"] }
