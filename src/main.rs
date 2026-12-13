@@ -17,7 +17,16 @@ struct Cli {
     root: PathBuf,
 
     /// Expose tools that create new workspace files and directories.
-    #[arg(long)]
+    /// `--allow-write=false` keeps the read-only default for launchers that always pass a value.
+    #[arg(
+        long,
+        value_name = "BOOL",
+        num_args = 0..=1,
+        require_equals = true,
+        default_value_t = false,
+        default_missing_value = "true",
+        action = clap::ArgAction::Set
+    )]
     allow_write: bool,
 
     /// Time limit per backend process or recursive input check (1–3,600).
