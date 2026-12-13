@@ -29,6 +29,8 @@ TARGETS = (
 NOTICES = "THIRD_PARTY_NOTICES.md"
 RUST_COPYRIGHT = "RUST-COPYRIGHT.html"
 CHECKSUMS = "SHA256SUMS"
+BUNDLE_MANIFEST = ROOT / "packaging/mcpb/manifest.json"
+REGISTRY_ENTRY = ROOT / "server.json"
 CRATES_IO = "registry+https://github.com/rust-lang/crates.io-index"
 
 
@@ -50,8 +52,22 @@ def asset_name(version, target):
     return f"mcpwiz-{version}-{target}.{extension}"
 
 
+def bundle_name(version):
+    return f"mcpwiz-{version}.mcpb"
+
+
 def asset_names(version):
-    return {asset_name(version, target) for target in TARGETS} | {"install.sh", CHECKSUMS}
+    return {asset_name(version, target) for target in TARGETS} | {bundle_name(version), "install.sh", CHECKSUMS}
+
+
+def check_metadata_versions(version):
+    """The bundle manifest and MCP Registry entry are released with the Cargo version."""
+    bundle = json.loads(BUNDLE_MANIFEST.read_text(encoding="utf-8"))
+    registry = json.loads(REGISTRY_ENTRY.read_text(encoding="utf-8"))
+    identifiers = [package.get("identifier") for package in registry.get("packages", [])]
+    url = f"https://github.com/BatchRouter/McpWiz/releases/download/v{version}/{bundle_name(version)}"
+    if bundle.get("version") != version or registry.get("version") != version or identifiers != [url]:
+        raise ValueError(f"packaging/mcpb/manifest.json and server.json must describe McpWiz {version} and {url}")
 
 
 def license_files(package, folder):
@@ -193,12 +209,15 @@ def assemble_release(dist):
     archives = {asset_name(version, target): target for target in TARGETS}
     entries = list(dist.iterdir())
     present = {path.name for path in entries}
-    if not archives.keys() <= present <= asset_names(version) or any(
+    required = archives.keys() | {bundle_name(version)}
+    if not required <= present <= asset_names(version) or any(
         path.is_symlink() or not path.is_file() for path in entries
     ):
-        raise ValueError(f"Expected all six native archives and only release files, found {sorted(present)}")
+        raise ValueError(f"Expected all six native archives, the MCP Bundle and only release files, found {sorted(present)}")
     for name, target in archives.items():
         checked_contents(dist / name, target)
+    from mcpb import checked_bundle
+    checked_bundle(dist / bundle_name(version), dist)
     shutil.copyfile(ROOT / "install.sh", dist / "install.sh")
     digests = {name: sha256sum(dist / name) for name in asset_names(version) - {CHECKSUMS}}
     (dist / CHECKSUMS).write_bytes(checksum_manifest(digests))
@@ -218,6 +237,7 @@ def main():
     args = parser.parse_args()
     if args.command == "version":
         value = manifest_version()
+        check_metadata_versions(value)
         if args.tag and args.tag != "v" + value:
             parser.error(f"Release tag {args.tag!r} does not match Cargo version {value}")
         print(value)

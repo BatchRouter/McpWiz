@@ -2,7 +2,7 @@
 
 Search filenames, scan disk usage and inspect archives from your local Model Context Protocol (MCP) client, inside a workspace you choose. McpWiz is made by [BatchRouter](https://batchrouter.com).
 
-[Install](#install) · [Website](https://batchrouter.github.io/McpWiz/) · [Downloads](https://github.com/BatchRouter/McpWiz/releases/tag/v0.1.0) · [Client setup](docs/clients.md) · [Wiz suite](https://batchrouter.github.io/StartWiz/)
+[Install](#install) · [Website](https://batchrouter.github.io/McpWiz/) · [Downloads](https://github.com/BatchRouter/McpWiz/releases/tag/v0.1.1) · [Client setup](docs/clients.md) · [Wiz suite](https://batchrouter.github.io/StartWiz/)
 
 ![McpWiz calls searchwiz_search in a read-only session and returns notes/meeting-notes.txt.](docs/media/readme.png)
 
@@ -23,7 +23,7 @@ The release also provides portable Windows ZIPs. [Download and verify the Window
 **macOS 12+ on Apple Silicon or Intel and Linux x64 and ARM64 with glibc 2.35+.** Run the installer from a POSIX shell with curl, tar and either `shasum` or `sha256sum`. It selects the native build and verifies its package checksum. [Installer checksum instructions](docs/install.md#verify-the-installer)
 
 ```sh
-installer=$(curl -q -fsSL --proto '=https' --proto-redir '=https' https://github.com/BatchRouter/McpWiz/releases/download/v0.1.0/install.sh) && [ -n "$installer" ] && sh -c "$installer" sh v0.1.0
+installer=$(curl -q -fsSL --proto '=https' --proto-redir '=https' https://github.com/BatchRouter/McpWiz/releases/download/v0.1.1/install.sh) && [ -n "$installer" ] && sh -c "$installer" sh v0.1.1
 ```
 
 Run `mcpwiz --version` to check the installation. If the shell cannot find it on macOS or Linux, run `"${XDG_BIN_HOME:-$HOME/.local/bin}/mcpwiz" --version` and add that bin directory to your PATH before the quick start.
@@ -48,6 +48,8 @@ New-Item -ItemType File -Path (Join-Path $notes.FullName 'meeting-notes.txt')
 codex mcp add mcpwiz -- (Get-Command mcpwiz).Source --root $demo
 codex mcp list
 ```
+
+**Claude Desktop.** Download `mcpwiz-0.1.1.mcpb` from the [release](https://github.com/BatchRouter/McpWiz/releases/tag/v0.1.1), double-click it and choose your workspace folder. [Install the MCP Bundle](docs/clients.md#install-the-mcp-bundle)
 
 Open a new Codex session, enter `/mcp` to check the connection, and ask “Use McpWiz to find filenames containing `meeting-notes` in the workspace.” The result includes `notes/meeting-notes.txt` as a workspace-relative path. [Claude Desktop, manual configuration and troubleshooting](docs/clients.md)
 
@@ -86,7 +88,7 @@ cargo test --locked --all-targets
 To build and install the tagged release in one command, run this in PowerShell or a POSIX shell.
 
 ```sh
-cargo install --locked --git https://github.com/BatchRouter/McpWiz --tag v0.1.0 mcpwiz
+cargo install --locked --git https://github.com/BatchRouter/McpWiz --tag v0.1.1 mcpwiz
 ```
 
 The build produces `target/release/mcpwiz` on macOS and Linux and `target/release/mcpwiz.exe` on Windows. The website is static HTML under `site/`. To preview it with Python 3, run `python -m http.server 8000 --directory site` (or `python3` on macOS and Linux) and open `http://localhost:8000`.
@@ -98,5 +100,8 @@ The build produces `target/release/mcpwiz` on macOS and Linux and `target/releas
 [StartWiz](https://batchrouter.github.io/StartWiz/) is the installer catalog. [CoreWiz](https://batchrouter.github.io/CoreWiz/) publishes shared code, documentation and research.
 
 ## License
+
+<!-- MCP Registry ownership marker -->
+mcp-name: io.github.BatchRouter/mcpwiz
 
 McpWiz is licensed under Apache-2.0. Each release package includes `THIRD_PARTY_NOTICES.md` and `RUST-COPYRIGHT.html`. [License](LICENSE)

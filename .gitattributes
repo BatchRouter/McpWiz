@@ -1,1 +1,2 @@
 install.sh text eol=lf
+packaging/mcpb/launch.sh text eol=lf

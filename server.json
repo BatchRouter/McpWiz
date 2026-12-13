@@ -1,0 +1,28 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.BatchRouter/mcpwiz",
+  "title": "McpWiz",
+  "description": "Search filenames, scan disk usage, copy and archive files in a local folder with the Wiz tools.",
+  "version": "0.1.1",
+  "websiteUrl": "https://batchrouter.github.io/McpWiz/",
+  "icons": [
+    {
+      "src": "https://batchrouter.github.io/McpWiz/assets/mcpwiz.png",
+      "mimeType": "image/png",
+      "sizes": ["192x192"]
+    }
+  ],
+  "repository": {
+    "url": "https://github.com/BatchRouter/McpWiz",
+    "source": "github"
+  },
+  "packages": [
+    {
+      "registryType": "mcpb",
+      "identifier": "https://github.com/BatchRouter/McpWiz/releases/download/v0.1.1/mcpwiz-0.1.1.mcpb",
+      "transport": {
+        "type": "stdio"
+      }
+    }
+  ]
+}
