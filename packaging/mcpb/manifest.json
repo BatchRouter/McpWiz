@@ -1,0 +1,65 @@
+{
+  "$schema": "https://raw.githubusercontent.com/modelcontextprotocol/mcpb/main/schemas/mcpb-manifest-v0.3.schema.json",
+  "manifest_version": "0.3",
+  "name": "mcpwiz",
+  "display_name": "McpWiz",
+  "version": "0.1.1",
+  "description": "Search filenames, scan disk usage and inspect archives in a folder you choose, using the local Wiz tools.",
+  "long_description": "McpWiz connects your MCP client to the Wiz command-line tools inside one workspace folder. It finds files by name with SearchWiz, surveys disk usage with SpaceWiz and lists or tests archives with ZipWiz. Turn on **Allow new files** to copy with CopyWiz and to create or extract archives. Write tools only create new paths inside the workspace.\n\nInstall each Wiz tool you plan to use from the [StartWiz catalog](https://batchrouter.github.io/StartWiz/). Ask the client to run `wiz_status` to see which tools McpWiz found. On Windows ARM64 the bundle runs the x64 build under emulation. The native ARM64 ZIP is on the release page.",
+  "author": {
+    "name": "BatchRouter",
+    "url": "https://batchrouter.com"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/BatchRouter/McpWiz"
+  },
+  "homepage": "https://batchrouter.github.io/McpWiz/",
+  "documentation": "https://github.com/BatchRouter/McpWiz/blob/main/docs/clients.md",
+  "support": "https://github.com/BatchRouter/McpWiz/issues",
+  "icon": "icon.png",
+  "license": "Apache-2.0",
+  "keywords": ["files", "filename search", "disk usage", "archives", "zip", "copy", "wiz"],
+  "server": {
+    "type": "binary",
+    "entry_point": "server/launch.sh",
+    "mcp_config": {
+      "command": "/bin/sh",
+      "args": ["${__dirname}/server/launch.sh", "--root", "${user_config.workspace}", "--allow-write=${user_config.allow_write}"],
+      "platform_overrides": {
+        "win32": {
+          "command": "${__dirname}/server/x86_64-pc-windows-msvc/mcpwiz.exe",
+          "args": ["--root", "${user_config.workspace}", "--allow-write=${user_config.allow_write}"]
+        }
+      }
+    }
+  },
+  "tools": [
+    {"name": "wiz_status", "description": "Show the workspace, write mode and which Wiz tools McpWiz found."},
+    {"name": "spacewiz_scan", "description": "Survey disk usage inside the workspace with SpaceWiz."},
+    {"name": "searchwiz_search", "description": "Find files and folders by name with SearchWiz."},
+    {"name": "zipwiz_list", "description": "List the entries of an archive with ZipWiz."},
+    {"name": "zipwiz_test", "description": "Test archive integrity with ZipWiz."},
+    {"name": "copywiz_copy", "description": "Copy a file or folder to a new workspace path with CopyWiz. Needs Allow new files."},
+    {"name": "zipwiz_create", "description": "Create a new archive with ZipWiz. Needs Allow new files."},
+    {"name": "zipwiz_extract", "description": "Extract an archive into a new folder with ZipWiz. Needs Allow new files."}
+  ],
+  "compatibility": {
+    "platforms": ["darwin", "win32", "linux"]
+  },
+  "user_config": {
+    "workspace": {
+      "type": "directory",
+      "title": "Workspace folder",
+      "description": "An existing folder McpWiz may work in. Tool paths are relative to it.",
+      "required": true
+    },
+    "allow_write": {
+      "type": "boolean",
+      "title": "Allow new files",
+      "description": "Expose copy, archive creation and extraction. They only create new paths inside the workspace.",
+      "default": false,
+      "required": false
+    }
+  }
+}

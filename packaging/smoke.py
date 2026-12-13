@@ -38,14 +38,18 @@ def send_message(process, message):
     process.stdin.flush()
 
 
-def check_stdio(binary, root):
+def check_help(binary):
     help_result = subprocess.run([binary, "--help"], check=True, capture_output=True, text=True, timeout=15)
     if "--root" not in help_result.stdout or "stdio" not in help_result.stdout:
         raise ValueError("Help output must describe --root and stdio")
+
+
+def check_stdio(command):
+    """Initialize an MCP session with the launch command and return the listed tool names."""
     client = {"name": "McpWiz package check", "version": "1"}
     protocol = "2024-11-05"
     with TemporaryFile(mode="w+t", encoding="utf-8") as errors, subprocess.Popen(
-        [binary, "--root", root], stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=errors,
+        command, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=errors,
         text=True, encoding="utf-8",
     ) as process:
         lines = Queue()
@@ -66,6 +70,7 @@ def check_stdio(binary, root):
             process.stdin.close()
             if process.wait(timeout=15) != 0 or lines.get(timeout=15) is not None:
                 raise ValueError("McpWiz did not shut down cleanly or wrote extra stdout")
+            return [tool.get("name") for tool in listed]
         except Empty as error:
             raise TimeoutError("McpWiz did not respond over stdio in time") from error
         finally:
@@ -139,7 +144,8 @@ def main():
         root = workspace / "approved root"
         root.mkdir()
         run_version(binary, version)
-        check_stdio(binary, root)
+        check_help(binary)
+        check_stdio([binary, "--root", root])
         if os.name != "nt":
             check_unix_installer(args.archive, version, workspace)
         if args.real_backends:

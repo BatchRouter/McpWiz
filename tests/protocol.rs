@@ -29,6 +29,10 @@ struct Wire {
 
 impl Wire {
     fn launch(root: &Path, write: bool, modern: bool) -> Self {
+        Self::launch_with(root, write.then_some("--allow-write"), modern)
+    }
+
+    fn launch_with(root: &Path, write_flag: Option<&str>, modern: bool) -> Self {
         let mut command = Command::new(env!("CARGO_BIN_EXE_mcpwiz"));
         command
             .arg("--root")
@@ -38,8 +42,8 @@ impl Wire {
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())
             .kill_on_drop(true);
-        if write {
-            command.arg("--allow-write");
+        if let Some(flag) = write_flag {
+            command.arg(flag);
         }
         let mut child = command.spawn().unwrap();
         let input = child.stdin.take().unwrap();
@@ -175,6 +179,17 @@ async fn legacy_initialization_lists_read_only_tools() {
             serde_json::from_str(status["result"]["content"][0]["text"].as_str().unwrap())
                 .expect("legacy clients receive a JSON text fallback");
         assert_eq!(fallback["allow_write"], false);
+        wire.finish().await;
+    }
+}
+
+#[tokio::test]
+async fn explicit_write_values_select_the_tool_set() {
+    let workspace = tempfile::tempdir().unwrap();
+    for (flag, write) in [("--allow-write=false", false), ("--allow-write=true", true)] {
+        let mut wire = Wire::launch_with(workspace.path(), Some(flag), false);
+        wire.init(LEGACY[0]).await;
+        wire.check_list(write).await;
         wire.finish().await;
     }
 }
