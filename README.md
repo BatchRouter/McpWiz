@@ -8,10 +8,10 @@ McpWiz connects the Wiz command-line tools to a local Model Context Protocol (MC
 
 Install McpWiz and the Wiz command-line tools you plan to use. For the first search below, install SearchWiz. [Wiz installer catalog](https://batchrouter.github.io/StartWiz/) · [Platform downloads, checksums and backend setup](docs/install.md)
 
-**Windows** can build and install `mcpwiz.exe` with Cargo in PowerShell. This route needs stable Rust and the MSVC C++ build tools. Use the portable download or the StartWiz catalog to install without a compiler.
+**Windows with Scoop** installs `mcpwiz.exe` for your account. Run this in PowerShell with [Scoop](https://scoop.sh/) installed. The release page also provides portable ZIP downloads.
 
 ```powershell
-cargo install --locked --git https://github.com/BatchRouter/McpWiz --tag v0.1.0 mcpwiz
+scoop install https://raw.githubusercontent.com/BatchRouter/StartWiz/main/bucket/mcpwiz.json
 ```
 
 **macOS and Linux** can install the native binary from a POSIX shell with curl, tar and either `shasum` or `sha256sum`. The installer verifies the package checksum and installs the binary for the current user. [Installer checksum instructions](docs/install.md#verify-the-installer)
@@ -20,7 +20,7 @@ cargo install --locked --git https://github.com/BatchRouter/McpWiz --tag v0.1.0 
 installer=$(curl -q -fsSL --proto '=https' --proto-redir '=https' https://github.com/BatchRouter/McpWiz/releases/download/v0.1.0/install.sh) && [ -n "$installer" ] && sh -c "$installer" sh v0.1.0
 ```
 
-Run `mcpwiz --version` to verify the installation. On macOS and Linux, the default installer location is `~/.local/bin/mcpwiz`. Cargo installs binaries under `~/.cargo/bin` by default.
+Run `mcpwiz --version` to verify the installation. On macOS and Linux, the default installer location is `~/.local/bin/mcpwiz`.
 
 ## Quick start
 
@@ -72,6 +72,12 @@ git clone https://github.com/BatchRouter/McpWiz
 cd McpWiz
 cargo build --locked --release
 cargo test --locked --all-targets
+```
+
+To build and install the tagged release in one command, run this in PowerShell or a POSIX shell.
+
+```sh
+cargo install --locked --git https://github.com/BatchRouter/McpWiz --tag v0.1.0 mcpwiz
 ```
 
 The build produces `target/release/mcpwiz` on macOS and Linux and `target/release/mcpwiz.exe` on Windows. The website is static HTML under `site/`. To preview it with Python 3, run `python -m http.server 8000 --directory site` (or `python3` on macOS and Linux) and open `http://localhost:8000`.

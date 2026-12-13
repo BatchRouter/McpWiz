@@ -144,7 +144,11 @@
             <li><a href="https://github.com/BatchRouter/McpWiz/releases/download/v0.1.0/mcpwiz-0.1.0-x86_64-pc-windows-msvc.zip">Windows x64 ZIP</a></li>
             <li><a href="https://github.com/BatchRouter/McpWiz/releases/download/v0.1.0/mcpwiz-0.1.0-aarch64-pc-windows-msvc.zip">Windows ARM64 ZIP</a></li>
           </ul>
-          <div class="command-head"><h4>PowerShell with Rust and MSVC build tools</h4><button type="button" class="copy" data-copy="cargo-command" aria-label="Copy Cargo install command" hidden>Copy</button></div>
+          <div id="scoop-install" hidden>
+            <div class="command-head"><h4>PowerShell with Scoop</h4><button type="button" class="copy" data-copy="scoop-command" aria-label="Copy Scoop install command" hidden>Copy</button></div>
+            <pre id="scoop-command"><code>scoop install https://raw.githubusercontent.com/BatchRouter/StartWiz/main/bucket/mcpwiz.json</code></pre>
+          </div>
+          <div class="command-head"><h4>Build with Cargo and MSVC build tools</h4><button type="button" class="copy" data-copy="cargo-command" aria-label="Copy Cargo install command" hidden>Copy</button></div>
           <pre id="cargo-command"><code>cargo install --locked --git https://github.com/BatchRouter/McpWiz --tag v0.1.0 mcpwiz</code></pre>
           <p class="quiet"><a href="https://batchrouter.github.io/StartWiz/#product-mcp">Find the Windows package manager install on StartWiz</a>.</p>
         </article>

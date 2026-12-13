@@ -83,16 +83,13 @@ The backend release platforms vary. SpaceWiz 0.5.0 and SearchWiz 0.3.1 publish x
 
 ### Optional Windows suite install
 
-On Windows x64, Scoop can install McpWiz and all four backends together from StartWiz. SpaceWiz, SearchWiz and ZipWiz also include their desktop apps. Install [Scoop](https://scoop.sh/) and add the StartWiz bucket once.
+On Windows x64, [Scoop](https://scoop.sh/) can install McpWiz and all four backends together. SpaceWiz, SearchWiz and ZipWiz also include their desktop apps. Run this in PowerShell to install from the published StartWiz manifests.
 
 ```powershell
-scoop bucket add wiz https://github.com/BatchRouter/StartWiz
-```
-
-Install the five packages for your account.
-
-```powershell
-scoop install wiz/mcpwiz wiz/spacewiz wiz/searchwiz wiz/copywiz wiz/zipwiz
+$manifests = 'mcpwiz', 'spacewiz', 'searchwiz', 'copywiz', 'zipwiz' | ForEach-Object {
+    "https://raw.githubusercontent.com/BatchRouter/StartWiz/main/bucket/$_.json"
+}
+scoop install @manifests
 ```
 
 Run `mcpwiz --version` in a new PowerShell session and use `wiz_status` from your [configured client](clients.md) to check backend availability.
