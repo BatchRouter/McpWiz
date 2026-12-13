@@ -21,10 +21,10 @@ Supply a new destination whose parent directory already exists. The copy and arc
 | Tool | Arguments | Result |
 | --- | --- | --- |
 | `copywiz_copy` | `source` (existing file or directory), `destination` (new path), `verify` (optional boolean, default `true`) | Source and destination paths, `verified` and a `summary` with the CopyWiz counts. Verification checks copied contents with BLAKE3. |
-| `zipwiz_create` | `archive` (new archive path with an extension that selects a built-in format), `inputs` (array of 1–64 file or directory paths) | The new archive path and `created: true` on success. |
+| `zipwiz_create` | `archive` (new archive path with an extension that selects a built-in format), `inputs` (array of 1–64 file or directory paths), `preset` (optional: `quick`, `standard` default, or `maximum`) | The new archive path and `created: true` on success. |
 | `zipwiz_extract` | `archive` (existing archive file), `destination` (new directory path) | The archive and destination paths and `extracted: true` on success. |
 
-Use unencrypted archives in ZipWiz's built-in formats. Common choices are `.zwz`, `.zip`, `.7z` and `.tar.gz`. McpWiz excludes formats that require external helpers, such as RAR, and exposes the built-in defaults for compression. [ZipWiz format reference](https://github.com/BatchRouter/ZipWiz/blob/main/docs/formats.md)
+Use unencrypted archives in ZipWiz's built-in formats. Common choices are `.zwz`, `.zip`, `.7z` and `.tar.gz`. McpWiz excludes formats that require external helpers, such as RAR. Compression presets apply to formats with tunable compression. [ZipWiz format reference](https://github.com/BatchRouter/ZipWiz/blob/main/docs/formats.md)
 
 ## Example workflow
 

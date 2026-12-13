@@ -7,7 +7,7 @@ import re
 import subprocess
 import sys
 
-from release import ROOT, asset_names, manifest_version, sha256sum
+from release import CHECKSUMS, ROOT, asset_names, checksum_manifest, manifest_version, sha256sum
 
 
 def gh(*arguments):
@@ -25,12 +25,13 @@ def release_view(tag):
 
 
 def remote_assets(release, version):
-    if release["tagName"] != f"v{version}" or release["isPrerelease"]:
+    if release is None or release["tagName"] != f"v{version}" or release["isPrerelease"]:
         raise ValueError("GitHub returned an unexpected release")
+    names = asset_names(version)
     assets = {}
     for asset in release["assets"]:
         name, digest = asset["name"], asset["digest"]
-        if (name not in asset_names(version) or name in assets or asset["state"] != "uploaded"
+        if (name not in names or name in assets or asset["state"] != "uploaded"
                 or not re.fullmatch(r"sha256:[0-9a-f]{64}", digest or "")):
             raise ValueError(f"Unexpected release asset, state or digest: {name}")
         assets[name] = digest
@@ -40,14 +41,22 @@ def remote_assets(release, version):
 def publish(dist, version):
     tag = f"v{version}"
     expected_names = asset_names(version)
-    if {path.name for path in dist.iterdir()} != expected_names:
+    entries = list(dist.iterdir())
+    if {path.name for path in entries} != expected_names or any(
+        path.is_symlink() or not path.is_file() for path in entries
+    ):
         raise ValueError("Local release asset set is incomplete or contains unexpected files")
-    expected = {name: "sha256:" + sha256sum(dist / name) for name in expected_names}
+    digests = {name: sha256sum(dist / name) for name in expected_names}
+    if checksum_manifest({name: digest for name, digest in digests.items() if name != CHECKSUMS}) != (
+        dist / CHECKSUMS
+    ).read_bytes():
+        raise ValueError("Local assets do not match SHA256SUMS")
+    expected = {name: "sha256:" + digest for name, digest in digests.items()}
     release = release_view(tag)
     if release is None:
         notes = ROOT / "docs/releases" / f"{version}.md"
         description = ["--notes-file", str(notes)] if notes.is_file() else ["--generate-notes"]
-        gh("release", "create", tag, "--verify-tag", "--draft", "--title", f"McpWiz {tag}", *description)
+        gh("release", "create", tag, "--verify-tag", "--target", "main", "--draft", "--title", f"McpWiz {tag}", *description)
         release = release_view(tag)
     assets = remote_assets(release, version)
     if any(digest != expected[name] for name, digest in assets.items()):

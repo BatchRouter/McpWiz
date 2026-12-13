@@ -184,17 +184,24 @@ def sha256sum(path):
         return hashlib.file_digest(stream, "sha256").hexdigest()
 
 
+def checksum_manifest(digests):
+    return "".join(f"{digest}  {name}\n" for name, digest in sorted(digests.items())).encode("ascii")
+
+
 def assemble_release(dist):
     version = manifest_version()
     archives = {asset_name(version, target): target for target in TARGETS}
-    present = {path.name for path in dist.iterdir()}
-    if present != archives.keys():
-        raise ValueError(f"Expected exactly the six native archives, found {sorted(present)}")
+    entries = list(dist.iterdir())
+    present = {path.name for path in entries}
+    if not archives.keys() <= present <= asset_names(version) or any(
+        path.is_symlink() or not path.is_file() for path in entries
+    ):
+        raise ValueError(f"Expected all six native archives and only release files, found {sorted(present)}")
     for name, target in archives.items():
         checked_contents(dist / name, target)
     shutil.copyfile(ROOT / "install.sh", dist / "install.sh")
-    entries = [f"{sha256sum(dist / name)}  {name}\n" for name in sorted(asset_names(version) - {CHECKSUMS})]
-    (dist / CHECKSUMS).write_text("".join(entries), encoding="ascii", newline="\n")
+    digests = {name: sha256sum(dist / name) for name in asset_names(version) - {CHECKSUMS}}
+    (dist / CHECKSUMS).write_bytes(checksum_manifest(digests))
 
 
 def main():

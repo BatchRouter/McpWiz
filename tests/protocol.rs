@@ -1,4 +1,4 @@
-use std::{path::Path, process::Stdio, time::Duration};
+use std::{env, fs, path::Path, process::Stdio, time::Duration};
 
 use serde_json::{Value, json};
 use tokio::{
@@ -33,7 +33,8 @@ impl Wire {
         command
             .arg("--root")
             .arg(root)
-            .env("PATH", "")
+            .current_dir(root)
+            .env("PATH", ".")
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())
             .kill_on_drop(true);
@@ -181,6 +182,15 @@ async fn legacy_initialization_lists_read_only_tools() {
 #[tokio::test]
 async fn discovery_calls_tools_without_initialization_or_installed_backends() {
     let workspace = tempfile::tempdir().unwrap();
+    let local_launcher = workspace
+        .path()
+        .join(format!("spacewiz-scan{}", env::consts::EXE_SUFFIX));
+    fs::write(&local_launcher, b"local fixture").unwrap();
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        fs::set_permissions(&local_launcher, fs::Permissions::from_mode(0o700)).unwrap();
+    }
     let mut wire = Wire::launch(workspace.path(), true, true);
     let discover = wire.request("server/discover", json!({})).await;
     let info = &discover["result"];
@@ -206,7 +216,12 @@ async fn discovery_calls_tools_without_initialization_or_installed_backends() {
         projects["startwiz"]["website"],
         "https://batchrouter.github.io/StartWiz/"
     );
-    assert!(projects["corewiz"]["research"].as_str().unwrap().ends_with("#research"));
+    assert!(
+        projects["corewiz"]["research"]
+            .as_str()
+            .unwrap()
+            .ends_with("#research")
+    );
 
     let no_backend = wire.call("spacewiz_scan", json!({"path": "."})).await;
     assert_eq!(no_backend["result"]["isError"], true, "{no_backend}");
@@ -250,7 +265,10 @@ fn cli_requires_a_root_and_bounds_the_startup_limits() {
     assert!(no_root.stdout.is_empty());
     assert!(String::from_utf8_lossy(&no_root.stderr).contains("--root"));
     let workspace = tempfile::tempdir().unwrap();
-    for (flag, value) in [("--timeout-seconds", "0"), ("--max-tree-entries", "20000001")] {
+    for (flag, value) in [
+        ("--timeout-seconds", "0"),
+        ("--max-tree-entries", "20000001"),
+    ] {
         let invalid = std::process::Command::new(executable)
             .arg("--root")
             .arg(workspace.path())

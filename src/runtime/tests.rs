@@ -3,8 +3,14 @@ use std::{io::Write, thread};
 use super::*;
 
 fn runtime(root: &Path) -> Runtime {
-    Runtime::new(root, true, [None, None, None, None], Duration::from_secs(3), 2)
-        .unwrap()
+    Runtime::new(
+        root,
+        true,
+        [None, None, None, None],
+        Duration::from_secs(3),
+        2,
+    )
+    .unwrap()
 }
 
 #[test]
@@ -18,12 +24,22 @@ fn paths_stay_under_the_selected_root_and_output_must_be_new() {
     assert!(runtime.read_path("folder/original.txt").is_ok());
     assert!(runtime.read_path("../").is_err());
     assert!(runtime.read_path("folder/../folder").is_err());
-    assert!(runtime.read_path(workspace.path().to_str().unwrap()).is_err());
+    assert!(
+        runtime
+            .read_path(workspace.path().to_str().unwrap())
+            .is_err()
+    );
     assert!(runtime.new_path("folder/original.txt").is_err());
     assert!(runtime.new_path("missing/output.txt").is_err());
     assert!(runtime.new_path("folder/output.txt").is_ok());
     #[cfg(windows)]
-    for path in ["C:folder", "folder/NUL.txt", "folder/file:stream", "folder/output.", "folder/output "] {
+    for path in [
+        "C:folder",
+        "folder/NUL.txt",
+        "folder/file:stream",
+        "folder/output.",
+        "folder/output ",
+    ] {
         assert!(runtime.new_path(path).is_err(), "{path}");
     }
 
@@ -53,9 +69,19 @@ fn tree_limit_allows_the_exact_bound_and_checks_cancellation() {
     let cancel = CancellationToken::new();
     assert!(runtime.read_tree(".", &cancel).is_ok());
     fs::write(workspace.path().join("extra.txt"), b"fixture").unwrap();
-    assert!(runtime.read_tree(".", &cancel).unwrap_err().contains("entry limit"));
+    assert!(
+        runtime
+            .read_tree(".", &cancel)
+            .unwrap_err()
+            .contains("entry limit")
+    );
     cancel.cancel();
-    assert!(runtime.read_tree(".", &cancel).unwrap_err().contains("cancelled"));
+    assert!(
+        runtime
+            .read_tree(".", &cancel)
+            .unwrap_err()
+            .contains("cancelled")
+    );
 }
 
 #[cfg(unix)]
@@ -92,15 +118,23 @@ async fn native_subprocess_output_timeout_and_cancellation_are_bounded() {
     )
     .unwrap();
     let run = |mode: &str, cancel| {
-        let args: Vec<OsString> = ["--exact", "runtime::tests::native_fixture", "--nocapture", "--skip", mode]
-            .into_iter()
-            .map(OsString::from)
-            .collect();
+        let args: Vec<OsString> = [
+            "--exact",
+            "runtime::tests::native_fixture",
+            "--nocapture",
+            "--skip",
+            mode,
+        ]
+        .into_iter()
+        .map(OsString::from)
+        .collect();
         let runtime = runtime.clone();
         async move { runtime.run(Backend::Copy, &args, cancel).await }
     };
 
-    let ok = run("mcpwiz-fixture-ok", CancellationToken::new()).await.unwrap();
+    let ok = run("mcpwiz-fixture-ok", CancellationToken::new())
+        .await
+        .unwrap();
     assert!(String::from_utf8_lossy(&ok.stdout).contains("fixture-ran"));
     let output = run("mcpwiz-fixture-output", CancellationToken::new()).await;
     assert!(output.err().unwrap().contains("2 MiB limit"));
@@ -122,7 +156,9 @@ fn native_fixture() {
         match argument.as_str() {
             "mcpwiz-fixture-ok" => println!("fixture-ran"),
             "mcpwiz-fixture-output" => {
-                std::io::stdout().write_all(&vec![b'a'; MAX_OUTPUT + 1]).unwrap();
+                std::io::stdout()
+                    .write_all(&vec![b'a'; MAX_OUTPUT + 1])
+                    .unwrap();
             }
             "mcpwiz-fixture-slow" => thread::sleep(Duration::from_secs(10)),
             _ => (),

@@ -253,7 +253,9 @@ impl Runtime {
         let current_root = same_file::Handle::from_path(&path)
             .map_err(|error| format!("Cannot open the workspace root: {error}"))?;
         if current_root != *self.root_handle {
-            return Err(String::from("The configured workspace root has been replaced."));
+            return Err(String::from(
+                "The configured workspace root has been replaced.",
+            ));
         }
         let mut metadata = root_metadata.clone();
         for component in relative.components() {

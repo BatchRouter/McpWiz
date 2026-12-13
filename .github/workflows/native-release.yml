@@ -34,8 +34,8 @@ jobs:
           - {os: windows-11-arm, target: aarch64-pc-windows-msvc, python_arch: arm64, real_backends: false}
           - {os: ubuntu-22.04, target: x86_64-unknown-linux-gnu, python_arch: x64, real_backends: true}
           - {os: ubuntu-22.04-arm, target: aarch64-unknown-linux-gnu, python_arch: arm64, real_backends: false}
-          - {os: macos-15-intel, target: x86_64-apple-darwin, python_arch: x64, real_backends: false}
-          - {os: macos-15, target: aarch64-apple-darwin, python_arch: arm64, real_backends: false}
+          - {os: macos-15-intel, target: x86_64-apple-darwin, python_arch: x64, real_backends: true}
+          - {os: macos-15, target: aarch64-apple-darwin, python_arch: arm64, real_backends: true}
     env:
       MCPWIZ_TARGET: ${{ matrix.target }}
       MCPWIZ_REAL_BACKENDS: ${{ matrix.real_backends }}

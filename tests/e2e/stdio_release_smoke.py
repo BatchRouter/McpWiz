@@ -33,7 +33,7 @@ PROJECTS = {
     "zipwiz": ("ZipWiz", "zwz"),
 }
 ASSETS = {
-    "Windows": {
+    ("Windows", "x86_64"): {
         "spacewiz": (
             "spacewiz-x86_64-pc-windows-msvc.zip",
             "d730f1d162e56281207482d38287437fb81631b356a432da5ef39537e79659a4",
@@ -51,7 +51,7 @@ ASSETS = {
             "6fd02af5c1a8e60732cc48d74ae2aa89ed02430ef9d7c05ece002cf406b1ec09",
         ),
     },
-    "Linux": {
+    ("Linux", "x86_64"): {
         "spacewiz": (
             "spacewiz-x86_64-unknown-linux-gnu.tar.gz",
             "18099718f4abacd31dfca66997ffdb020f32247f7059a4d152f4fdc1fc49743d",
@@ -67,6 +67,42 @@ ASSETS = {
         "zipwiz": (
             "zipwiz-linux-x64-cli.tar.gz",
             "61a760e5742297e6183dc22834420fd2f3eefa7fb809cade9f246a58a014d717",
+        ),
+    },
+    ("Darwin", "arm64"): {
+        "spacewiz": (
+            "spacewiz-aarch64-apple-darwin.tar.gz",
+            "a5c6a2dedb9a06a0c909cfe8d0e0f6a986359d6b460f76d4a08e77106a24a368",
+        ),
+        "searchwiz": (
+            "searchwiz-macos-apple-silicon.tar.gz",
+            "c1ecf96ce427c348c765450c4b723fe3e8f9530cf17b02d08be4d572a97c8603",
+        ),
+        "copywiz": (
+            "copywiz-macos-apple-silicon.tar.gz",
+            "12c1c5298cf0105a017795e539ee4d15ed58add01f74a96ab9ecfd9de9a9d48e",
+        ),
+        "zipwiz": (
+            "zipwiz-macos-apple-silicon-cli.tar.gz",
+            "1ee846140bde7ea1c95f5b1ef5b61ba3071bb7fa7712e7e06ec8e34046ac657b",
+        ),
+    },
+    ("Darwin", "x86_64"): {
+        "spacewiz": (
+            "spacewiz-x86_64-apple-darwin.tar.gz",
+            "3c02ac1b7481918a569d69d0ba03abf00d34ae4d81b0e6da37313c938ef052f5",
+        ),
+        "searchwiz": (
+            "searchwiz-macos-intel.tar.gz",
+            "4b43d38eb2a5489b58e474a2199d98bc6255c78b77a2c8a3ec90fccb884f3c6e",
+        ),
+        "copywiz": (
+            "copywiz-macos-intel.tar.gz",
+            "70689cc83f3616865d4369a1682a795abbd257ace4ac9d9d896946e9d81c498c",
+        ),
+        "zipwiz": (
+            "zipwiz-macos-intel-cli.tar.gz",
+            "02ba5f1e913f6f30533fe5e7fd3d00560e87fd8e49a464b3f68f45acfc30764f",
         ),
     },
 }
@@ -94,10 +130,10 @@ def cli(binary, *arguments, env):
     return result.stdout.decode("utf-8").strip()
 
 
-def install_releases(base, system, env):
+def install_releases(base, assets, env):
     backends = {}
     for key, (project, command) in PROJECTS.items():
-        asset, checksum = ASSETS[system][key]
+        asset, checksum = assets[key]
         version = VERSIONS[key]
         url = f"https://github.com/BatchRouter/{project}/releases/download/v{version}/{asset}"
         download = base / asset
@@ -105,7 +141,7 @@ def install_releases(base, system, env):
             shutil.copyfileobj(source, target)
         assert digest(download) == checksum, f"SHA-256 mismatch for {asset}"
         destination = base / project
-        if system == "Windows":
+        if asset.endswith(".zip"):
             with zipfile.ZipFile(download) as package:
                 package.extractall(destination)
             command += ".exe"
@@ -308,12 +344,15 @@ def main():
     parser.add_argument("--mcpwiz", type=Path, required=True, help="path to the McpWiz CLI to test")
     binary = parser.parse_args().mcpwiz.resolve(strict=True)
     system = platform.system()
-    if system not in ASSETS or platform.machine().lower() not in {"amd64", "x86_64"}:
-        parser.error("this smoke test pins released backends for Windows x64 and Linux x64")
+    machine = platform.machine().lower()
+    architecture = {"amd64": "x86_64", "aarch64": "arm64"}.get(machine, machine)
+    target = system, architecture
+    if target not in ASSETS:
+        parser.error("released backends are pinned for Windows x64, Linux x64, macOS Intel and Apple Silicon")
 
     with tempfile.TemporaryDirectory(prefix="mcpwiz-e2e-") as scratch:
         base = Path(scratch).resolve()
-        root = base / "workspace"
+        root = base / "approved workspace"
         outside = base / "outside"
         profile = base / "profile"
         temp = base / "temp"
@@ -335,8 +374,12 @@ def main():
         if os.name == "nt":
             env["SYSTEMROOT"] = os.environ["SYSTEMROOT"]
         # Service state naming intentionally preserves FindWiz's upgrade path.
-        default_state = profile / ("FindWiz" if os.name == "nt" else "findwiz")
-        backends = install_releases(installs, system, env)
+        default_state = profile / {
+            "Windows": "FindWiz",
+            "Linux": "findwiz",
+            "Darwin": "Library/Application Support/FindWiz",
+        }[system]
+        backends = install_releases(installs, ASSETS[target], env)
         print(f"Testing {cli(binary, '--version', env=env)} with MCP Python SDK {version('mcp')}", flush=True)
         asyncio.run(exercise(binary, backends, env, empty_path, root, outside, default_state))
 

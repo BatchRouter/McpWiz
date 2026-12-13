@@ -17,7 +17,7 @@ Expand-Archive -LiteralPath $archive -DestinationPath "$env:LOCALAPPDATA\McpWiz"
 & "$env:LOCALAPPDATA\McpWiz\mcpwiz.exe" --version
 ```
 
-Use the full path in your MCP client configuration. To run `mcpwiz` by name from any PowerShell session, add `%LOCALAPPDATA%\McpWiz` to your user PATH and open a new session. For a package manager, see [StartWiz](https://batchrouter.github.io/StartWiz/).
+Use the full path in your MCP client configuration. To run `mcpwiz` by name from any PowerShell session, add `%LOCALAPPDATA%\McpWiz` to your user PATH and open a new session. For a package manager, see [McpWiz on StartWiz](https://batchrouter.github.io/StartWiz/#product-mcp).
 
 ## macOS and Linux
 
@@ -68,14 +68,34 @@ mcpwiz --version
 
 McpWiz launches each backend as a separate process. Install the CLI build for the features you need. These are the backend releases used to define the v0.1.0 command interfaces.
 
-| Tool | Executable names | Install |
+| Tool | Executable names | Platform installers and commands |
 | --- | --- | --- |
-| SpaceWiz | `spacewiz-scan` or `swz` | [SpaceWiz v0.5.0](https://github.com/BatchRouter/SpaceWiz/releases/tag/v0.5.0) |
-| SearchWiz | `searchwiz-cli` or `srw` | [SearchWiz v0.3.1](https://github.com/BatchRouter/SearchWiz/releases/tag/v0.3.1) |
-| CopyWiz | `copywiz` or `cwz` | [CopyWiz v0.3.0](https://github.com/BatchRouter/CopyWiz/releases/tag/v0.3.0) |
-| ZipWiz | `zwz` | [ZipWiz v0.1.0](https://github.com/BatchRouter/ZipWiz/releases/tag/v0.1.0) |
+| SpaceWiz | `spacewiz-scan` or `swz` | [SpaceWiz v0.5.0 install guide](https://github.com/BatchRouter/SpaceWiz/blob/v0.5.0/README.md#install) |
+| SearchWiz | `searchwiz-cli` or `srw` | [SearchWiz v0.3.1 install guide](https://github.com/BatchRouter/SearchWiz/blob/v0.3.1/README.md#install) |
+| CopyWiz | `copywiz` or `cwz` | [CopyWiz v0.3.0 install guide](https://github.com/BatchRouter/CopyWiz/blob/v0.3.0/README.md#install) |
+| ZipWiz | `zwz` | [ZipWiz v0.1.0 install guide](https://github.com/BatchRouter/ZipWiz/blob/v0.1.0/README.md#install) |
 
-On Windows these binaries have the `.exe` extension. Verify by running the executable with `--help`. GUI hosts may launch with a different PATH from your terminal. Launch McpWiz with an absolute executable override using `--spacewiz`, `--searchwiz`, `--copywiz` or `--zipwiz` if needed. If a CLI is bundled inside a macOS application, use the full path to its CLI binary. [Client examples](clients.md#backend-location)
+On Windows these binaries have the `.exe` extension. On Linux and macOS, if a shell installer puts the command in `~/.local/bin`, run `export PATH="$HOME/.local/bin:$PATH"` before launching a terminal client. Verify the backend by running its executable with `--help`.
+
+GUI hosts may launch with a different PATH from your terminal. Launch McpWiz with an absolute executable override using `--spacewiz`, `--searchwiz`, `--copywiz` or `--zipwiz` if needed. If the CLI is bundled inside a macOS application, use the full path to its CLI binary. [Client examples](clients.md#backend-location)
+
+The backend release platforms vary. SpaceWiz 0.5.0 and SearchWiz 0.3.1 publish x64 packages for Windows and Linux and support both Apple Silicon and Intel Macs. CopyWiz and ZipWiz also publish Windows and Linux ARM64 packages. On Linux ARM64, use the available backends or follow the SpaceWiz and SearchWiz source build instructions for their CLIs.
+
+### Optional Windows suite install
+
+On Windows x64, Scoop can install McpWiz and all four backends together from StartWiz. SpaceWiz, SearchWiz and ZipWiz also include their desktop apps. Install [Scoop](https://scoop.sh/) and add the StartWiz bucket once.
+
+```powershell
+scoop bucket add wiz https://github.com/BatchRouter/StartWiz
+```
+
+Install the five packages for your account.
+
+```powershell
+scoop install wiz/mcpwiz wiz/spacewiz wiz/searchwiz wiz/copywiz wiz/zipwiz
+```
+
+Run `mcpwiz --version` in a new PowerShell session and use `wiz_status` from your [configured client](clients.md) to check backend availability.
 
 ## Update or uninstall
 
