@@ -26,7 +26,12 @@ BUNDLED_TARGETS = (
     "x86_64-apple-darwin",
     "aarch64-apple-darwin",
 )
-READ_TOOLS = {"wiz_status", "spacewiz_scan", "searchwiz_search", "zipwiz_list", "zipwiz_test"}
+READ_TOOLS = {
+    "wiz_status", "spacewiz_scan", "searchwiz_search", "zipwiz_list", "zipwiz_test",
+    "benchwiz_read_report",
+}
+# The manifest describes all supported tools. Discovery depends on installed backends.
+OPTIONAL_READ_TOOLS = {"grepwiz_search", "hashwiz_hash", "watchwiz_watch", "copywiz_sync_preview"}
 WRITE_TOOLS = {"copywiz_copy", "zipwiz_create", "zipwiz_extract"}
 FIXED_TIME = (1980, 1, 1, 0, 0, 0)
 CLIENT_PLATFORMS = {"win32": "win32", "darwin": "darwin", "linux": "linux"}
@@ -38,7 +43,7 @@ def load_manifest(body):
     if manifest.get("name") != "mcpwiz" or manifest.get("version") != version:
         raise ValueError(f"packaging/mcpb/manifest.json must name mcpwiz {version}")
     tools = [tool["name"] for tool in manifest.get("tools", [])]
-    if len(tools) != len(set(tools)) or set(tools) != READ_TOOLS | WRITE_TOOLS:
+    if len(tools) != len(set(tools)) or set(tools) != READ_TOOLS | WRITE_TOOLS | OPTIONAL_READ_TOOLS:
         raise ValueError(f"Bundle manifest tools differ from the server tools: {tools}")
     return manifest
 
@@ -135,7 +140,7 @@ def check_install(path):
         for allow_write, expected in ((False, READ_TOOLS), (True, READ_TOOLS | WRITE_TOOLS)):
             command = client_command(manifest, directory, workspace, allow_write)
             listed = check_stdio(command)
-            if set(listed) != expected or len(listed) != len(expected):
+            if set(listed) - OPTIONAL_READ_TOOLS != expected or len(listed) != len(set(listed)):
                 raise ValueError(f"Installed bundle listed {sorted(listed)} with allow_write={allow_write}")
             print(f"{path.name}: {len(listed)} tools with allow_write={str(allow_write).lower()}")
 
