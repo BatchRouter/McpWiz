@@ -93,6 +93,8 @@ args = ['--root', '/home/sam/mcpwiz-demo', '--searchwiz', '/home/sam/.local/bin/
 
 Use the same argument sequence in the Claude Desktop `args` array. The four override flags are `--spacewiz`, `--searchwiz`, `--copywiz` and `--zipwiz`.
 
+Development builds also recognize `grepwiz`, `hashwiz` and `watchwiz` on PATH and accept `--grepwiz`, `--hashwiz` and `--watchwiz` executable overrides. Run `wiz_status` and check [the tool reference](tools.md#read-only-tools-in-development-builds) for the read-only commands your build supports.
+
 ## Enable writes
 
 Append `--allow-write` to the launch arguments and restart the client. Launchers that always pass a value can use `--allow-write=true` or `--allow-write=false`. Choose a trusted workspace you intend the client to modify. The server exposes the copy, archive creation and archive extraction tools for that process. Use a new destination relative to the workspace for each write.

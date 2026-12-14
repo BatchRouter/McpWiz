@@ -20,7 +20,7 @@ use tokio::{
 };
 use tokio_util::sync::CancellationToken;
 
-const MAX_OUTPUT: usize = 2 * 1024 * 1024;
+pub(crate) const MAX_OUTPUT: usize = 2 * 1024 * 1024;
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub(crate) enum Backend {
@@ -28,10 +28,21 @@ pub(crate) enum Backend {
     Search,
     Copy,
     Zip,
+    Grep,
+    Hash,
+    Watch,
 }
 
 impl Backend {
-    pub(crate) const ALL: [Self; 4] = [Self::Space, Self::Search, Self::Copy, Self::Zip];
+    pub(crate) const ALL: [Self; 7] = [
+        Self::Space,
+        Self::Search,
+        Self::Copy,
+        Self::Zip,
+        Self::Grep,
+        Self::Hash,
+        Self::Watch,
+    ];
 
     pub(crate) const fn name(self) -> &'static str {
         match self {
@@ -39,6 +50,9 @@ impl Backend {
             Self::Search => "SearchWiz",
             Self::Copy => "CopyWiz",
             Self::Zip => "ZipWiz",
+            Self::Grep => "GrepWiz",
+            Self::Hash => "HashWiz",
+            Self::Watch => "WatchWiz",
         }
     }
 
@@ -48,6 +62,9 @@ impl Backend {
             Self::Search => "searchwiz",
             Self::Copy => "copywiz",
             Self::Zip => "zipwiz",
+            Self::Grep => "grepwiz",
+            Self::Hash => "hashwiz",
+            Self::Watch => "watchwiz",
         }
     }
 
@@ -57,6 +74,9 @@ impl Backend {
             Self::Search => &["searchwiz-cli", "srw"],
             Self::Copy => &["copywiz", "cwz"],
             Self::Zip => &["zwz"],
+            Self::Grep => &["grepwiz"],
+            Self::Hash => &["hashwiz"],
+            Self::Watch => &["watchwiz"],
         }
     }
 }
@@ -66,7 +86,7 @@ pub(crate) struct Runtime {
     root: PathBuf,
     root_handle: Arc<same_file::Handle>,
     allow_write: bool,
-    executables: [Option<PathBuf>; 4],
+    executables: [Option<PathBuf>; Backend::ALL.len()],
     write_lock: Arc<Mutex<()>>,
     timeout: Duration,
     max_tree_entries: u32,
@@ -82,7 +102,7 @@ impl Runtime {
     pub(crate) fn new(
         root: &Path,
         allow_write: bool,
-        overrides: [Option<PathBuf>; 4],
+        overrides: [Option<PathBuf>; Backend::ALL.len()],
         timeout: Duration,
         max_tree_entries: u32,
     ) -> Result<Self, String> {
@@ -95,7 +115,7 @@ impl Runtime {
         let root_handle = same_file::Handle::from_path(&root)
             .map_err(|error| format!("Cannot open the workspace root: {error}"))?;
         let path = env::var_os("PATH").unwrap_or_default();
-        let mut executables = [None, None, None, None];
+        let mut executables = [const { None }; Backend::ALL.len()];
         for (backend, override_path) in Backend::ALL.into_iter().zip(overrides) {
             let executable = match override_path {
                 Some(path) => Some(native_executable(&path).ok_or_else(|| {
@@ -136,6 +156,22 @@ impl Runtime {
 
     pub(crate) fn available(&self, backend: Backend) -> bool {
         self.executables[backend as usize].is_some()
+    }
+
+    pub(crate) async fn supports_copy_sync_preview(&self) -> bool {
+        if !self.available(Backend::Copy) {
+            return false;
+        }
+        let args = ["sync".into(), "--help".into()];
+        let cancel = CancellationToken::new();
+        let help = tokio::time::timeout(
+            Duration::from_secs(2),
+            self.run(Backend::Copy, &args, cancel),
+        )
+        .await;
+        matches!(help, Ok(Ok(response)) if String::from_utf8_lossy(&response.stdout)
+            .split_ascii_whitespace()
+            .any(|token| token == "--dry-run"))
     }
 
     pub(crate) fn write_lock(&self) -> &Mutex<()> {
@@ -329,7 +365,12 @@ impl Runtime {
             let _ = tokio::time::timeout(Duration::from_secs(2), child.wait()).await;
         }
         let (status, stdout, stderr) = result?;
-        if !status.success() && !(backend == Backend::Space && status.code() == Some(2)) {
+        if !status.success()
+            && !matches!(
+                (backend, status.code()),
+                (Backend::Space, Some(2)) | (Backend::Grep, Some(1 | 2))
+            )
+        {
             let text = String::from_utf8_lossy(&stderr);
             let detail: String = text.trim().chars().take(1_024).collect();
             return Err(if detail.is_empty() {

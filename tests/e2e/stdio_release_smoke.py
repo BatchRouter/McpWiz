@@ -108,6 +108,13 @@ ASSETS = {
 }
 READ_TOOLS = {"wiz_status", "spacewiz_scan", "searchwiz_search", "zipwiz_list", "zipwiz_test"}
 WRITE_TOOLS = {"copywiz_copy", "zipwiz_create", "zipwiz_extract"}
+OPTIONAL_TOOLS = {
+    "grepwiz": "grepwiz_search",
+    "hashwiz": "hashwiz_hash",
+    "watchwiz": "watchwiz_watch",
+    "benchwiz": "benchwiz_read_report",
+    "sync-copywiz": "copywiz_sync_preview",
+}
 FIXTURES = {
     "mcpwiz-check-in-scope.bin": bytes(range(256)),
     "nested/résumé β.txt": "McpWiz synthetic fixture\n".encode(),
@@ -209,12 +216,20 @@ async def check_status(client, *, write, available):
     status = await call(client, "wiz_status", {})
     assert status["allow_write"] is write, status
     projects = status["projects"]
-    assert set(projects) == PROJECTS.keys() | {"startwiz", "corewiz"}, status
+    expected_projects = PROJECTS.keys() | {"startwiz", "corewiz"}
+    if "benchwiz" in projects:
+        expected_projects |= {"grepwiz", "hashwiz", "watchwiz", "benchwiz"}
+        assert projects["benchwiz"]["read_report"] is True, status
+        assert projects["copywiz"]["sync_preview"] is False, status
+        for key in ("grepwiz", "hashwiz", "watchwiz"):
+            assert projects[key]["available"] is False, status
+    assert set(projects) == expected_projects, status
     for key, (project, _) in PROJECTS.items():
         assert projects[key]["available"] is available, status
         assert projects[key]["repository"] == f"https://github.com/BatchRouter/{project}", status
     assert projects["startwiz"]["website"] == "https://batchrouter.github.io/StartWiz/", status
     assert projects["corewiz"]["research"] == "https://batchrouter.github.io/CoreWiz/#research", status
+    return READ_TOOLS | ({"benchwiz_read_report"} if "benchwiz" in projects else set())
 
 
 async def exercise(binary, backends, env, empty_path, root, outside, default_state):
@@ -240,8 +255,8 @@ async def exercise(binary, backends, env, empty_path, root, outside, default_sta
     with_backends = {**env, "PATH": os.pathsep.join(str(path.parent) for path in backends.values())}
     async with connect(binary, root, with_backends, empty_path) as client:
         assert client.protocol_version == "2026-07-28", client.protocol_version
-        assert await tool_names(client) == READ_TOOLS
-        await check_status(client, write=False, available=True)
+        read_tools = await check_status(client, write=False, available=True)
+        assert await tool_names(client) == read_tools
         scan = await call(client, "spacewiz_scan", {"path": "fixtures", "threads": 1})
         assert scan["path"] == "fixtures" and scan["complete"], scan
         assert scan["files"] == len(FIXTURES) and scan["directories"] == 2, scan
@@ -272,8 +287,8 @@ async def exercise(binary, backends, env, empty_path, root, outside, default_sta
 
     async with connect(binary, root, env, empty_path, write=True, overrides=backends, mode="legacy") as client:
         assert client.protocol_version == "2025-11-25", client.protocol_version
-        assert await tool_names(client) == READ_TOOLS | WRITE_TOOLS
-        await check_status(client, write=True, available=True)
+        read_tools = await check_status(client, write=True, available=True)
+        assert await tool_names(client) == read_tools | WRITE_TOOLS
         copied = await call(
             client, "copywiz_copy", {"source": "fixtures", "destination": "copied", "verify": True}
         )
@@ -326,8 +341,8 @@ async def exercise(binary, backends, env, empty_path, root, outside, default_sta
     print("PASS archive listing and integrity check in read-only mode")
 
     async with connect(binary, root, env, empty_path, write=True) as client:
-        assert await tool_names(client) == READ_TOOLS | WRITE_TOOLS
-        await check_status(client, write=True, available=False)
+        read_tools = await check_status(client, write=True, available=False)
+        assert await tool_names(client) == read_tools | WRITE_TOOLS
         await rejected(client, "spacewiz_scan", {"path": "fixtures"}, reason="SpaceWiz executable unavailable")
         await rejected(client, "searchwiz_search", {"query": "mcpwiz-check"}, reason="SearchWiz executable unavailable")
         await rejected(
@@ -341,15 +356,126 @@ async def exercise(binary, backends, env, empty_path, root, outside, default_sta
     print("PASS unavailable backend calls return tool errors with an isolated PATH")
 
 
+async def exercise_optional(binary, backends, env, empty_path, root, outside):
+    fixtures = root / "fixtures"
+    text = "fixtures/nested/résumé β.txt"
+    overrides = {name: backends[name] for name in ("grepwiz", "hashwiz", "watchwiz") if name in backends}
+    if "sync-copywiz" in backends:
+        overrides["copywiz"] = backends["sync-copywiz"]
+    async with connect(binary, root, env, empty_path, overrides=overrides) as client:
+        listed = (await client.list_tools()).tools
+        names = {tool.name for tool in listed}
+        status = await call(client, "wiz_status", {})
+        assert not status["allow_write"] and not names & WRITE_TOOLS, status
+        assert "benchwiz_read_report" in names
+        for key, name in OPTIONAL_TOOLS.items():
+            available = key in backends or key == "benchwiz"
+            assert (name in names) == available, (key, names)
+            if available:
+                tool = next(tool for tool in listed if tool.name == name)
+                assert tool.annotations.read_only_hint, tool
+        for key in ("grepwiz", "hashwiz", "watchwiz"):
+            assert status["projects"][key]["available"] is (key in backends), status
+        assert status["projects"]["copywiz"]["sync_preview"] is ("sync-copywiz" in backends), status
+
+        if "grepwiz" in backends:
+            grep = {"pattern": "mcpwiz synthetic", "path": "fixtures", "literal": True, "ignore_case": True}
+            found = await call(client, "grepwiz_search", {**grep, "limit": 1})
+            (match,) = found["records"]
+            assert match["path"] == text and match["line_number"] == 1, match
+            assert match["submatches"] == [{"start": 0, "end": 16}], match
+            assert found["limit_reached"] and not found["had_errors"], found
+            absent = await call(client, "grepwiz_search", {**grep, "pattern": "fixture-missing"})
+            assert absent["records"] == [] and not absent["had_errors"], absent
+            await rejected(client, "grepwiz_search", {**grep, "path": "../outside"})
+            link = fixtures / "outside-link"
+            make_directory_link(outside, link)
+            try:
+                await rejected(client, "grepwiz_search", grep, reason="Links and reparse points")
+            finally:
+                link.rmdir() if os.name == "nt" else link.unlink()
+            print("PASS GrepWiz content search, no match, positive limit and link rejection")
+
+        if "hashwiz" in backends:
+            hashed = await call(client, "hashwiz_hash", {"paths": [text], "algorithm": "sha256"})
+            assert hashed["files"] == [{
+                "path": text,
+                "size": len((root / text).read_bytes()),
+                "digest": digest(root / text),
+            }], hashed
+            await rejected(client, "hashwiz_hash", {"paths": [str(outside / "mcpwiz-check-outside.bin")]})
+            await rejected(client, "hashwiz_hash", {"paths": ["fixtures"]}, reason="workspace files")
+            print("PASS HashWiz SHA-256 digest and workspace rejection")
+
+        if "watchwiz" in backends:
+            watched = root / "watched"
+            watched.mkdir()
+            await rejected(client, "watchwiz_watch", {"path": "watched", "duration_ms": 5001})
+            await rejected(client, "watchwiz_watch", {"path": "../outside"})
+            no_events = await call(client, "watchwiz_watch", {"path": "watched", "duration_ms": 150})
+            assert no_events["events"] == [], no_events
+            pending = asyncio.create_task(call(client, "watchwiz_watch", {
+                "path": "watched", "duration_ms": 3000, "limit": 100,
+            }))
+            for attempt in range(10):
+                await asyncio.sleep(0.2)
+                (watched / "change.txt").write_text(str(attempt), encoding="utf-8")
+            events = await pending
+            assert events["events"], events
+            changed_paths = {path for event in events["events"] for path in event["paths"]}
+            assert "watched/change.txt" in changed_paths and changed_paths <= {
+                "watched", "watched/change.txt",
+            }, events
+            print("PASS WatchWiz empty expiry, bounded local events and path rejection")
+
+        if "benchwiz" in backends:
+            report_path = root / "report.json"
+            report = cli(
+                backends["benchwiz"], "io", "--directory", str(root), "--size-mib", "1",
+                "--warmup", "0", "--repeat", "1", "--json", env=env,
+            )
+            report_path.write_text(report, encoding="utf-8")
+            actual = await call(client, "benchwiz_read_report", {"path": "report.json"})
+            assert actual["report"] == json.loads(report), actual
+            await rejected(client, "benchwiz_read_report", {"path": "../report.json"})
+            print("PASS recorded BenchWiz I/O report read through MCP")
+
+        if "sync-copywiz" in backends:
+            destination = root / "sync-destination"
+            destination.mkdir()
+            (destination / "keep.txt").write_bytes(b"destination-only")
+            before = snapshot(destination)
+            paths = {"source": "fixtures", "destination": "sync-destination"}
+            preview = await call(client, "copywiz_sync_preview", paths)
+            assert preview["plan"]["files_to_copy"] == len(FIXTURES), preview
+            assert preview["plan"]["dry_run"] and preview["plan"]["files_copied"] == 0, preview
+            await rejected(client, "copywiz_sync_preview", {**paths, "destination": "fixtures/nested"})
+            await rejected(client, "copywiz_sync_preview", {**paths, "destination": "../outside"})
+            assert snapshot(destination) == before
+            print("PASS CopyWiz sync preview, zero destination changes and overlap rejection")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--mcpwiz", type=Path, required=True, help="path to the McpWiz CLI to test")
-    binary = parser.parse_args().mcpwiz.resolve(strict=True)
+    for key in PROJECTS:
+        parser.add_argument(f"--{key}", type=Path, help=f"use an installed release of {key}")
+    for key in OPTIONAL_TOOLS:
+        parser.add_argument(f"--{key}", type=Path, help=f"exercise an optional development integration for {key}")
+    arguments = parser.parse_args()
+    binary = arguments.mcpwiz.resolve(strict=True)
+    installed = {key: getattr(arguments, key) for key in PROJECTS if getattr(arguments, key)}
+    if installed and installed.keys() != PROJECTS.keys():
+        parser.error("provide paths to all four released backends or omit all four")
+    optional = {
+        key: path.resolve(strict=True) for key in OPTIONAL_TOOLS
+        if (path := getattr(arguments, key.replace("-", "_")))
+    }
     system = platform.system()
     machine = platform.machine().lower()
     architecture = {"amd64": "x86_64", "aarch64": "arm64"}.get(machine, machine)
     target = system, architecture
-    if target not in ASSETS:
+    if not installed and target not in ASSETS:
         parser.error("released backends are pinned for Windows x64, Linux x64, macOS Intel and Apple Silicon")
 
     with tempfile.TemporaryDirectory(prefix="mcpwiz-e2e-") as scratch:
@@ -381,9 +507,23 @@ def main():
             "Linux": "findwiz",
             "Darwin": "Library/Application Support/FindWiz",
         }[system]
-        backends = install_releases(installs, ASSETS[target], env)
+        env["SEARCHWIZ_STATE_DIR"] = str(default_state)
+        if installed:
+            backends = {key: path.resolve(strict=True) for key, path in installed.items()}
+            for key, path in backends.items():
+                reported = cli(path, "--version", env=env)
+                assert reported.split()[-1] == VERSIONS[key], reported
+                print(f"PASS installed {reported}", flush=True)
+        else:
+            backends = install_releases(installs, ASSETS[target], env)
         print(f"Testing {cli(binary, '--version', env=env)} with MCP Python SDK {version('mcp')}", flush=True)
-        asyncio.run(exercise(binary, backends, env, empty_path, root, outside, default_state))
+
+        async def run_tests():
+            await exercise(binary, backends, env, empty_path, root, outside, default_state)
+            if optional:
+                await exercise_optional(binary, optional, env, empty_path, root, outside)
+
+        asyncio.run(run_tests())
 
 
 if __name__ == "__main__":

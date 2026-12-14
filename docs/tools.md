@@ -14,6 +14,18 @@ The client discovers tools and their JSON schemas through MCP `tools/list`. McpW
 
 SearchWiz builds a fresh temporary index for each search. It matches filenames and folder names within the requested subtree and returns workspace-relative paths for ordinary files and directories. Use a smaller subtree to reduce indexing time. McpWiz leaves your existing SearchWiz indexes alone.
 
+## Read-only tools in development builds
+
+The version built from source adds these tools to `tools/list` when their capabilities are available. See `wiz_status` for backend availability and CopyWiz preview support. Reading a BenchWiz report only requires the saved file.
+
+| Tool | Arguments | Result |
+| --- | --- | --- |
+| `grepwiz_search` | `pattern` (1–1,024 characters), `path` (existing file or directory, default `.`), `literal` and `ignore_case` (default `false`), `context` (lines per side, 0–5, default 0), `limit` (matching lines, 1–100, default 50) | Match, context and error records. Match ranges are zero-based UTF-8 byte offsets, or offsets in the decoded `bytes_base64` payload when present. Check `limit_reached` and `had_errors` before using the results as an exhaustive list. |
+| `hashwiz_hash` | `paths` (1–16 existing files), `algorithm` (`blake3` by default, or `sha256`) | The algorithm and file paths, sizes and digests. |
+| `watchwiz_watch` | `path` (existing directory, default `.`), `duration_ms` (100–5,000, default 1,000), `limit` (events, 1–100, default 20) | Filesystem events for the watched directory and direct children during this call. Event paths are workspace-relative. |
+| `benchwiz_read_report` | `path` (existing BenchWiz JSON report, schema version 1, up to 2 MiB) | The saved measurements, including samples, statistics and available comparison ratios. |
+| `copywiz_sync_preview` | `source` and `destination` (existing, separate directories), `verify` (optional boolean, default `true`) | Planned file and directory counts for additive sync. Both directories stay intact. |
+
 ## Write tools
 
 Supply a new destination whose parent directory already exists. The copy and archive creation destinations must be outside their source trees.

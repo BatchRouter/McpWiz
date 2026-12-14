@@ -6,7 +6,7 @@ fn runtime(root: &Path) -> Runtime {
     Runtime::new(
         root,
         true,
-        [None, None, None, None],
+        [const { None }; Backend::ALL.len()],
         Duration::from_secs(3),
         2,
     )
@@ -109,15 +109,11 @@ fn workspace_links_and_root_replacement_are_rejected() {
 #[tokio::test]
 async fn native_subprocess_output_timeout_and_cancellation_are_bounded() {
     let workspace = tempfile::tempdir().unwrap();
-    let runtime = Runtime::new(
-        workspace.path(),
-        false,
-        [None, None, Some(env::current_exe().unwrap()), None],
-        Duration::from_secs(1),
-        2,
-    )
-    .unwrap();
-    let run = |mode: &str, cancel| {
+    let mut overrides = [const { None }; Backend::ALL.len()];
+    overrides[Backend::Copy as usize] = Some(env::current_exe().unwrap());
+    let normal_timeout = Duration::from_secs(8);
+    let runtime = Runtime::new(workspace.path(), false, overrides, normal_timeout, 2).unwrap();
+    let run = |mode: &str, timeout: Duration, cancel| {
         let args: Vec<OsString> = [
             "--exact",
             "runtime::tests::native_fixture",
@@ -128,21 +124,36 @@ async fn native_subprocess_output_timeout_and_cancellation_are_bounded() {
         .into_iter()
         .map(OsString::from)
         .collect();
-        let runtime = runtime.clone();
+        let mut runtime = runtime.clone();
+        runtime.timeout = timeout;
         async move { runtime.run(Backend::Copy, &args, cancel).await }
     };
 
-    let ok = run("mcpwiz-fixture-ok", CancellationToken::new())
-        .await
-        .unwrap();
+    let ok = run(
+        "mcpwiz-fixture-ok",
+        normal_timeout,
+        CancellationToken::new(),
+    )
+    .await
+    .unwrap();
     assert!(String::from_utf8_lossy(&ok.stdout).contains("fixture-ran"));
-    let output = run("mcpwiz-fixture-output", CancellationToken::new()).await;
+    let output = run(
+        "mcpwiz-fixture-output",
+        normal_timeout,
+        CancellationToken::new(),
+    )
+    .await;
     assert!(output.err().unwrap().contains("2 MiB limit"));
-    let slow = run("mcpwiz-fixture-slow", CancellationToken::new()).await;
+    let slow = run(
+        "mcpwiz-fixture-slow",
+        Duration::from_secs(1),
+        CancellationToken::new(),
+    )
+    .await;
     assert!(slow.err().unwrap().contains("timeout"));
 
     let cancel = CancellationToken::new();
-    let pending = run("mcpwiz-fixture-slow", cancel.clone());
+    let pending = run("mcpwiz-fixture-slow", normal_timeout, cancel.clone());
     let (result, ()) = tokio::join!(pending, async {
         tokio::time::sleep(Duration::from_millis(100)).await;
         cancel.cancel();

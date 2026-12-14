@@ -21,3 +21,7 @@ python3 -m venv /tmp/mcpwiz-e2e-client
 The [test source](stdio_release_smoke.py) records the exact package names, versions and hashes. The client negotiates MCP protocol versions `2026-07-28` and `2025-11-25` in separate sessions and prints a `PASS` line for each completed check.
 
 The fixtures contain generated files, a synthetic default SearchWiz index and a private executable search path. Assertions cover the read-only and write-enabled tool lists, byte-for-byte copies and restores, archive listing and integrity, exact scan totals, scoped filename results, unavailable backends, and refusals outside the workspace or at existing destinations. A directory junction on Windows or a symbolic link on macOS and Linux checks that scan and search skip a target outside the workspace.
+
+To exercise installed copies of the pinned releases, supply all four executable paths with `--spacewiz`, `--searchwiz`, `--copywiz` and `--zipwiz`. This checks the reported versions and skips the downloads. The fixtures and SearchWiz state still use a private temporary directory.
+
+When testing a McpWiz build from source, pass any available development binaries through `--grepwiz`, `--hashwiz`, `--watchwiz`, `--benchwiz` and `--sync-copywiz`. The latter points to a CopyWiz build with dry-run sync support. The test drives those new read-only tools through the same MCP client.
