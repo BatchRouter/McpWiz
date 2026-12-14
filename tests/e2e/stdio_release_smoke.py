@@ -21,10 +21,10 @@ from mcp.types import INVALID_PARAMS
 
 
 VERSIONS = {
-    "spacewiz": "0.5.0",
-    "searchwiz": "0.3.1",
-    "copywiz": "0.3.0",
-    "zipwiz": "0.1.0",
+    "spacewiz": "0.6.0",
+    "searchwiz": "0.4.0",
+    "copywiz": "0.4.0",
+    "zipwiz": "0.3.3",
 }
 PROJECTS = {
     "spacewiz": ("SpaceWiz", "spacewiz-scan"),
@@ -36,73 +36,73 @@ ASSETS = {
     ("Windows", "x86_64"): {
         "spacewiz": (
             "spacewiz-x86_64-pc-windows-msvc.zip",
-            "d730f1d162e56281207482d38287437fb81631b356a432da5ef39537e79659a4",
+            "74462685eb23a8df239c2a99c1319a49b6267f5133a32cb557d1a0aca705dbde",
         ),
         "searchwiz": (
             "searchwiz-windows-x64-portable.zip",
-            "558966252e42c7d973efe2d1393add4097edad495bcb0f716f531f8192c74ea1",
+            "9acbaffeacf855c5a355e7744dc780cd302dbf4bd8632a3c237499910f7c396a",
         ),
         "copywiz": (
             "copywiz-windows-x64.zip",
-            "4ddbe0a846863172f00520349de0451362b2bd7d7c0e56c0c0ebcdfca17cff1a",
+            "cc33100c480411681c2e77b1e3aba7508b37edc1d5b1af9e654fbd06ddb45200",
         ),
         "zipwiz": (
             "zipwiz-windows-x64-cli.zip",
-            "6fd02af5c1a8e60732cc48d74ae2aa89ed02430ef9d7c05ece002cf406b1ec09",
+            "7f8750d3972c34beb379cc76ce38c24aa43d880a7f115a0b520155791593a424",
         ),
     },
     ("Linux", "x86_64"): {
         "spacewiz": (
             "spacewiz-x86_64-unknown-linux-gnu.tar.gz",
-            "18099718f4abacd31dfca66997ffdb020f32247f7059a4d152f4fdc1fc49743d",
+            "38d3e46b76158a4d39378fc9ca6b5d6fa3634f6237ba13536d0b909b56bc8f17",
         ),
         "searchwiz": (
             "searchwiz-linux-x64.tar.gz",
-            "07e96f130e2209d988b432306ce1db211fa01d148fe7320f24ab78a6c8b8ab38",
+            "0cd6b4542d3e8aac2d91580ffd87cee578f1be298be56998d5c1dcd7e51d159f",
         ),
         "copywiz": (
             "copywiz-linux-x64.tar.gz",
-            "25e279eb1caf0f72a01bf16aac0950748f9ad5c9ba3a00fe606e27b47b28ea02",
+            "e1b5a17eee4b771662db1689a6eccf63a2278d6fe8af0d1b59e973e44b47a8ca",
         ),
         "zipwiz": (
             "zipwiz-linux-x64-cli.tar.gz",
-            "61a760e5742297e6183dc22834420fd2f3eefa7fb809cade9f246a58a014d717",
+            "1602d138383f0bd285e44aa24e079368c69f824ebba8b3bf6a4bd22d790e9974",
         ),
     },
     ("Darwin", "arm64"): {
         "spacewiz": (
             "spacewiz-aarch64-apple-darwin.tar.gz",
-            "a5c6a2dedb9a06a0c909cfe8d0e0f6a986359d6b460f76d4a08e77106a24a368",
+            "6a41c07df1458edfba2565594c1b5190b1027a05bfe126f04a040891c5807a25",
         ),
         "searchwiz": (
             "searchwiz-macos-apple-silicon.tar.gz",
-            "c1ecf96ce427c348c765450c4b723fe3e8f9530cf17b02d08be4d572a97c8603",
+            "6407afb27fc8ad7f17b7bf6b9ea976336968811f94d824347a449449b32068be",
         ),
         "copywiz": (
             "copywiz-macos-apple-silicon.tar.gz",
-            "12c1c5298cf0105a017795e539ee4d15ed58add01f74a96ab9ecfd9de9a9d48e",
+            "c3955dff9c9de88196df63505a7bea0316aea0ac3477d25e3b2626074e309257",
         ),
         "zipwiz": (
             "zipwiz-macos-apple-silicon-cli.tar.gz",
-            "1ee846140bde7ea1c95f5b1ef5b61ba3071bb7fa7712e7e06ec8e34046ac657b",
+            "2f1bba0c41df96e80e5726eaf39d1f12fc7d27e053894f13cfdab27adbf45dcc",
         ),
     },
     ("Darwin", "x86_64"): {
         "spacewiz": (
             "spacewiz-x86_64-apple-darwin.tar.gz",
-            "3c02ac1b7481918a569d69d0ba03abf00d34ae4d81b0e6da37313c938ef052f5",
+            "1c2ca8dc5a1b16a278562933162852098993b543068e443e1e5f9e6935248b5b",
         ),
         "searchwiz": (
             "searchwiz-macos-intel.tar.gz",
-            "4b43d38eb2a5489b58e474a2199d98bc6255c78b77a2c8a3ec90fccb884f3c6e",
+            "dc530822a6ccd50881aa004d57011a83b556925f6ad02428f14777f2d339ae9e",
         ),
         "copywiz": (
             "copywiz-macos-intel.tar.gz",
-            "70689cc83f3616865d4369a1682a795abbd257ace4ac9d9d896946e9d81c498c",
+            "7eb4f1fecdceb9cb005999fa9d1a3249826cd21f98cfb08710db0d67b31a2dad",
         ),
         "zipwiz": (
             "zipwiz-macos-intel-cli.tar.gz",
-            "02ba5f1e913f6f30533fe5e7fd3d00560e87fd8e49a464b3f68f45acfc30764f",
+            "108e2e31dba23ff1ca62f984cad4a6c1e76a7b17f292dd5bf1738a98221e2917",
         ),
     },
 }
@@ -148,7 +148,9 @@ def install_releases(base, assets, env):
         else:
             with tarfile.open(download) as package:
                 package.extractall(destination, filter="data")
-        (binary,) = destination.rglob(command)
+        binary = destination / command
+        if not binary.is_file():
+            (binary,) = destination.rglob(command)
         reported_version = cli(binary, "--version", env=env)
         assert reported_version.split()[-1] == version, reported_version
         backends[key] = binary

@@ -57,6 +57,7 @@ impl McpWiz {
                     "name": name,
                     "available": self.runtime.available(backend),
                     "commands": backend.aliases(),
+                    "override_flag": format!("--{}", backend.id()),
                     "website": format!("https://batchrouter.github.io/{name}/"),
                     "repository": format!("https://github.com/BatchRouter/{name}"),
                 }),
@@ -97,7 +98,7 @@ impl ServerHandler for McpWiz {
                     .with_website_url(env!("CARGO_PKG_HOMEPAGE")),
             )
             .with_instructions(
-                "Use workspace-relative paths. New outputs require a server started with --allow-write.",
+                "Use workspace-relative paths. Call wiz_status to check which Wiz backends are available. New outputs require a server started with --allow-write.",
             )
     }
 
@@ -138,7 +139,7 @@ impl ServerHandler for McpWiz {
         }
         let Ok(_permit) = self.active_call.try_acquire() else {
             return Ok(CallToolResult::error(vec![ContentBlock::text(
-                "Another tool call is in progress.",
+                "Another tool call is in progress. Wait for it to finish before retrying.",
             )])
             .into());
         };

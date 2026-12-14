@@ -6,7 +6,7 @@ The client discovers tools and their JSON schemas through MCP `tools/list`. McpW
 
 | Tool | Arguments | Result |
 | --- | --- | --- |
-| `wiz_status` | `{}` | `allow_write` and a `projects` object with backend availability, command names and project links. The StartWiz entry links to the installer catalog and the CoreWiz entry links to library and research material. |
+| `wiz_status` | `{}` | `allow_write` and a `projects` object with backend availability, command names, executable override flags and project links. The StartWiz entry links to the installer catalog and the CoreWiz entry links to library and research material. |
 | `spacewiz_scan` | `path` (optional directory, default `.`), `threads` (optional integer, 1–64, chosen by SpaceWiz when omitted) | Apparent bytes, file and directory counts, skipped links and mounts, scan times and error totals. Check `complete` and any `diagnostics` before using totals from a partial scan. |
 | `searchwiz_search` | `query` (nonblank string, 1–1024 characters), `path` (optional directory, default `.`), `limit` (optional integer, 1–200, default 100) | The indexed path and query, `indexed_entries` and `skipped` counts, and a `results` array of `{path, kind}` matches. Kinds are `file` and `directory`. |
 | `zipwiz_list` | `archive` (existing archive file) | The archive path and `entries` with `name`, `size`, `is_dir` and `modified_unix_seconds` when available. |

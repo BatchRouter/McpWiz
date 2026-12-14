@@ -277,8 +277,9 @@ impl Runtime {
     ) -> Result<RunOutput, String> {
         let executable = self.executables[backend as usize].as_ref().ok_or_else(|| {
             format!(
-                "{} executable unavailable. See wiz_status for installation links, then restart McpWiz.",
-                backend.name()
+                "{} executable unavailable. Install it using the links from wiz_status, or set --{} to its absolute CLI path if your client cannot find it. Restart the client afterward.",
+                backend.name(),
+                backend.id()
             )
         })?;
         if cancel.is_cancelled() {

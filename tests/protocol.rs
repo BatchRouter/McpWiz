@@ -226,6 +226,7 @@ async fn discovery_calls_tools_without_initialization_or_installed_backends() {
     assert_eq!(projects.len(), 6);
     for name in ["spacewiz", "searchwiz", "copywiz", "zipwiz"] {
         assert_eq!(projects[name]["available"], false);
+        assert_eq!(projects[name]["override_flag"], format!("--{name}"));
     }
     assert_eq!(
         projects["startwiz"]["website"],
