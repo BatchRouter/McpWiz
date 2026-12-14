@@ -1,6 +1,10 @@
+mod bench;
 mod copy;
+mod grep;
+mod hash;
 mod search;
 mod space;
+mod watch;
 mod zip;
 
 use std::path::{Path, PathBuf};
@@ -13,17 +17,30 @@ use serde_json::Value;
 use tempfile::TempDir;
 use tokio_util::sync::CancellationToken;
 
-use crate::runtime::Runtime;
+use crate::runtime::{Backend, Runtime};
 
-pub(crate) fn tools(runtime: &Runtime) -> Vec<Tool> {
+pub(crate) fn tools(runtime: &Runtime, copy_sync_preview: bool) -> Vec<Tool> {
     let mut tools = vec![
         space::tool(),
         search::tool(),
         zip::list_tool(),
         zip::test_tool(),
+        bench::tool(),
     ];
     if runtime.allow_write() {
         tools.extend([copy::tool(), zip::create_tool(), zip::extract_tool()]);
+    }
+    if copy_sync_preview {
+        tools.push(copy::preview_tool());
+    }
+    for (backend, tool) in [
+        (Backend::Grep, grep::tool as fn() -> Tool),
+        (Backend::Hash, hash::tool),
+        (Backend::Watch, watch::tool),
+    ] {
+        if runtime.available(backend) {
+            tools.push(tool());
+        }
     }
     tools
 }
@@ -39,6 +56,11 @@ pub(crate) async fn call(
         search::NAME => search::search(runtime, arguments, cancel).await,
         zip::LIST => zip::list(runtime, arguments, cancel).await,
         zip::TEST => zip::test(runtime, arguments, cancel).await,
+        bench::NAME => bench::read_report(runtime, arguments).await,
+        copy::PREVIEW => copy::preview(runtime, arguments, cancel).await,
+        grep::NAME => grep::search(runtime, arguments, cancel).await,
+        hash::NAME => hash::hash(runtime, arguments, cancel).await,
+        watch::NAME => watch::watch(runtime, arguments, cancel).await,
         copy::NAME if runtime.allow_write() => copy::copy(runtime, arguments, cancel).await,
         zip::CREATE if runtime.allow_write() => zip::create(runtime, arguments, cancel).await,
         zip::EXTRACT if runtime.allow_write() => zip::extract(runtime, arguments, cancel).await,
@@ -75,6 +97,16 @@ fn output<T: Serialize>(result: T) -> Result<Value, String> {
 fn backend_json<T: DeserializeOwned>(backend: &str, bytes: &[u8]) -> Result<T, String> {
     serde_json::from_slice(bytes)
         .map_err(|error| format!("{backend} returned unexpected JSON: {error}"))
+}
+
+fn backend_ndjson<T: DeserializeOwned>(
+    backend: &'static str,
+    bytes: &[u8],
+) -> impl Iterator<Item = Result<T, String>> {
+    bytes
+        .split(|byte| *byte == b'\n')
+        .filter(|line| !line.iter().all(u8::is_ascii_whitespace))
+        .map(move |line| backend_json(backend, line))
 }
 
 fn root_path() -> String {

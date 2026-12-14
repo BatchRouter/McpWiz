@@ -27,23 +27,26 @@ pub(crate) struct McpWiz {
     runtime: Runtime,
     tools: Vec<Tool>,
     active_call: Semaphore,
+    copy_sync_preview: bool,
 }
 
 impl McpWiz {
-    pub(crate) fn new(runtime: Runtime) -> Self {
+    pub(crate) async fn new(runtime: Runtime) -> Self {
+        let copy_sync_preview = runtime.supports_copy_sync_preview().await;
         let mut tools = vec![
             Tool::new(
                 STATUS,
-                "Check which Wiz CLIs McpWiz can launch and find official installation, catalog, and research links.",
+                "Check McpWiz capabilities and find official installation, catalog, and research links.",
                 schema_for_type::<StatusArguments>(),
             )
             .with_annotations(ToolAnnotations::new().read_only(true).open_world(false)),
         ];
-        tools.extend(adapters::tools(&runtime));
+        tools.extend(adapters::tools(&runtime, copy_sync_preview));
         Self {
             runtime,
             tools,
             active_call: Semaphore::new(1),
+            copy_sync_preview,
         }
     }
 
@@ -57,11 +60,22 @@ impl McpWiz {
                     "name": name,
                     "available": self.runtime.available(backend),
                     "commands": backend.aliases(),
+                    "override_flag": format!("--{}", backend.id()),
                     "website": format!("https://batchrouter.github.io/{name}/"),
                     "repository": format!("https://github.com/BatchRouter/{name}"),
                 }),
             );
         }
+        projects["copywiz"]["sync_preview"] = json!(self.copy_sync_preview);
+        projects.insert(
+            "benchwiz".into(),
+            json!({
+                "name": "BenchWiz",
+                "read_report": true,
+                "role": "Saved benchmark reports",
+                "repository": "https://github.com/BatchRouter/BenchWiz",
+            }),
+        );
         projects.insert(
             "startwiz".into(),
             json!({
@@ -97,7 +111,7 @@ impl ServerHandler for McpWiz {
                     .with_website_url(env!("CARGO_PKG_HOMEPAGE")),
             )
             .with_instructions(
-                "Use workspace-relative paths. New outputs require a server started with --allow-write.",
+                "Use workspace-relative paths. Call wiz_status to check which Wiz backends are available. New outputs require a server started with --allow-write.",
             )
     }
 
@@ -138,7 +152,7 @@ impl ServerHandler for McpWiz {
         }
         let Ok(_permit) = self.active_call.try_acquire() else {
             return Ok(CallToolResult::error(vec![ContentBlock::text(
-                "Another tool call is in progress.",
+                "Another tool call is in progress. Wait for it to finish before retrying.",
             )])
             .into());
         };

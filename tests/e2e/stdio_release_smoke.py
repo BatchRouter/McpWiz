@@ -21,10 +21,10 @@ from mcp.types import INVALID_PARAMS
 
 
 VERSIONS = {
-    "spacewiz": "0.5.0",
-    "searchwiz": "0.3.1",
-    "copywiz": "0.3.0",
-    "zipwiz": "0.1.0",
+    "spacewiz": "0.6.0",
+    "searchwiz": "0.4.0",
+    "copywiz": "0.4.0",
+    "zipwiz": "0.3.3",
 }
 PROJECTS = {
     "spacewiz": ("SpaceWiz", "spacewiz-scan"),
@@ -36,78 +36,85 @@ ASSETS = {
     ("Windows", "x86_64"): {
         "spacewiz": (
             "spacewiz-x86_64-pc-windows-msvc.zip",
-            "d730f1d162e56281207482d38287437fb81631b356a432da5ef39537e79659a4",
+            "74462685eb23a8df239c2a99c1319a49b6267f5133a32cb557d1a0aca705dbde",
         ),
         "searchwiz": (
             "searchwiz-windows-x64-portable.zip",
-            "558966252e42c7d973efe2d1393add4097edad495bcb0f716f531f8192c74ea1",
+            "9acbaffeacf855c5a355e7744dc780cd302dbf4bd8632a3c237499910f7c396a",
         ),
         "copywiz": (
             "copywiz-windows-x64.zip",
-            "4ddbe0a846863172f00520349de0451362b2bd7d7c0e56c0c0ebcdfca17cff1a",
+            "cc33100c480411681c2e77b1e3aba7508b37edc1d5b1af9e654fbd06ddb45200",
         ),
         "zipwiz": (
             "zipwiz-windows-x64-cli.zip",
-            "6fd02af5c1a8e60732cc48d74ae2aa89ed02430ef9d7c05ece002cf406b1ec09",
+            "7f8750d3972c34beb379cc76ce38c24aa43d880a7f115a0b520155791593a424",
         ),
     },
     ("Linux", "x86_64"): {
         "spacewiz": (
             "spacewiz-x86_64-unknown-linux-gnu.tar.gz",
-            "18099718f4abacd31dfca66997ffdb020f32247f7059a4d152f4fdc1fc49743d",
+            "38d3e46b76158a4d39378fc9ca6b5d6fa3634f6237ba13536d0b909b56bc8f17",
         ),
         "searchwiz": (
             "searchwiz-linux-x64.tar.gz",
-            "07e96f130e2209d988b432306ce1db211fa01d148fe7320f24ab78a6c8b8ab38",
+            "0cd6b4542d3e8aac2d91580ffd87cee578f1be298be56998d5c1dcd7e51d159f",
         ),
         "copywiz": (
             "copywiz-linux-x64.tar.gz",
-            "25e279eb1caf0f72a01bf16aac0950748f9ad5c9ba3a00fe606e27b47b28ea02",
+            "e1b5a17eee4b771662db1689a6eccf63a2278d6fe8af0d1b59e973e44b47a8ca",
         ),
         "zipwiz": (
             "zipwiz-linux-x64-cli.tar.gz",
-            "61a760e5742297e6183dc22834420fd2f3eefa7fb809cade9f246a58a014d717",
+            "1602d138383f0bd285e44aa24e079368c69f824ebba8b3bf6a4bd22d790e9974",
         ),
     },
     ("Darwin", "arm64"): {
         "spacewiz": (
             "spacewiz-aarch64-apple-darwin.tar.gz",
-            "a5c6a2dedb9a06a0c909cfe8d0e0f6a986359d6b460f76d4a08e77106a24a368",
+            "6a41c07df1458edfba2565594c1b5190b1027a05bfe126f04a040891c5807a25",
         ),
         "searchwiz": (
             "searchwiz-macos-apple-silicon.tar.gz",
-            "c1ecf96ce427c348c765450c4b723fe3e8f9530cf17b02d08be4d572a97c8603",
+            "6407afb27fc8ad7f17b7bf6b9ea976336968811f94d824347a449449b32068be",
         ),
         "copywiz": (
             "copywiz-macos-apple-silicon.tar.gz",
-            "12c1c5298cf0105a017795e539ee4d15ed58add01f74a96ab9ecfd9de9a9d48e",
+            "c3955dff9c9de88196df63505a7bea0316aea0ac3477d25e3b2626074e309257",
         ),
         "zipwiz": (
             "zipwiz-macos-apple-silicon-cli.tar.gz",
-            "1ee846140bde7ea1c95f5b1ef5b61ba3071bb7fa7712e7e06ec8e34046ac657b",
+            "2f1bba0c41df96e80e5726eaf39d1f12fc7d27e053894f13cfdab27adbf45dcc",
         ),
     },
     ("Darwin", "x86_64"): {
         "spacewiz": (
             "spacewiz-x86_64-apple-darwin.tar.gz",
-            "3c02ac1b7481918a569d69d0ba03abf00d34ae4d81b0e6da37313c938ef052f5",
+            "1c2ca8dc5a1b16a278562933162852098993b543068e443e1e5f9e6935248b5b",
         ),
         "searchwiz": (
             "searchwiz-macos-intel.tar.gz",
-            "4b43d38eb2a5489b58e474a2199d98bc6255c78b77a2c8a3ec90fccb884f3c6e",
+            "dc530822a6ccd50881aa004d57011a83b556925f6ad02428f14777f2d339ae9e",
         ),
         "copywiz": (
             "copywiz-macos-intel.tar.gz",
-            "70689cc83f3616865d4369a1682a795abbd257ace4ac9d9d896946e9d81c498c",
+            "7eb4f1fecdceb9cb005999fa9d1a3249826cd21f98cfb08710db0d67b31a2dad",
         ),
         "zipwiz": (
             "zipwiz-macos-intel-cli.tar.gz",
-            "02ba5f1e913f6f30533fe5e7fd3d00560e87fd8e49a464b3f68f45acfc30764f",
+            "108e2e31dba23ff1ca62f984cad4a6c1e76a7b17f292dd5bf1738a98221e2917",
         ),
     },
 }
 READ_TOOLS = {"wiz_status", "spacewiz_scan", "searchwiz_search", "zipwiz_list", "zipwiz_test"}
 WRITE_TOOLS = {"copywiz_copy", "zipwiz_create", "zipwiz_extract"}
+OPTIONAL_TOOLS = {
+    "grepwiz": "grepwiz_search",
+    "hashwiz": "hashwiz_hash",
+    "watchwiz": "watchwiz_watch",
+    "benchwiz": "benchwiz_read_report",
+    "sync-copywiz": "copywiz_sync_preview",
+}
 FIXTURES = {
     "mcpwiz-check-in-scope.bin": bytes(range(256)),
     "nested/résumé β.txt": "McpWiz synthetic fixture\n".encode(),
@@ -148,7 +155,9 @@ def install_releases(base, assets, env):
         else:
             with tarfile.open(download) as package:
                 package.extractall(destination, filter="data")
-        (binary,) = destination.rglob(command)
+        binary = destination / command
+        if not binary.is_file():
+            (binary,) = destination.rglob(command)
         reported_version = cli(binary, "--version", env=env)
         assert reported_version.split()[-1] == version, reported_version
         backends[key] = binary
@@ -207,12 +216,20 @@ async def check_status(client, *, write, available):
     status = await call(client, "wiz_status", {})
     assert status["allow_write"] is write, status
     projects = status["projects"]
-    assert set(projects) == PROJECTS.keys() | {"startwiz", "corewiz"}, status
+    expected_projects = PROJECTS.keys() | {"startwiz", "corewiz"}
+    if "benchwiz" in projects:
+        expected_projects |= {"grepwiz", "hashwiz", "watchwiz", "benchwiz"}
+        assert projects["benchwiz"]["read_report"] is True, status
+        assert projects["copywiz"]["sync_preview"] is False, status
+        for key in ("grepwiz", "hashwiz", "watchwiz"):
+            assert projects[key]["available"] is False, status
+    assert set(projects) == expected_projects, status
     for key, (project, _) in PROJECTS.items():
         assert projects[key]["available"] is available, status
         assert projects[key]["repository"] == f"https://github.com/BatchRouter/{project}", status
     assert projects["startwiz"]["website"] == "https://batchrouter.github.io/StartWiz/", status
     assert projects["corewiz"]["research"] == "https://batchrouter.github.io/CoreWiz/#research", status
+    return READ_TOOLS | ({"benchwiz_read_report"} if "benchwiz" in projects else set())
 
 
 async def exercise(binary, backends, env, empty_path, root, outside, default_state):
@@ -238,8 +255,8 @@ async def exercise(binary, backends, env, empty_path, root, outside, default_sta
     with_backends = {**env, "PATH": os.pathsep.join(str(path.parent) for path in backends.values())}
     async with connect(binary, root, with_backends, empty_path) as client:
         assert client.protocol_version == "2026-07-28", client.protocol_version
-        assert await tool_names(client) == READ_TOOLS
-        await check_status(client, write=False, available=True)
+        read_tools = await check_status(client, write=False, available=True)
+        assert await tool_names(client) == read_tools
         scan = await call(client, "spacewiz_scan", {"path": "fixtures", "threads": 1})
         assert scan["path"] == "fixtures" and scan["complete"], scan
         assert scan["files"] == len(FIXTURES) and scan["directories"] == 2, scan
@@ -250,6 +267,13 @@ async def exercise(binary, backends, env, empty_path, root, outside, default_sta
         search = await call(client, "searchwiz_search", query)
         found = [entry["path"].replace("\\", "/") for entry in search["results"]]
         assert found == ["fixtures/mcpwiz-check-in-scope.bin"], search
+        search_tool = next(tool for tool in (await client.list_tools()).tools if tool.name == "searchwiz_search")
+        if "kind" in search_tool.input_schema["properties"]:
+            await rejected(
+                client, "searchwiz_search", {**query, "kind": "file"},
+                reason="The installed SearchWiz CLI lacks search --kind support",
+            )
+            print("PASS SearchWiz 0.4.0 unfiltered search and actionable kind error")
         fresh_file = fixtures / "mcpwiz-check-fresh.bin"
         fresh_file.write_bytes(b"fresh")
         fresh = await call(client, "searchwiz_search", {**query, "query": fresh_file.name})
@@ -270,8 +294,8 @@ async def exercise(binary, backends, env, empty_path, root, outside, default_sta
 
     async with connect(binary, root, env, empty_path, write=True, overrides=backends, mode="legacy") as client:
         assert client.protocol_version == "2025-11-25", client.protocol_version
-        assert await tool_names(client) == READ_TOOLS | WRITE_TOOLS
-        await check_status(client, write=True, available=True)
+        read_tools = await check_status(client, write=True, available=True)
+        assert await tool_names(client) == read_tools | WRITE_TOOLS
         copied = await call(
             client, "copywiz_copy", {"source": "fixtures", "destination": "copied", "verify": True}
         )
@@ -324,8 +348,8 @@ async def exercise(binary, backends, env, empty_path, root, outside, default_sta
     print("PASS archive listing and integrity check in read-only mode")
 
     async with connect(binary, root, env, empty_path, write=True) as client:
-        assert await tool_names(client) == READ_TOOLS | WRITE_TOOLS
-        await check_status(client, write=True, available=False)
+        read_tools = await check_status(client, write=True, available=False)
+        assert await tool_names(client) == read_tools | WRITE_TOOLS
         await rejected(client, "spacewiz_scan", {"path": "fixtures"}, reason="SpaceWiz executable unavailable")
         await rejected(client, "searchwiz_search", {"query": "mcpwiz-check"}, reason="SearchWiz executable unavailable")
         await rejected(
@@ -339,15 +363,145 @@ async def exercise(binary, backends, env, empty_path, root, outside, default_sta
     print("PASS unavailable backend calls return tool errors with an isolated PATH")
 
 
+async def exercise_search_kind(binary, searchwiz, env, empty_path, root):
+    fixture = root / "search-kinds"
+    fixture.mkdir()
+    (fixture / "mcpwiz-kind-match").mkdir()
+    (fixture / "mcpwiz-kind-match.txt").write_text("file fixture", encoding="utf-8")
+    query = {"path": "search-kinds", "query": "mcpwiz-kind-match", "limit": 1}
+    folder = {"path": "search-kinds/mcpwiz-kind-match", "kind": "directory"}
+    file = {"path": "search-kinds/mcpwiz-kind-match.txt", "kind": "file"}
+    async with connect(binary, root, env, empty_path, overrides={"searchwiz": searchwiz}) as client:
+        unfiltered = await call(client, "searchwiz_search", query)
+        assert unfiltered["results"] == [folder], unfiltered
+        files = await call(client, "searchwiz_search", {**query, "kind": "file"})
+        assert files["results"] == [file], files
+        folders = await call(client, "searchwiz_search", {**query, "kind": "folder"})
+        assert folders["results"] == [folder], folders
+    print("PASS SearchWiz file and folder scope applies before the result limit")
+
+
+async def exercise_optional(binary, backends, env, empty_path, root, outside):
+    fixtures = root / "fixtures"
+    text = "fixtures/nested/résumé β.txt"
+    overrides = {name: backends[name] for name in ("grepwiz", "hashwiz", "watchwiz") if name in backends}
+    if "sync-copywiz" in backends:
+        overrides["copywiz"] = backends["sync-copywiz"]
+    async with connect(binary, root, env, empty_path, overrides=overrides) as client:
+        listed = (await client.list_tools()).tools
+        names = {tool.name for tool in listed}
+        status = await call(client, "wiz_status", {})
+        assert not status["allow_write"] and not names & WRITE_TOOLS, status
+        assert "benchwiz_read_report" in names
+        for key, name in OPTIONAL_TOOLS.items():
+            available = key in backends or key == "benchwiz"
+            assert (name in names) == available, (key, names)
+            if available:
+                tool = next(tool for tool in listed if tool.name == name)
+                assert tool.annotations.read_only_hint, tool
+        for key in ("grepwiz", "hashwiz", "watchwiz"):
+            assert status["projects"][key]["available"] is (key in backends), status
+        assert status["projects"]["copywiz"]["sync_preview"] is ("sync-copywiz" in backends), status
+
+        if "grepwiz" in backends:
+            grep = {"pattern": "mcpwiz synthetic", "path": "fixtures", "literal": True, "ignore_case": True}
+            found = await call(client, "grepwiz_search", {**grep, "limit": 1})
+            (match,) = found["records"]
+            assert match["path"] == text and match["line_number"] == 1, match
+            assert match["submatches"] == [{"start": 0, "end": 16}], match
+            assert found["limit_reached"] and not found["had_errors"], found
+            absent = await call(client, "grepwiz_search", {**grep, "pattern": "fixture-missing"})
+            assert absent["records"] == [] and not absent["had_errors"], absent
+            await rejected(client, "grepwiz_search", {**grep, "path": "../outside"})
+            link = fixtures / "outside-link"
+            make_directory_link(outside, link)
+            try:
+                await rejected(client, "grepwiz_search", grep, reason="Links and reparse points")
+            finally:
+                link.rmdir() if os.name == "nt" else link.unlink()
+            print("PASS GrepWiz content search, no match, positive limit and link rejection")
+
+        if "hashwiz" in backends:
+            hashed = await call(client, "hashwiz_hash", {"paths": [text], "algorithm": "sha256"})
+            assert hashed["files"] == [{
+                "path": text,
+                "size": len((root / text).read_bytes()),
+                "digest": digest(root / text),
+            }], hashed
+            await rejected(client, "hashwiz_hash", {"paths": [str(outside / "mcpwiz-check-outside.bin")]})
+            await rejected(client, "hashwiz_hash", {"paths": ["fixtures"]}, reason="workspace files")
+            print("PASS HashWiz SHA-256 digest and workspace rejection")
+
+        if "watchwiz" in backends:
+            watched = root / "watched"
+            watched.mkdir()
+            await rejected(client, "watchwiz_watch", {"path": "watched", "duration_ms": 5001})
+            await rejected(client, "watchwiz_watch", {"path": "../outside"})
+            no_events = await call(client, "watchwiz_watch", {"path": "watched", "duration_ms": 150})
+            assert no_events["events"] == [], no_events
+            pending = asyncio.create_task(call(client, "watchwiz_watch", {
+                "path": "watched", "duration_ms": 3000, "limit": 100,
+            }))
+            for attempt in range(10):
+                await asyncio.sleep(0.2)
+                (watched / "change.txt").write_text(str(attempt), encoding="utf-8")
+            events = await pending
+            assert events["events"], events
+            changed_paths = {path for event in events["events"] for path in event["paths"]}
+            assert "watched/change.txt" in changed_paths and changed_paths <= {
+                "watched", "watched/change.txt",
+            }, events
+            print("PASS WatchWiz empty expiry, bounded local events and path rejection")
+
+        if "benchwiz" in backends:
+            report_path = root / "report.json"
+            report = cli(
+                backends["benchwiz"], "io", "--directory", str(root), "--size-mib", "1",
+                "--warmup", "0", "--repeat", "1", "--json", env=env,
+            )
+            report_path.write_text(report, encoding="utf-8")
+            actual = await call(client, "benchwiz_read_report", {"path": "report.json"})
+            assert actual["report"] == json.loads(report), actual
+            await rejected(client, "benchwiz_read_report", {"path": "../report.json"})
+            print("PASS recorded BenchWiz I/O report read through MCP")
+
+        if "sync-copywiz" in backends:
+            destination = root / "sync-destination"
+            destination.mkdir()
+            (destination / "keep.txt").write_bytes(b"destination-only")
+            before = snapshot(destination)
+            paths = {"source": "fixtures", "destination": "sync-destination"}
+            preview = await call(client, "copywiz_sync_preview", paths)
+            assert preview["plan"]["files_to_copy"] == len(FIXTURES), preview
+            assert preview["plan"]["dry_run"] and preview["plan"]["files_copied"] == 0, preview
+            await rejected(client, "copywiz_sync_preview", {**paths, "destination": "fixtures/nested"})
+            await rejected(client, "copywiz_sync_preview", {**paths, "destination": "../outside"})
+            assert snapshot(destination) == before
+            print("PASS CopyWiz sync preview, zero destination changes and overlap rejection")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--mcpwiz", type=Path, required=True, help="path to the McpWiz CLI to test")
-    binary = parser.parse_args().mcpwiz.resolve(strict=True)
+    for key in PROJECTS:
+        parser.add_argument(f"--{key}", type=Path, help=f"use an installed release of {key}")
+    for key in OPTIONAL_TOOLS:
+        parser.add_argument(f"--{key}", type=Path, help=f"exercise an optional development integration for {key}")
+    parser.add_argument("--kind-searchwiz", type=Path, help="exercise a SearchWiz build with search --kind")
+    arguments = parser.parse_args()
+    binary = arguments.mcpwiz.resolve(strict=True)
+    installed = {key: getattr(arguments, key) for key in PROJECTS if getattr(arguments, key)}
+    if installed and installed.keys() != PROJECTS.keys():
+        parser.error("provide paths to all four released backends or omit all four")
+    optional = {
+        key: path.resolve(strict=True) for key in OPTIONAL_TOOLS
+        if (path := getattr(arguments, key.replace("-", "_")))
+    }
     system = platform.system()
     machine = platform.machine().lower()
     architecture = {"amd64": "x86_64", "aarch64": "arm64"}.get(machine, machine)
     target = system, architecture
-    if target not in ASSETS:
+    if not installed and target not in ASSETS:
         parser.error("released backends are pinned for Windows x64, Linux x64, macOS Intel and Apple Silicon")
 
     with tempfile.TemporaryDirectory(prefix="mcpwiz-e2e-") as scratch:
@@ -379,9 +533,25 @@ def main():
             "Linux": "findwiz",
             "Darwin": "Library/Application Support/FindWiz",
         }[system]
-        backends = install_releases(installs, ASSETS[target], env)
+        env["SEARCHWIZ_STATE_DIR"] = str(default_state)
+        if installed:
+            backends = {key: path.resolve(strict=True) for key, path in installed.items()}
+            for key, path in backends.items():
+                reported = cli(path, "--version", env=env)
+                assert reported.split()[-1] == VERSIONS[key], reported
+                print(f"PASS installed {reported}", flush=True)
+        else:
+            backends = install_releases(installs, ASSETS[target], env)
         print(f"Testing {cli(binary, '--version', env=env)} with MCP Python SDK {version('mcp')}", flush=True)
-        asyncio.run(exercise(binary, backends, env, empty_path, root, outside, default_state))
+
+        async def run_tests():
+            await exercise(binary, backends, env, empty_path, root, outside, default_state)
+            if arguments.kind_searchwiz:
+                await exercise_search_kind(binary, arguments.kind_searchwiz.resolve(strict=True), env, empty_path, root)
+            if optional:
+                await exercise_optional(binary, optional, env, empty_path, root, outside)
+
+        asyncio.run(run_tests())
 
 
 if __name__ == "__main__":

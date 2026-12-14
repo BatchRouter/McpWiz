@@ -70,20 +70,20 @@ mcpwiz --version
 
 ## Install the Wiz tools
 
-McpWiz launches each backend as a separate process. Install the CLI build for the features you need. These are the backend releases used to define the v0.1.0 command interfaces.
+McpWiz launches each backend as a separate process. Install the CLI build for the features you need. These versions are pinned in the [stdio integration tests](../tests/e2e/README.md).
 
 | Tool | Executable names | Platform installers and commands |
 | --- | --- | --- |
-| SpaceWiz | `spacewiz-scan` or `swz` | [SpaceWiz v0.5.0 install guide](https://github.com/BatchRouter/SpaceWiz/blob/v0.5.0/README.md#install) |
-| SearchWiz | `searchwiz-cli` or `srw` | [SearchWiz v0.3.1 install guide](https://github.com/BatchRouter/SearchWiz/blob/v0.3.1/README.md#install) |
-| CopyWiz | `copywiz` or `cwz` | [CopyWiz v0.3.0 install guide](https://github.com/BatchRouter/CopyWiz/blob/v0.3.0/README.md#install) |
-| ZipWiz | `zwz` | [ZipWiz v0.1.0 install guide](https://github.com/BatchRouter/ZipWiz/blob/v0.1.0/README.md#install) |
+| SpaceWiz | `spacewiz-scan` or `swz` | [SpaceWiz v0.6.0 install guide](https://github.com/BatchRouter/SpaceWiz/blob/v0.6.0/README.md#install) |
+| SearchWiz | `searchwiz-cli` or `srw` | [SearchWiz v0.4.0 install guide](https://github.com/BatchRouter/SearchWiz/blob/v0.4.0/README.md#install) |
+| CopyWiz | `copywiz` or `cwz` | [CopyWiz v0.4.0 install guide](https://github.com/BatchRouter/CopyWiz/blob/v0.4.0/README.md#install) |
+| ZipWiz | `zwz` | [ZipWiz v0.3.3 install guide](https://github.com/BatchRouter/ZipWiz/blob/v0.3.3/README.md#install) |
 
 On Windows these binaries have the `.exe` extension. On Linux and macOS, if a shell installer puts the command in `~/.local/bin`, run `export PATH="$HOME/.local/bin:$PATH"` before launching a terminal client. Verify the backend by running its executable with `--help`.
 
 GUI hosts may launch with a different PATH from your terminal. Launch McpWiz with an absolute executable override using `--spacewiz`, `--searchwiz`, `--copywiz` or `--zipwiz` if needed. If the CLI is bundled inside a macOS application, use the full path to its CLI binary. [Client examples](clients.md#backend-location)
 
-The backend release platforms vary. SpaceWiz 0.5.0 and SearchWiz 0.3.1 publish x64 packages for Windows and Linux and support both Apple Silicon and Intel Macs. CopyWiz and ZipWiz also publish Windows and Linux ARM64 packages. On Linux ARM64, use the available backends or follow the SpaceWiz and SearchWiz source build instructions for their CLIs.
+The backend release platforms vary. SpaceWiz and SearchWiz publish x64 packages for Windows and Linux and support both Apple Silicon and Intel Macs. CopyWiz and ZipWiz also publish Windows and Linux ARM64 packages. On Linux ARM64, use the available backends or follow the SpaceWiz and SearchWiz source build instructions for their CLIs.
 
 ### Optional Windows suite install
 

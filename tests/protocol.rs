@@ -10,12 +10,13 @@ use tokio::{
 const CLIENT: &str = "mcpwiz-wire-test";
 const LEGACY: [&str; 4] = ["2024-11-05", "2025-03-26", "2025-06-18", "2025-11-25"];
 const CURRENT: &str = "2026-07-28";
-const READ_TOOLS: [&str; 5] = [
+const READ_TOOLS: [&str; 6] = [
     "wiz_status",
     "spacewiz_scan",
     "searchwiz_search",
     "zipwiz_list",
     "zipwiz_test",
+    "benchwiz_read_report",
 ];
 const WRITE_TOOLS: [&str; 3] = ["copywiz_copy", "zipwiz_create", "zipwiz_extract"];
 
@@ -223,10 +224,21 @@ async fn discovery_calls_tools_without_initialization_or_installed_backends() {
     let content = &status["result"]["structuredContent"];
     assert_eq!(content["allow_write"], true);
     let projects = content["projects"].as_object().unwrap();
-    assert_eq!(projects.len(), 6);
-    for name in ["spacewiz", "searchwiz", "copywiz", "zipwiz"] {
+    assert_eq!(projects.len(), 10);
+    for name in [
+        "spacewiz",
+        "searchwiz",
+        "copywiz",
+        "zipwiz",
+        "grepwiz",
+        "hashwiz",
+        "watchwiz",
+    ] {
         assert_eq!(projects[name]["available"], false);
+        assert_eq!(projects[name]["override_flag"], format!("--{name}"));
     }
+    assert_eq!(projects["copywiz"]["sync_preview"], false);
+    assert_eq!(projects["benchwiz"]["read_report"], true);
     assert_eq!(
         projects["startwiz"]["website"],
         "https://batchrouter.github.io/StartWiz/"
@@ -258,6 +270,96 @@ async fn discovery_calls_tools_without_initialization_or_installed_backends() {
     );
     let extra = wire.call("wiz_status", json!({"unexpected": true})).await;
     assert_eq!(extra["result"]["isError"], true, "{extra}");
+    wire.finish().await;
+}
+
+#[tokio::test]
+async fn search_kind_is_optional_and_accepts_tool_facing_values() {
+    let workspace = tempfile::tempdir().unwrap();
+    let mut wire = Wire::launch(workspace.path(), false, true);
+    let listed = wire.request("tools/list", json!({})).await;
+    let tool = listed["result"]["tools"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|tool| tool["name"] == "searchwiz_search")
+        .unwrap();
+    let schema = &tool["inputSchema"];
+    assert!(schema["properties"]["kind"].is_object(), "{schema}");
+    assert_eq!(schema["required"], json!(["query"]));
+
+    for (kind, expected) in [
+        ("file", "SearchWiz executable unavailable"),
+        ("folder", "SearchWiz executable unavailable"),
+        ("directory", "Invalid tool arguments"),
+    ] {
+        let response = wire
+            .call("searchwiz_search", json!({"query": "notes", "kind": kind}))
+            .await;
+        assert_eq!(response["result"]["isError"], true, "{response}");
+        assert!(
+            response["result"]["content"][0]["text"]
+                .as_str()
+                .unwrap()
+                .contains(expected),
+            "{response}"
+        );
+    }
+    wire.finish().await;
+}
+
+#[tokio::test]
+async fn report_reading_is_bounded_and_stays_within_the_workspace() {
+    let workspace = tempfile::tempdir().unwrap();
+    let bench = json!({
+        "label": "fixture",
+        "samples_ns": [20],
+        "statistics": {"median_ns": 20.0, "mad_ns": 0.0, "p95_ns": 20, "min_ns": 20, "max_ns": 20}
+    });
+    let report = json!({
+        "schema_version": 1,
+        "mode": "run",
+        "warmup": 0,
+        "repeat": 1,
+        "benchmarks": [bench]
+    });
+    fs::write(workspace.path().join("report.json"), report.to_string()).unwrap();
+    fs::write(
+        workspace.path().join("oversized.json"),
+        vec![b' '; 2 * 1024 * 1024 + 1],
+    )
+    .unwrap();
+    let mut unsupported = report.clone();
+    unsupported["schema_version"] = json!(2);
+    fs::write(
+        workspace.path().join("unsupported.json"),
+        unsupported.to_string(),
+    )
+    .unwrap();
+
+    let mut wire = Wire::launch(workspace.path(), false, true);
+    assert_eq!(
+        wire.call("benchwiz_read_report", json!({"path": "report.json"}))
+            .await["result"]["structuredContent"],
+        json!({"path": "report.json", "report": report})
+    );
+    for (path, reason) in [
+        ("../report.json", "workspace-relative"),
+        ("oversized.json", "2 MiB limit"),
+        ("unsupported.json", "schema version 1"),
+    ] {
+        let response = wire
+            .call("benchwiz_read_report", json!({"path": path}))
+            .await;
+        assert_eq!(response["result"]["isError"], true, "{response}");
+        assert!(
+            response["result"]["content"][0]["text"]
+                .as_str()
+                .unwrap()
+                .contains(reason),
+            "{response}"
+        );
+    }
     wire.finish().await;
 }
 

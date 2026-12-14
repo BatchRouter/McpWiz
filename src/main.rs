@@ -52,6 +52,18 @@ struct Cli {
     /// Absolute path to a trusted ZipWiz CLI executable.
     #[arg(long, value_name = "PATH")]
     zipwiz: Option<PathBuf>,
+
+    /// Absolute path to a trusted GrepWiz executable.
+    #[arg(long, value_name = "PATH")]
+    grepwiz: Option<PathBuf>,
+
+    /// Absolute path to a trusted HashWiz executable.
+    #[arg(long, value_name = "PATH")]
+    hashwiz: Option<PathBuf>,
+
+    /// Absolute path to a trusted WatchWiz executable.
+    #[arg(long, value_name = "PATH")]
+    watchwiz: Option<PathBuf>,
 }
 
 fn main() -> ExitCode {
@@ -68,7 +80,15 @@ fn run(cli: Cli) -> Result<(), String> {
     let workspace = Runtime::new(
         &cli.root,
         cli.allow_write,
-        [cli.spacewiz, cli.searchwiz, cli.copywiz, cli.zipwiz],
+        [
+            cli.spacewiz,
+            cli.searchwiz,
+            cli.copywiz,
+            cli.zipwiz,
+            cli.grepwiz,
+            cli.hashwiz,
+            cli.watchwiz,
+        ],
         Duration::from_secs(cli.timeout_seconds),
         cli.max_tree_entries,
     )?;
@@ -81,6 +101,7 @@ fn run(cli: Cli) -> Result<(), String> {
         let (reader, writer) = rmcp::transport::stdio_pipes();
         let transport = AsyncRwTransport::new(reader, writer).with_max_line_length(64 * 1024);
         McpWiz::new(workspace)
+            .await
             .serve(transport)
             .await
             .map_err(|error| error.to_string())?
