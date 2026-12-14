@@ -25,3 +25,5 @@ The fixtures contain generated files, a synthetic default SearchWiz index and a 
 To exercise installed copies of the pinned releases, supply all four executable paths with `--spacewiz`, `--searchwiz`, `--copywiz` and `--zipwiz`. This checks the reported versions and skips the downloads. The fixtures and SearchWiz state still use a private temporary directory.
 
 When testing a McpWiz build from source, pass any available development binaries through `--grepwiz`, `--hashwiz`, `--watchwiz`, `--benchwiz` and `--sync-copywiz`. The latter points to a CopyWiz build with dry-run sync support. The test drives those new read-only tools through the same MCP client.
+
+Pass `--kind-searchwiz` with a SearchWiz CLI that supports `search --kind` to test that the type filter applies before the result limit. The released SearchWiz 0.4.0 fixture still verifies ordinary searches and the upgrade message for scoped searches.

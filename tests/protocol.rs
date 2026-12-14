@@ -274,6 +274,41 @@ async fn discovery_calls_tools_without_initialization_or_installed_backends() {
 }
 
 #[tokio::test]
+async fn search_kind_is_optional_and_accepts_tool_facing_values() {
+    let workspace = tempfile::tempdir().unwrap();
+    let mut wire = Wire::launch(workspace.path(), false, true);
+    let listed = wire.request("tools/list", json!({})).await;
+    let tool = listed["result"]["tools"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|tool| tool["name"] == "searchwiz_search")
+        .unwrap();
+    let schema = &tool["inputSchema"];
+    assert!(schema["properties"]["kind"].is_object(), "{schema}");
+    assert_eq!(schema["required"], json!(["query"]));
+
+    for (kind, expected) in [
+        ("file", "SearchWiz executable unavailable"),
+        ("folder", "SearchWiz executable unavailable"),
+        ("directory", "Invalid tool arguments"),
+    ] {
+        let response = wire
+            .call("searchwiz_search", json!({"query": "notes", "kind": kind}))
+            .await;
+        assert_eq!(response["result"]["isError"], true, "{response}");
+        assert!(
+            response["result"]["content"][0]["text"]
+                .as_str()
+                .unwrap()
+                .contains(expected),
+            "{response}"
+        );
+    }
+    wire.finish().await;
+}
+
+#[tokio::test]
 async fn report_reading_is_bounded_and_stays_within_the_workspace() {
     let workspace = tempfile::tempdir().unwrap();
     let bench = json!({

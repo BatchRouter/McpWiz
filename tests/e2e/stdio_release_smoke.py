@@ -267,6 +267,13 @@ async def exercise(binary, backends, env, empty_path, root, outside, default_sta
         search = await call(client, "searchwiz_search", query)
         found = [entry["path"].replace("\\", "/") for entry in search["results"]]
         assert found == ["fixtures/mcpwiz-check-in-scope.bin"], search
+        search_tool = next(tool for tool in (await client.list_tools()).tools if tool.name == "searchwiz_search")
+        if "kind" in search_tool.input_schema["properties"]:
+            await rejected(
+                client, "searchwiz_search", {**query, "kind": "file"},
+                reason="The installed SearchWiz CLI lacks search --kind support",
+            )
+            print("PASS SearchWiz 0.4.0 unfiltered search and actionable kind error")
         fresh_file = fixtures / "mcpwiz-check-fresh.bin"
         fresh_file.write_bytes(b"fresh")
         fresh = await call(client, "searchwiz_search", {**query, "query": fresh_file.name})
@@ -354,6 +361,24 @@ async def exercise(binary, backends, env, empty_path, root, outside, default_sta
         await rejected(client, "zipwiz_list", {"archive": "bundle.zwz"}, reason="ZipWiz executable unavailable")
         assert not (root / "absent-copy").exists()
     print("PASS unavailable backend calls return tool errors with an isolated PATH")
+
+
+async def exercise_search_kind(binary, searchwiz, env, empty_path, root):
+    fixture = root / "search-kinds"
+    fixture.mkdir()
+    (fixture / "mcpwiz-kind-match").mkdir()
+    (fixture / "mcpwiz-kind-match.txt").write_text("file fixture", encoding="utf-8")
+    query = {"path": "search-kinds", "query": "mcpwiz-kind-match", "limit": 1}
+    folder = {"path": "search-kinds/mcpwiz-kind-match", "kind": "directory"}
+    file = {"path": "search-kinds/mcpwiz-kind-match.txt", "kind": "file"}
+    async with connect(binary, root, env, empty_path, overrides={"searchwiz": searchwiz}) as client:
+        unfiltered = await call(client, "searchwiz_search", query)
+        assert unfiltered["results"] == [folder], unfiltered
+        files = await call(client, "searchwiz_search", {**query, "kind": "file"})
+        assert files["results"] == [file], files
+        folders = await call(client, "searchwiz_search", {**query, "kind": "folder"})
+        assert folders["results"] == [folder], folders
+    print("PASS SearchWiz file and folder scope applies before the result limit")
 
 
 async def exercise_optional(binary, backends, env, empty_path, root, outside):
@@ -462,6 +487,7 @@ def main():
         parser.add_argument(f"--{key}", type=Path, help=f"use an installed release of {key}")
     for key in OPTIONAL_TOOLS:
         parser.add_argument(f"--{key}", type=Path, help=f"exercise an optional development integration for {key}")
+    parser.add_argument("--kind-searchwiz", type=Path, help="exercise a SearchWiz build with search --kind")
     arguments = parser.parse_args()
     binary = arguments.mcpwiz.resolve(strict=True)
     installed = {key: getattr(arguments, key) for key in PROJECTS if getattr(arguments, key)}
@@ -520,6 +546,8 @@ def main():
 
         async def run_tests():
             await exercise(binary, backends, env, empty_path, root, outside, default_state)
+            if arguments.kind_searchwiz:
+                await exercise_search_kind(binary, arguments.kind_searchwiz.resolve(strict=True), env, empty_path, root)
             if optional:
                 await exercise_optional(binary, optional, env, empty_path, root, outside)
 

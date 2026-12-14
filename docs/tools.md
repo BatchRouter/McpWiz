@@ -14,6 +14,8 @@ The client discovers tools and their JSON schemas through MCP `tools/list`. McpW
 
 SearchWiz builds a fresh temporary index for each search. It matches filenames and folder names within the requested subtree and returns workspace-relative paths for ordinary files and directories. Use a smaller subtree to reduce indexing time. McpWiz leaves your existing SearchWiz indexes alone.
 
+Development builds of McpWiz accept an optional `kind` on `searchwiz_search`. Use `"file"` for files or `"folder"` for folders, for example `{"query":"notes","kind":"folder","limit":5}`. SearchWiz applies the kind before the result limit. Folder matches retain `"kind":"directory"` in the response. This option requires a SearchWiz CLI with `srw search --kind` support. With SearchWiz 0.4.0, omit `kind` to search files and folders.
+
 ## Read-only tools in development builds
 
 The version built from source adds these tools to `tools/list` when their capabilities are available. See `wiz_status` for backend availability and CopyWiz preview support. Reading a BenchWiz report only requires the saved file.
