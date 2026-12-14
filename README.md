@@ -18,7 +18,7 @@ Install McpWiz and the Wiz command-line tools you plan to use. For the first sea
 scoop install https://raw.githubusercontent.com/BatchRouter/StartWiz/main/bucket/mcpwiz.json
 ```
 
-The release also provides portable Windows ZIPs. [Download and verify the Windows archives](docs/install.md#windows)
+The release also provides portable Windows ZIPs. [Download and verify the Windows archives](docs/install.md#windows) The Windows executables are unsigned, so SmartScreen may show a prompt when you run a downloaded file.
 
 **macOS 12+ on Apple Silicon or Intel and Linux x64 and ARM64 with glibc 2.35+.** Run the installer from a POSIX shell with curl, tar and either `shasum` or `sha256sum`. It selects the native build and verifies its package checksum. [Installer checksum instructions](docs/install.md#verify-the-installer)
 
