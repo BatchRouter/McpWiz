@@ -1,6 +1,6 @@
-<h1><img src=".github/wiz-mark.svg" width="42" height="42" alt=""> McpWiz</h1>
-
-Bring the Wiz tools into your local MCP client. Find the right command, inspect files, plan changes and choose which actions to enable.
+<p align="center"><img src=".github/wiz-mark.svg" width="96" height="96" alt=""></p>
+<h1 align="center">McpWiz</h1>
+<p align="center">Bring the Wiz tools into your local MCP client. Find the right command, inspect files, plan changes and choose which actions to enable.</p>
 
 ## Install
 
