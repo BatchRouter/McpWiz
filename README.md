@@ -1,16 +1,8 @@
-# McpWiz
+<h1><img src=".github/wiz-mark.svg" width="42" height="42" alt=""> McpWiz</h1>
 
-Search filenames, scan disk usage and inspect archives from your local Model Context Protocol (MCP) client, inside a workspace you choose. McpWiz is made by [BatchRouter](https://batchrouter.com).
-
-[Install](#install) · [Website](https://batchrouter.github.io/McpWiz/) · [Downloads](https://github.com/BatchRouter/McpWiz/releases/tag/v0.1.1) · [Client setup](docs/clients.md) · [Wiz suite](https://batchrouter.github.io/StartWiz/)
-
-![McpWiz calls searchwiz_search in a read-only session and returns notes/meeting-notes.txt.](docs/media/readme.png)
-
-In the generated workspace below, a read-only McpWiz 0.1.0 session calls SearchWiz 0.3.1 with the query `meeting-notes` and finds `notes/meeting-notes.txt`.
+Give a local MCP client access to the Wiz file tools inside a workspace you choose.
 
 ## Install
-
-Install McpWiz and the Wiz command-line tools you plan to use. For the first search below, install SearchWiz. [Wiz installer catalog](https://batchrouter.github.io/StartWiz/) · [Platform downloads, checksums and backend setup](docs/install.md)
 
 **Windows x64 and ARM64.** Run this in PowerShell with [Scoop](https://scoop.sh/) installed. It installs `mcpwiz.exe` for your account.
 
@@ -27,6 +19,14 @@ installer=$(curl -q -fsSL --proto '=https' --proto-redir '=https' https://github
 ```
 
 Run `mcpwiz --version` to check the installation. If the shell cannot find it on macOS or Linux, run `"${XDG_BIN_HOME:-$HOME/.local/bin}/mcpwiz" --version` and add that bin directory to your PATH before the quick start.
+
+Install McpWiz and the Wiz command-line tools you plan to use. For the first search below, install SearchWiz. [Wiz installer catalog](https://batchrouter.github.io/StartWiz/) · [Platform downloads, checksums and backend setup](docs/install.md)
+
+[Website](https://batchrouter.github.io/McpWiz/) · [Downloads](https://github.com/BatchRouter/McpWiz/releases) · [Docs](https://batchrouter.github.io/DocWiz/mcpwiz/) · [Contribute](CONTRIBUTING.md)
+
+![McpWiz calls searchwiz_search in a read-only session and returns notes/meeting-notes.txt.](docs/media/readme.png)
+
+In the generated workspace below, a read-only McpWiz 0.1.0 session calls SearchWiz 0.3.1 with the query `meeting-notes` and finds `notes/meeting-notes.txt`.
 
 ## Quick start
 
