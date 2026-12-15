@@ -1,3 +1,5 @@
+<p align="center"><img src="../../.github/wiz-mark.svg" width="64" height="64" alt="McpWiz"></p>
+
 # Released backends over stdio
 
 [McpWiz](../../README.md) / [Design and verification](../../docs/design.md) / Released backends over stdio
