@@ -4,6 +4,14 @@
 
 ## Install
 
+**[Download the universal installer for McpWiz (.ewz)](https://github.com/BatchRouter/StartWiz/releases/latest/download/McpWiz-Setup.ewz)**
+
+Windows x64 and ARM64 · macOS Intel and Apple Silicon · Linux x64 and ARM64.
+
+Open the file with [ExeWiz](https://github.com/BatchRouter/ExeWiz). StartWiz opens with McpWiz selected and downloads it after you confirm. You can also use a native download below. [Installer SHA-256 checksums](https://github.com/BatchRouter/StartWiz/releases/latest/download/SHA256SUMS)
+
+---
+
 **Windows x64 and ARM64.** Run this in PowerShell with [Scoop](https://scoop.sh/) installed. It installs `mcpwiz.exe` for your account.
 
 ```powershell
