@@ -16,7 +16,7 @@ struct Cli {
     #[arg(long, value_name = "DIRECTORY")]
     root: PathBuf,
 
-    /// Expose tools that create new workspace files and directories.
+    /// Allow new workspace outputs and a bounded temporary disk benchmark.
     /// `--allow-write=false` keeps the read-only default for launchers that always pass a value.
     #[arg(
         long,
@@ -37,21 +37,16 @@ struct Cli {
     #[arg(long, default_value_t = 500_000, value_parser = clap::value_parser!(u32).range(1..=20_000_000))]
     max_tree_entries: u32,
 
-    /// Absolute path to a trusted SpaceWiz scan executable.
-    #[arg(long, value_name = "PATH")]
-    spacewiz: Option<PathBuf>,
+    #[command(flatten)]
+    backends: runtime::Backends,
 
-    /// Absolute path to a trusted SearchWiz CLI executable.
-    #[arg(long, value_name = "PATH")]
-    searchwiz: Option<PathBuf>,
+    /// Allow a GET to this exact public or trusted non-secret URL. Repeat for more URLs.
+    #[arg(long = "api-url", value_name = "URL")]
+    api_urls: Vec<String>,
 
-    /// Absolute path to a trusted CopyWiz CLI executable.
-    #[arg(long, value_name = "PATH")]
-    copywiz: Option<PathBuf>,
-
-    /// Absolute path to a trusted ZipWiz CLI executable.
-    #[arg(long, value_name = "PATH")]
-    zipwiz: Option<PathBuf>,
+    /// Allow Windows app windows for the user, outside the server's workspace controls.
+    #[arg(long)]
+    allow_desktop: bool,
 }
 
 fn main() -> ExitCode {
@@ -65,13 +60,20 @@ fn main() -> ExitCode {
 }
 
 fn run(cli: Cli) -> Result<(), String> {
-    let workspace = Runtime::new(
+    for url in &cli.api_urls {
+        adapters::validate_url(url)?;
+    }
+    if cli.allow_desktop && !cfg!(windows) {
+        return Err("--allow-desktop requires Windows.".to_owned());
+    }
+    let mut workspace = Runtime::new(
         &cli.root,
         cli.allow_write,
-        [cli.spacewiz, cli.searchwiz, cli.copywiz, cli.zipwiz],
+        cli.backends,
         Duration::from_secs(cli.timeout_seconds),
         cli.max_tree_entries,
     )?;
+    workspace.set_permissions(cli.api_urls, cli.allow_desktop);
     let executor = tokio::runtime::Builder::new_multi_thread()
         .worker_threads(2)
         .enable_all()

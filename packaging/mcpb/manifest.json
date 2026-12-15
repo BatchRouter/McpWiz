@@ -3,9 +3,9 @@
   "manifest_version": "0.3",
   "name": "mcpwiz",
   "display_name": "McpWiz",
-  "version": "0.1.1",
-  "description": "Search filenames, scan disk usage and inspect archives in a folder you choose, using the local Wiz tools.",
-  "long_description": "McpWiz connects your MCP client to the Wiz command-line tools inside one workspace folder. It finds files by name with SearchWiz, surveys disk usage with SpaceWiz and lists or tests archives with ZipWiz. Turn on **Allow new files** to copy with CopyWiz and to create or extract archives. Write tools only create new paths inside the workspace.\n\nInstall each Wiz tool you plan to use from the [StartWiz catalog](https://batchrouter.github.io/StartWiz/). Ask the client to run `wiz_status` to see which tools McpWiz found. On Windows ARM64 the bundle runs the x64 build under emulation. The native ARM64 ZIP is on the release page.",
+  "version": "0.2.0",
+  "description": "Search files and contents, hash and watch files, plan changes and inspect archives with the local Wiz suite.",
+  "long_description": "McpWiz connects your MCP client to the Wiz command-line tools inside one workspace folder. Search names and text, inspect archives, compare folders, hash files, watch changes and preview disk layouts or installs. Use wiz_guide to find instructions for every project. Turn on **Allow new files** to copy with CopyWiz and to create or extract archives. This also enables temporary I/O measurements with BenchWiz. Desktop and HTTP access require separate manual configuration.\n\nInstall each Wiz tool you plan to use from the [StartWiz catalog](https://batchrouter.github.io/StartWiz/). Ask the client to run `wiz_status` to see which tools McpWiz found. On Windows ARM64 the bundle runs the x64 build under emulation. The native ARM64 ZIP is on the release page.",
   "author": {
     "name": "BatchRouter",
     "url": "https://batchrouter.com"
@@ -35,7 +35,16 @@
     }
   },
   "tools": [
-    {"name": "wiz_status", "description": "Show the workspace, write mode and which Wiz tools McpWiz found."},
+    {"name": "wiz_status", "description": "List all Wiz projects, detected commands and enabled operations."},
+    {"name": "wiz_guide", "description": "Find official guides, usage advice and source links across the Wiz suite."},
+    {"name": "startwiz_plan", "description": "Preview compatible tools with the standalone StartWiz picker without installing."},
+    {"name": "grepwiz_search", "description": "Find matching lines within workspace files."},
+    {"name": "hashwiz_hash", "description": "Hash explicit workspace files with SHA-256 or BLAKE3."},
+    {"name": "watchwiz_watch", "description": "Collect a bounded window of changes to a workspace folder."},
+    {"name": "diskwiz_plan", "description": "Plan partition changes on a hypothetical image. No physical drives are accessed."},
+    {"name": "benchwiz_read_report", "description": "Read a saved BenchWiz JSON report from this workspace."},
+    {"name": "copywiz_sync_preview", "description": "Compare two separate workspace folders without changing either."},
+    {"name": "benchwiz_io", "description": "Measure temporary-file I/O with BenchWiz. Needs Allow new files."},
     {"name": "spacewiz_scan", "description": "Survey disk usage inside the workspace with SpaceWiz."},
     {"name": "searchwiz_search", "description": "Find files and folders by name with SearchWiz."},
     {"name": "zipwiz_list", "description": "List the entries of an archive with ZipWiz."},
@@ -57,7 +66,7 @@
     "allow_write": {
       "type": "boolean",
       "title": "Allow new files",
-      "description": "Expose copy, archive creation and extraction. They only create new paths inside the workspace.",
+      "description": "Allow new workspace outputs from CopyWiz and ZipWiz and temporary-file I/O measurements with BenchWiz.",
       "default": false,
       "required": false
     }

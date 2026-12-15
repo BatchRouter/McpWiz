@@ -1,13 +1,13 @@
 # Install McpWiz
 
-McpWiz runs on Windows, macOS and Linux on x64 and ARM64. Install it on the machine that runs your MCP client. Install the Wiz backend binaries you plan to use on the same machine. [v0.1.1 downloads and SHA-256 manifest](https://github.com/BatchRouter/McpWiz/releases/tag/v0.1.1) · [StartWiz catalog](https://batchrouter.github.io/StartWiz/)
+McpWiz runs on Windows, macOS and Linux on x64 and ARM64. Install it on the machine that runs your MCP client. Install the Wiz backend binaries you plan to use on the same machine. [v0.2.0 downloads and SHA-256 manifest](https://github.com/BatchRouter/McpWiz/releases/tag/v0.2.0) · [StartWiz catalog](https://batchrouter.github.io/StartWiz/)
 
 ## Windows
 
 Download the ZIP for your Windows architecture and the release's `SHA256SUMS`. In PowerShell, run these commands from the download directory. Choose the ARM64 filename if you use Windows on ARM.
 
 ```powershell
-$archive = 'mcpwiz-0.1.1-x86_64-pc-windows-msvc.zip'
+$archive = 'mcpwiz-0.2.0-x86_64-pc-windows-msvc.zip'
 $pattern = '^([0-9A-Fa-f]{64})[ \t]+\*?' + [regex]::Escape($archive) + '$'
 $record = Select-String -LiteralPath 'SHA256SUMS' -Pattern $pattern
 if (!$record -or @($record).Count -ne 1 -or (Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash -ne $record.Matches[0].Groups[1].Value) {
@@ -24,7 +24,7 @@ Use the full path in your MCP client configuration. To run `mcpwiz` by name from
 Use a POSIX-compatible shell, curl, tar and either `shasum` or `sha256sum`. The installer selects the native archive for your platform and compares it with the release checksum. The Linux archives target glibc 2.35 or later. The macOS packages target macOS 12 or later.
 
 ```sh
-installer=$(curl -q -fsSL --proto '=https' --proto-redir '=https' https://github.com/BatchRouter/McpWiz/releases/download/v0.1.1/install.sh) && [ -n "$installer" ] && sh -c "$installer" sh v0.1.1
+installer=$(curl -q -fsSL --proto '=https' --proto-redir '=https' https://github.com/BatchRouter/McpWiz/releases/download/v0.2.0/install.sh) && [ -n "$installer" ] && sh -c "$installer" sh v0.2.0
 "${XDG_BIN_HOME:-$HOME/.local/bin}/mcpwiz" --version
 ```
 
@@ -42,7 +42,7 @@ test -s installer.sha256 &&
    else
      shasum -a 256 -c installer.sha256
    fi) &&
-  sh ./install.sh v0.1.1
+  sh ./install.sh v0.2.0
 ```
 
 ### Portable archives
@@ -51,39 +51,46 @@ Choose the matching archive in the tagged release. Use the same checksum procedu
 
 | Platform | x64 | ARM64 |
 | --- | --- | --- |
-| Windows | `mcpwiz-0.1.1-x86_64-pc-windows-msvc.zip` | `mcpwiz-0.1.1-aarch64-pc-windows-msvc.zip` |
-| macOS | `mcpwiz-0.1.1-x86_64-apple-darwin.tar.gz` | `mcpwiz-0.1.1-aarch64-apple-darwin.tar.gz` |
-| Linux | `mcpwiz-0.1.1-x86_64-unknown-linux-gnu.tar.gz` | `mcpwiz-0.1.1-aarch64-unknown-linux-gnu.tar.gz` |
+| Windows | `mcpwiz-0.2.0-x86_64-pc-windows-msvc.zip` | `mcpwiz-0.2.0-aarch64-pc-windows-msvc.zip` |
+| macOS | `mcpwiz-0.2.0-x86_64-apple-darwin.tar.gz` | `mcpwiz-0.2.0-aarch64-apple-darwin.tar.gz` |
+| Linux | `mcpwiz-0.2.0-x86_64-unknown-linux-gnu.tar.gz` | `mcpwiz-0.2.0-aarch64-unknown-linux-gnu.tar.gz` |
 
 ### MCP Bundle
 
-`mcpwiz-0.1.1.mcpb` packages McpWiz for Claude Desktop and other clients that install MCP Bundles. It contains the Windows x64, macOS and Linux builds. The release's `SHA256SUMS` lists it too. [Install the bundle in Claude Desktop](clients.md#install-the-mcp-bundle)
+`mcpwiz-0.2.0.mcpb` packages McpWiz for Claude Desktop and other clients that install MCP Bundles. It contains the Windows x64, macOS and Linux builds. The release's `SHA256SUMS` lists it too. [Install the bundle in Claude Desktop](clients.md#install-the-mcp-bundle)
 
 ## Install with Cargo
 
 Use stable Rust and the native build tools described in [Build from source](../README.md#build-from-source).
 
 ```sh
-cargo install --locked --git https://github.com/BatchRouter/McpWiz --tag v0.1.1 mcpwiz
+cargo install --locked --git https://github.com/BatchRouter/McpWiz --tag v0.2.0 mcpwiz
 mcpwiz --version
 ```
 
 ## Install the Wiz tools
 
-McpWiz launches each backend as a separate process. Install the CLI build for the features you need. These are the backend releases used to define the v0.1.0 command interfaces.
+Install the executables you plan to use with the [StartWiz terminal picker](https://batchrouter.github.io/StartWiz/#terminal) or the individual [download cards](https://batchrouter.github.io/StartWiz/#downloads). McpWiz launches each backend as a separate process. `wiz_guide`, `benchwiz_read_report` and `copywiz_sync_preview` work without a backend executable.
 
-| Tool | Executable names | Platform installers and commands |
+| Backend | Executable | Release used in the stdio tests |
 | --- | --- | --- |
-| SpaceWiz | `spacewiz-scan` or `swz` | [SpaceWiz v0.5.0 install guide](https://github.com/BatchRouter/SpaceWiz/blob/v0.5.0/README.md#install) |
-| SearchWiz | `searchwiz-cli` or `srw` | [SearchWiz v0.3.1 install guide](https://github.com/BatchRouter/SearchWiz/blob/v0.3.1/README.md#install) |
-| CopyWiz | `copywiz` or `cwz` | [CopyWiz v0.3.0 install guide](https://github.com/BatchRouter/CopyWiz/blob/v0.3.0/README.md#install) |
-| ZipWiz | `zwz` | [ZipWiz v0.1.0 install guide](https://github.com/BatchRouter/ZipWiz/blob/v0.1.0/README.md#install) |
+| SpaceWiz | `spacewiz-scan` or `swz` | [v0.6.2](https://github.com/BatchRouter/SpaceWiz/releases/tag/v0.6.2) |
+| SearchWiz | `searchwiz-cli` or `srw` | [v0.4.2](https://github.com/BatchRouter/SearchWiz/releases/tag/v0.4.2) |
+| CopyWiz | `copywiz` or `cwz` | [v0.4.0](https://github.com/BatchRouter/CopyWiz/releases/tag/v0.4.0) |
+| ZipWiz | `zwz` | [v0.3.5](https://github.com/BatchRouter/ZipWiz/releases/tag/v0.3.5) |
+| GrepWiz | `grepwiz` | [v0.1.0](https://github.com/BatchRouter/GrepWiz/releases/tag/v0.1.0) |
+| HashWiz | `hashwiz` | [v0.1.0](https://github.com/BatchRouter/HashWiz/releases/tag/v0.1.0) |
+| WatchWiz | `watchwiz` | [v0.1.0](https://github.com/BatchRouter/WatchWiz/releases/tag/v0.1.0) |
+| BenchWiz | `benchwiz` | [v0.1.0](https://github.com/BatchRouter/BenchWiz/releases/tag/v0.1.0) |
+| DiskWiz | `diskwiz` | [v0.1.2](https://github.com/BatchRouter/DiskWiz/releases/tag/v0.1.2) |
+| ApiWiz | `apiwiz` | [v0.1.2](https://github.com/BatchRouter/ApiWiz/releases/tag/v0.1.2) |
+| StartWiz | `startwiz` | [v0.2.0](https://github.com/BatchRouter/StartWiz/releases/tag/v0.2.0) |
 
 On Windows these binaries have the `.exe` extension. On Linux and macOS, if a shell installer puts the command in `~/.local/bin`, run `export PATH="$HOME/.local/bin:$PATH"` before launching a terminal client. Verify the backend by running its executable with `--help`.
 
-GUI hosts may launch with a different PATH from your terminal. Launch McpWiz with an absolute executable override using `--spacewiz`, `--searchwiz`, `--copywiz` or `--zipwiz` if needed. If the CLI is bundled inside a macOS application, use the full path to its CLI binary. [Client examples](clients.md#backend-location)
+GUI hosts may launch with a different PATH from your terminal. Use an absolute executable override such as `--grepwiz /home/sam/.local/bin/grepwiz`. For `startwiz_plan`, install or extract the standalone `startwiz` binary and use `--startwiz` if your client cannot find it. The web picker is useful for interactive installs. If a CLI is bundled inside a macOS application, use the full path to its CLI binary. [Client examples](clients.md#backend-location)
 
-The backend release platforms vary. SpaceWiz 0.5.0 and SearchWiz 0.3.1 publish x64 packages for Windows and Linux and support both Apple Silicon and Intel Macs. CopyWiz and ZipWiz also publish Windows and Linux ARM64 packages. On Linux ARM64, use the available backends or follow the SpaceWiz and SearchWiz source build instructions for their CLIs.
+Backend releases support different architectures. Check each release for your platform. On Windows, the optional desktop launch tools use the standalone Windows 11 x64 previews. Extract each portable archive and point McpWiz at its ordinary app executable. [FileWiz](https://batchrouter.github.io/DocWiz/filewiz/) · [KeyWiz](https://batchrouter.github.io/DocWiz/keywiz/) · [ShellWiz](https://batchrouter.github.io/DocWiz/shellwiz/) · [Desktop configuration](clients.md#enable-desktop-launchers-on-windows)
 
 ### Optional Windows suite install
 
