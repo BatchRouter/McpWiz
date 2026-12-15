@@ -1,16 +1,24 @@
 [package]
 name = "mcpwiz"
-version = "0.2.1"
+version = "0.3.0"
 edition = "2024"
-rust-version = "1.88"
-description = "A local Model Context Protocol server for the Wiz suite over stdio"
+rust-version = "1.92"
+default-run = "mwz"
+description = "A local Model Context Protocol server and desktop setup app for the Wiz suite"
 license = "Apache-2.0"
 repository = "https://github.com/BatchRouter/McpWiz"
 homepage = "https://batchrouter.github.io/McpWiz/"
 categories = ["command-line-utilities", "filesystem"]
 
+[features]
+default = ["desktop"]
+desktop = ["dep:eframe", "dep:png", "dep:rfd", "dep:toml", "dep:wiz-ui"]
+
 [dependencies]
 clap = { version = "4.5", features = ["derive"] }
+eframe = { version = "0.34.3", optional = true, default-features = false, features = ["accesskit", "default_fonts", "glow", "wayland", "x11"] }
+png = { version = "0.18", optional = true }
+rfd = { version = "0.17.2", optional = true }
 rmcp = { version = "3.13", default-features = false, features = ["server", "transport-io"] }
 same-file = "1"
 url = "2"
@@ -20,6 +28,8 @@ serde_json = "1"
 tempfile = "3"
 tokio = { version = "1", features = ["io-util", "macros", "process", "rt-multi-thread", "sync", "time"] }
 tokio-util = "0.7"
+toml = { version = "1.0", optional = true }
+wiz-ui = { git = "https://github.com/BatchRouter/CoreWiz.git", rev = "644f46b7a3f4a6aa39bbd5dde27a706d24b1649c", optional = true }
 
 [target.'cfg(unix)'.dependencies]
 libc = "0.2"

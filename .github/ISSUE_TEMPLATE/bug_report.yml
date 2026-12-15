@@ -25,7 +25,7 @@ body:
     id: version
     attributes:
       label: Version
-      description: Output of mcpwiz --version
+      description: Output of mwz --version
     validations:
       required: true
   - type: dropdown

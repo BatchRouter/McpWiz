@@ -57,16 +57,53 @@ backends! {
     Search, searchwiz, "SearchWiz", ["searchwiz-cli", "srw"];
     Copy, copywiz, "CopyWiz", ["copywiz", "cwz"];
     Zip, zipwiz, "ZipWiz", ["zwz"];
-    Grep, grepwiz, "GrepWiz", ["grepwiz"];
-    Hash, hashwiz, "HashWiz", ["hashwiz"];
-    Watch, watchwiz, "WatchWiz", ["watchwiz"];
-    Disk, diskwiz, "DiskWiz", ["diskwiz"];
-    Bench, benchwiz, "BenchWiz", ["benchwiz"];
-    Api, apiwiz, "ApiWiz", ["apiwiz"];
+    Grep, grepwiz, "GrepWiz", ["gwz", "grepwiz"];
+    Hash, hashwiz, "HashWiz", ["hwz", "hashwiz"];
+    Watch, watchwiz, "WatchWiz", ["wwz", "watchwiz"];
+    Disk, diskwiz, "DiskWiz", ["dwz", "diskwiz"];
+    Bench, benchwiz, "BenchWiz", ["bwiz", "benchwiz"];
+    Api, apiwiz, "ApiWiz", ["awz", "apiwiz"];
     Start, startwiz, "StartWiz", ["startwiz"];
     File, filewiz, "FileWiz", ["FileWiz"];
     Key, keywiz, "KeyWiz", ["KeyWiz"];
     Shell, shellwiz, "ShellWiz", ["ShellWiz"];
+}
+
+#[derive(Clone, Default)]
+pub(crate) struct Executables([Option<PathBuf>; Backend::ALL.len()]);
+
+impl Executables {
+    pub(crate) fn discover(overrides: Backends) -> Result<Self, String> {
+        Self::with_path(overrides, &env::var_os("PATH").unwrap_or_default())
+    }
+
+    fn with_path(mut overrides: Backends, path: &std::ffi::OsStr) -> Result<Self, String> {
+        let directories: Vec<_> = env::split_paths(path)
+            .filter(|directory| directory.is_absolute())
+            .collect();
+        let mut executables = Self::default();
+        for &backend in Backend::ALL {
+            executables.0[backend as usize] = match backend.take_path(&mut overrides) {
+                Some(path) => Some(native_executable(&path).ok_or_else(|| {
+                    format!(
+                        "--{} must point to an existing absolute native executable.",
+                        backend.id()
+                    )
+                })?),
+                None => directories.iter().find_map(|directory| {
+                    backend.aliases().iter().find_map(|name| {
+                        let path = directory.join(format!("{name}{}", env::consts::EXE_SUFFIX));
+                        native_executable(&path)
+                    })
+                }),
+            };
+        }
+        Ok(executables)
+    }
+
+    pub(crate) fn get(&self, backend: Backend) -> Option<&Path> {
+        self.0[backend as usize].as_deref()
+    }
 }
 
 #[derive(Clone)]
@@ -74,7 +111,7 @@ pub(crate) struct Runtime {
     root: PathBuf,
     root_handle: Arc<same_file::Handle>,
     allow_write: bool,
-    executables: [Option<PathBuf>; Backend::ALL.len()],
+    executables: Executables,
     api_urls: Vec<String>,
     allow_desktop: bool,
     write_lock: Arc<Mutex<()>>,
@@ -92,7 +129,7 @@ impl Runtime {
     pub(crate) fn new(
         root: &Path,
         allow_write: bool,
-        mut overrides: Backends,
+        overrides: Backends,
         timeout: Duration,
         max_tree_entries: u32,
     ) -> Result<Self, String> {
@@ -104,28 +141,7 @@ impl Runtime {
         }
         let root_handle = same_file::Handle::from_path(&root)
             .map_err(|error| format!("Cannot open the workspace root: {error}"))?;
-        let path = env::var_os("PATH").unwrap_or_default();
-        let mut executables = std::array::from_fn(|_| None);
-        for &backend in Backend::ALL {
-            let override_path = backend.take_path(&mut overrides);
-            let executable = match override_path {
-                Some(path) => Some(native_executable(&path).ok_or_else(|| {
-                    format!(
-                        "--{} must point to an existing absolute native executable.",
-                        backend.id()
-                    )
-                })?),
-                None => env::split_paths(&path)
-                    .filter(|directory| directory.is_absolute())
-                    .find_map(|directory| {
-                        backend.aliases().iter().find_map(|name| {
-                            let path = directory.join(format!("{name}{}", env::consts::EXE_SUFFIX));
-                            native_executable(&path)
-                        })
-                    }),
-            };
-            executables[backend as usize] = executable;
-        }
+        let executables = Executables::discover(overrides)?;
         Ok(Self {
             root,
             root_handle: Arc::new(root_handle),
@@ -153,7 +169,7 @@ impl Runtime {
     }
 
     pub(crate) fn executable(&self, backend: Backend) -> Result<&Path, String> {
-        self.executables[backend as usize].as_deref().ok_or_else(|| format!(
+        self.executables.get(backend).ok_or_else(|| format!(
             "{} executable unavailable. See wiz_status for installation links, then restart McpWiz.",
             backend.name()
         ))
@@ -167,8 +183,8 @@ impl Runtime {
         self.allow_write
     }
 
-    pub(crate) fn available(&self, backend: Backend) -> bool {
-        self.executables[backend as usize].is_some()
+    pub(crate) fn executables(&self) -> &Executables {
+        &self.executables
     }
 
     pub(crate) fn write_lock(&self) -> &Mutex<()> {

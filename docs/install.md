@@ -1,34 +1,40 @@
 # Install McpWiz
 
-McpWiz runs on Windows, macOS and Linux on x64 and ARM64. Install it on the machine that runs your MCP client. Install the Wiz backend binaries you plan to use on the same machine. [v0.2.1 downloads and SHA-256 manifest](https://github.com/BatchRouter/McpWiz/releases/tag/v0.2.1) · [StartWiz catalog](https://batchrouter.github.io/StartWiz/)
+McpWiz runs on Windows, macOS and Linux on x64 and ARM64. Install it on the machine that runs your MCP client. Install the Wiz backend binaries you plan to use on the same machine. [v0.3.0 downloads and SHA-256 manifest](https://github.com/BatchRouter/McpWiz/releases/tag/v0.3.0) · [StartWiz catalog](https://batchrouter.github.io/StartWiz/)
+
+## Universal installer
+
+Open [McpWiz-Setup.ewz](https://github.com/BatchRouter/StartWiz/releases/latest/download/McpWiz-Setup.ewz) with [ExeWiz](https://github.com/BatchRouter/ExeWiz). For terminal workflows, the ExeWiz command is `ewiz`. [ExeWiz guide](https://batchrouter.github.io/DocWiz/exewiz/)
 
 ## Windows
 
 Download the ZIP for your Windows architecture and the release's `SHA256SUMS`. In PowerShell, run these commands from the download directory. Choose the ARM64 filename if you use Windows on ARM.
 
 ```powershell
-$archive = 'mcpwiz-0.2.1-x86_64-pc-windows-msvc.zip'
+$archive = 'mcpwiz-0.3.0-x86_64-pc-windows-msvc.zip'
 $pattern = '^([0-9A-Fa-f]{64})[ \t]+\*?' + [regex]::Escape($archive) + '$'
 $record = Select-String -LiteralPath 'SHA256SUMS' -Pattern $pattern
 if (!$record -or @($record).Count -ne 1 -or (Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash -ne $record.Matches[0].Groups[1].Value) {
     throw "SHA-256 verification failed for $archive"
 }
 Expand-Archive -LiteralPath $archive -DestinationPath "$env:LOCALAPPDATA\McpWiz" -ErrorAction Stop
-& "$env:LOCALAPPDATA\McpWiz\mcpwiz.exe" --version
+& "$env:LOCALAPPDATA\McpWiz\mwz.exe" --version
+& "$env:LOCALAPPDATA\McpWiz\mwz.exe" desktop
 ```
 
-Use the full path in your MCP client configuration. To run `mcpwiz` by name from any PowerShell session, add `%LOCALAPPDATA%\McpWiz` to your user PATH and open a new session. For a package manager, see [McpWiz on StartWiz](https://batchrouter.github.io/StartWiz/#product-mcp).
+Use the full path in your MCP client configuration. Add `%LOCALAPPDATA%\McpWiz` to your user PATH to run `mwz` or `mcpwiz` from new PowerShell sessions. The Windows installation through StartWiz also adds a McpWiz Start menu shortcut that opens desktop setup. [McpWiz on StartWiz](https://batchrouter.github.io/StartWiz/#product-mcp)
 
 ## macOS and Linux
 
 Use a POSIX-compatible shell, curl, tar and either `shasum` or `sha256sum`. The installer selects the native archive for your platform and compares it with the release checksum. The Linux archives target glibc 2.35 or later. The macOS packages target macOS 12 or later.
 
 ```sh
-installer=$(curl -q -fsSL --proto '=https' --proto-redir '=https' https://github.com/BatchRouter/McpWiz/releases/download/v0.2.1/install.sh) && [ -n "$installer" ] && sh -c "$installer" sh v0.2.1
-"${XDG_BIN_HOME:-$HOME/.local/bin}/mcpwiz" --version
+installer=$(curl -q -fsSL --proto '=https' --proto-redir '=https' https://github.com/BatchRouter/McpWiz/releases/download/v0.3.0/install.sh) && [ -n "$installer" ] && sh -c "$installer" sh v0.3.0
+"${XDG_BIN_HOME:-$HOME/.local/bin}/mwz" --version
+"${XDG_BIN_HOME:-$HOME/.local/bin}/mwz" desktop
 ```
 
-The binary is installed under `${XDG_BIN_HOME:-$HOME/.local/bin}`. If you want to run `mcpwiz` from any terminal, add that directory to your PATH.
+The installer puts `mwz` and `mcpwiz` under `${XDG_BIN_HOME:-$HOME/.local/bin}`. Add that directory to your PATH to run either command by name. Desktop setup requires a graphical session with OpenGL and, on Linux, X11 or Wayland. On servers without a graphical session, configure the [stdio client connection](clients.md) directly.
 
 ### Verify the installer
 
@@ -42,30 +48,30 @@ test -s installer.sha256 &&
    else
      shasum -a 256 -c installer.sha256
    fi) &&
-  sh ./install.sh v0.2.1
+  sh ./install.sh v0.3.0
 ```
 
 ### Portable archives
 
-Choose the matching archive in the tagged release. Use the same checksum procedure with the archive's filename in the `awk` filter, then extract the verified archive with `tar -xzf`. Use the extracted binary's full path in your MCP client configuration.
+Choose the matching archive in the tagged release. Use the same checksum procedure with the archive's filename in the `awk` filter, then extract the verified archive with `tar -xzf`. Each archive contains both executable names. Use the full path to `mwz` in your MCP client configuration.
 
 | Platform | x64 | ARM64 |
 | --- | --- | --- |
-| Windows | `mcpwiz-0.2.1-x86_64-pc-windows-msvc.zip` | `mcpwiz-0.2.1-aarch64-pc-windows-msvc.zip` |
-| macOS | `mcpwiz-0.2.1-x86_64-apple-darwin.tar.gz` | `mcpwiz-0.2.1-aarch64-apple-darwin.tar.gz` |
-| Linux | `mcpwiz-0.2.1-x86_64-unknown-linux-gnu.tar.gz` | `mcpwiz-0.2.1-aarch64-unknown-linux-gnu.tar.gz` |
+| Windows | `mcpwiz-0.3.0-x86_64-pc-windows-msvc.zip` | `mcpwiz-0.3.0-aarch64-pc-windows-msvc.zip` |
+| macOS | `mcpwiz-0.3.0-x86_64-apple-darwin.tar.gz` | `mcpwiz-0.3.0-aarch64-apple-darwin.tar.gz` |
+| Linux | `mcpwiz-0.3.0-x86_64-unknown-linux-gnu.tar.gz` | `mcpwiz-0.3.0-aarch64-unknown-linux-gnu.tar.gz` |
 
 ### MCP Bundle
 
-`mcpwiz-0.2.1.mcpb` packages McpWiz for Claude Desktop and other clients that install MCP Bundles. It contains the Windows x64, macOS and Linux builds. The release's `SHA256SUMS` lists it too. [Install the bundle in Claude Desktop](clients.md#install-the-mcp-bundle)
+`mcpwiz-0.3.0.mcpb` packages McpWiz for Claude Desktop and other clients that install MCP Bundles. It contains the Windows x64, macOS and Linux builds. The release's `SHA256SUMS` lists it too. [Install the bundle in Claude Desktop](clients.md#install-the-mcp-bundle)
 
 ## Install with Cargo
 
 Use stable Rust and the native build tools described in [Build from source](../README.md#build-from-source).
 
 ```sh
-cargo install --locked --git https://github.com/BatchRouter/McpWiz --tag v0.2.1 mcpwiz
-mcpwiz --version
+cargo install --locked --git https://github.com/BatchRouter/McpWiz --tag v0.3.0 mcpwiz
+mwz --version
 ```
 
 ## Install the Wiz tools
@@ -78,17 +84,17 @@ Install the executables you plan to use with the [StartWiz terminal picker](http
 | SearchWiz | `searchwiz-cli` or `srw` | [v0.4.2](https://github.com/BatchRouter/SearchWiz/releases/tag/v0.4.2) |
 | CopyWiz | `copywiz` or `cwz` | [v0.4.0](https://github.com/BatchRouter/CopyWiz/releases/tag/v0.4.0) |
 | ZipWiz | `zwz` | [v0.3.5](https://github.com/BatchRouter/ZipWiz/releases/tag/v0.3.5) |
-| GrepWiz | `grepwiz` | [v0.1.0](https://github.com/BatchRouter/GrepWiz/releases/tag/v0.1.0) |
-| HashWiz | `hashwiz` | [v0.1.0](https://github.com/BatchRouter/HashWiz/releases/tag/v0.1.0) |
-| WatchWiz | `watchwiz` | [v0.1.0](https://github.com/BatchRouter/WatchWiz/releases/tag/v0.1.0) |
-| BenchWiz | `benchwiz` | [v0.1.0](https://github.com/BatchRouter/BenchWiz/releases/tag/v0.1.0) |
-| DiskWiz | `diskwiz` | [v0.1.2](https://github.com/BatchRouter/DiskWiz/releases/tag/v0.1.2) |
-| ApiWiz | `apiwiz` | [v0.1.2](https://github.com/BatchRouter/ApiWiz/releases/tag/v0.1.2) |
+| GrepWiz | `gwz` or `grepwiz` | [v0.1.0](https://github.com/BatchRouter/GrepWiz/releases/tag/v0.1.0) |
+| HashWiz | `hwz` or `hashwiz` | [v0.1.0](https://github.com/BatchRouter/HashWiz/releases/tag/v0.1.0) |
+| WatchWiz | `wwz` or `watchwiz` | [v0.1.0](https://github.com/BatchRouter/WatchWiz/releases/tag/v0.1.0) |
+| BenchWiz | `bwiz` or `benchwiz` | [v0.1.0](https://github.com/BatchRouter/BenchWiz/releases/tag/v0.1.0) |
+| DiskWiz | `dwz` or `diskwiz` | [v0.1.2](https://github.com/BatchRouter/DiskWiz/releases/tag/v0.1.2) |
+| ApiWiz | `awz` or `apiwiz` | [v0.1.2](https://github.com/BatchRouter/ApiWiz/releases/tag/v0.1.2) |
 | StartWiz | `startwiz` | [v0.2.0](https://github.com/BatchRouter/StartWiz/releases/tag/v0.2.0) |
 
 On Windows these binaries have the `.exe` extension. On Linux and macOS, if a shell installer puts the command in `~/.local/bin`, run `export PATH="$HOME/.local/bin:$PATH"` before launching a terminal client. Verify the backend by running its executable with `--help`.
 
-GUI hosts may launch with a different PATH from your terminal. Use an absolute executable override such as `--grepwiz /home/sam/.local/bin/grepwiz`. For `startwiz_plan`, install or extract the standalone `startwiz` binary and use `--startwiz` if your client cannot find it. The web picker is useful for interactive installs. If a CLI is bundled inside a macOS application, use the full path to its CLI binary. [Client examples](clients.md#backend-location)
+GUI hosts may launch with a different PATH from your terminal. Use an absolute executable override such as `--grepwiz /home/sam/.local/bin/gwz`. For `startwiz_plan`, install or extract the standalone `startwiz` binary and use `--startwiz` if your client cannot find it. The web picker is useful for interactive installs. If a CLI is bundled inside a macOS application, use the full path to its CLI binary. [Client examples](clients.md#backend-location)
 
 Backend releases support different architectures. Check each release for your platform. On Windows, the optional desktop launch tools use the standalone Windows 11 x64 previews. Extract each portable archive and point McpWiz at its ordinary app executable. [FileWiz](https://batchrouter.github.io/DocWiz/filewiz/) · [KeyWiz](https://batchrouter.github.io/DocWiz/keywiz/) · [ShellWiz](https://batchrouter.github.io/DocWiz/shellwiz/) · [Desktop configuration](clients.md#enable-desktop-launchers-on-windows)
 
@@ -103,8 +109,8 @@ $manifests = 'mcpwiz', 'spacewiz', 'searchwiz', 'copywiz', 'zipwiz' | ForEach-Ob
 scoop install @manifests
 ```
 
-Run `mcpwiz --version` in a new PowerShell session and use `wiz_status` from your [configured client](clients.md) to check backend availability.
+Run `mwz --version` in a new PowerShell session and use `wiz_status` from your [configured client](clients.md) to check backend availability.
 
 ## Update or uninstall
 
-When updating, verify the new release and restart your client after replacing its binary. Uninstall through the package manager you used, or remove the binary you installed manually. With Cargo run `cargo uninstall mcpwiz`. Remove the `mcpwiz` entry from the MCP client before restarting it. For Codex, run `codex mcp remove mcpwiz`.
+When updating, verify the new release and restart your client after replacing its binary. Uninstall through the package manager you used, or remove both executable names from the folder where you installed them. With Cargo run `cargo uninstall mcpwiz`. Remove the `mcpwiz` entry from the MCP client before restarting it. For Codex, run `codex mcp remove mcpwiz`.

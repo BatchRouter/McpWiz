@@ -27,7 +27,7 @@ RELEASE_PINS = json.loads(Path(__file__).with_name("release_pins.json").read_tex
 PROJECTS = {
     name.lower(): name
     for name in (
-        "ApiWiz", "BenchWiz", "CopyWiz", "CoreWiz", "DesignWiz", "DiskWiz", "DocWiz",
+        "ApiWiz", "BenchWiz", "CopyWiz", "CoreWiz", "DesignWiz", "DiskWiz", "DocWiz", "ExeWiz",
         "FileWiz", "GrepWiz", "HashWiz", "KeyWiz", "McpWiz", "SearchWiz", "ShellWiz",
         "SpaceWiz", "StartWiz", "WatchWiz", "ZipWiz",
     )
