@@ -42,9 +42,9 @@ Start a new Codex session and enter `/mcp` to check the connection. Ask “Use M
 
 ### Install the MCP Bundle
 
-Claude Desktop installs McpWiz from one file, without editing JSON. Download `mcpwiz-0.2.0.mcpb` from the [v0.2.0 release](https://github.com/BatchRouter/McpWiz/releases/tag/v0.2.0) and check it against the release's `SHA256SUMS` like the [portable archives](install.md#portable-archives).
+Claude Desktop installs McpWiz from one file, without editing JSON. Download `mcpwiz-0.2.1.mcpb` from the [v0.2.1 release](https://github.com/BatchRouter/McpWiz/releases/tag/v0.2.1) and check it against the release's `SHA256SUMS` like the [portable archives](install.md#portable-archives).
 
-1. Double-click `mcpwiz-0.2.0.mcpb`, or drag it onto **Settings** > **Extensions** in Claude Desktop.
+1. Double-click `mcpwiz-0.2.1.mcpb`, or drag it onto **Settings** > **Extensions** in Claude Desktop.
 2. Review the extension and choose **Install**.
 3. Choose your **Workspace folder**. Tool paths are relative to it.
 4. Leave **Allow new files** off for a read-only workspace. Enable it when you want Claude to add copies or archives, or run the temporary-file I/O tool.
