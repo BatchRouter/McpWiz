@@ -1,22 +1,30 @@
 # Connect McpWiz to an MCP client
 
-Install `mcpwiz` and the [Wiz backends you plan to use](install.md#install-the-wiz-tools) on the MCP host. Every client configuration starts a local process with the same arguments.
+Install McpWiz and the [Wiz backends you plan to use](install.md#install-the-wiz-tools) on the MCP host. Every client configuration starts a local process with the same arguments.
 
 ```text
-mcpwiz --root <existing-directory> [--allow-write[=true|false]]
+mwz --root <existing-directory> [--allow-write[=true|false]]
 ```
 
 Choose an existing folder that contains the files you want to work with. Pass its absolute path for predictable startup when your client runs from elsewhere. Tool input paths are relative to that workspace. McpWiz uses standard input and standard output (stdio) as its transport. The client starts and manages the process. Tool results go back to your client, which determines how it processes those results.
 
+The `mcpwiz` executable name still works with the same arguments.
+
+## Desktop setup
+
+Run `mwz desktop` or open the McpWiz Start menu shortcut on Windows after installing through StartWiz. Use **Browse** to choose a workspace. The **Backends** tab shows executable paths found on this app's PATH with links for missing tools. Use **Refresh** after an install and reopen McpWiz if the installer changed your PATH. From **Setup**, select the permissions you need, choose **Codex** or **Claude Desktop**, and generate the configuration. **Use absolute backend paths** includes the detected paths in the configuration so your client can use the same commands.
+
+Copy the result into the appropriate client configuration and restart the client. Merge it with your existing entries. If your client's PATH differs and a backend was missing during setup, supply its executable path using the matching [override](#backend-location).
+
 ## Codex
 
-With the Codex CLI, the arguments after `--` describe the command that Codex should launch. These examples create a workspace in your home directory. Ensure your terminal can find the installed `mcpwiz` first. [Codex MCP configuration](https://learn.chatgpt.com/docs/extend/mcp?surface=cli#connect-codex-to-an-mcp-server)
+With the Codex CLI, the arguments after `--` describe the command that Codex should launch. These examples create a workspace in your home directory. Ensure your terminal can find `mwz` first. [Codex MCP configuration](https://learn.chatgpt.com/docs/extend/mcp?surface=cli#connect-codex-to-an-mcp-server)
 
 **macOS and Linux**
 
 ```sh
 mkdir -p "$HOME/mcpwiz-demo"
-codex mcp add mcpwiz -- "$(command -v mcpwiz)" --root "$HOME/mcpwiz-demo"
+codex mcp add mcpwiz -- "$(command -v mwz)" --root "$HOME/mcpwiz-demo"
 codex mcp list
 ```
 
@@ -24,7 +32,7 @@ codex mcp list
 
 ```powershell
 $demo = New-Item -ItemType Directory -Force (Join-Path $env:USERPROFILE 'mcpwiz-demo')
-codex mcp add mcpwiz -- (Get-Command mcpwiz).Source --root $demo.FullName
+codex mcp add mcpwiz -- (Get-Command mwz).Source --root $demo.FullName
 codex mcp list
 ```
 
@@ -32,7 +40,7 @@ You can also configure the same entry in `~/.codex/config.toml`. Use your actual
 
 ```toml
 [mcp_servers.mcpwiz]
-command = 'C:\Users\sam\AppData\Local\McpWiz\mcpwiz.exe'
+command = 'C:\Users\sam\AppData\Local\McpWiz\mwz.exe'
 args = ['--root', 'C:\Users\sam\mcpwiz-demo']
 ```
 
@@ -42,9 +50,9 @@ Start a new Codex session and enter `/mcp` to check the connection. Ask “Use M
 
 ### Install the MCP Bundle
 
-Claude Desktop installs McpWiz from one file, without editing JSON. Download `mcpwiz-0.2.1.mcpb` from the [v0.2.1 release](https://github.com/BatchRouter/McpWiz/releases/tag/v0.2.1) and check it against the release's `SHA256SUMS` like the [portable archives](install.md#portable-archives).
+Claude Desktop installs McpWiz from one file, without editing JSON. Download `mcpwiz-0.3.0.mcpb` from the [v0.3.0 release](https://github.com/BatchRouter/McpWiz/releases/tag/v0.3.0) and check it against the release's `SHA256SUMS` like the [portable archives](install.md#portable-archives).
 
-1. Double-click `mcpwiz-0.2.1.mcpb`, or drag it onto **Settings** > **Extensions** in Claude Desktop.
+1. Double-click `mcpwiz-0.3.0.mcpb`, or drag it onto **Settings** > **Extensions** in Claude Desktop.
 2. Review the extension and choose **Install**.
 3. Choose your **Workspace folder**. Tool paths are relative to it.
 4. Leave **Allow new files** off for a read-only workspace. Enable it when you want Claude to add copies or archives, or run the temporary-file I/O tool.
@@ -70,14 +78,14 @@ This example uses the portable Windows install location. Replace both paths with
 {
   "mcpServers": {
     "mcpwiz": {
-      "command": "C:\\Users\\sam\\AppData\\Local\\McpWiz\\mcpwiz.exe",
+      "command": "C:\\Users\\sam\\AppData\\Local\\McpWiz\\mwz.exe",
       "args": ["--root", "C:\\Users\\sam\\mcpwiz-demo"]
     }
   }
 }
 ```
 
-On macOS, the equivalent values might be `"/Users/sam/.local/bin/mcpwiz"` and `"/Users/sam/mcpwiz-demo"`. On Linux, they might be `"/home/sam/.local/bin/mcpwiz"` and `"/home/sam/mcpwiz-demo"`.
+On macOS, the equivalent values might be `"/Users/sam/.local/bin/mwz"` and `"/Users/sam/mcpwiz-demo"`. On Linux, they might be `"/home/sam/.local/bin/mwz"` and `"/home/sam/mcpwiz-demo"`.
 
 Quit Claude Desktop completely and reopen it. Check for McpWiz and its available tools in the **Connectors** menu in the composer. [Claude Desktop local MCP help](https://support.claude.com/en/articles/10949351-getting-started-with-local-mcp-servers-on-claude-desktop)
 
@@ -87,7 +95,7 @@ McpWiz looks for the native backends once at startup. It checks the absolute ent
 
 ```toml
 [mcp_servers.mcpwiz]
-command = '/home/sam/.local/bin/mcpwiz'
+command = '/home/sam/.local/bin/mwz'
 args = ['--root', '/home/sam/mcpwiz-demo', '--searchwiz', '/home/sam/.local/bin/srw', '--zipwiz', '/home/sam/.local/bin/zwz']
 ```
 
@@ -105,7 +113,7 @@ Append an `--api-url` argument for each complete URL you approve and restart the
 
 ```toml
 [mcp_servers.mcpwiz]
-command = '/home/sam/.local/bin/mcpwiz'
+command = '/home/sam/.local/bin/mwz'
 args = ['--root', '/home/sam/mcpwiz-demo', '--api-url', 'http://127.0.0.1:8080/health']
 ```
 
@@ -117,7 +125,7 @@ Install the portable Windows previews and add `--allow-desktop` to the launch ar
 
 ```toml
 [mcp_servers.mcpwiz]
-command = 'C:\Users\sam\AppData\Local\McpWiz\mcpwiz.exe'
+command = 'C:\Users\sam\AppData\Local\McpWiz\mwz.exe'
 args = ['--root', 'C:\Users\sam\mcpwiz-demo', '--allow-desktop', '--filewiz', 'C:\Users\sam\Apps\FileWiz\FileWiz.exe']
 ```
 

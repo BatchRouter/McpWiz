@@ -5,7 +5,7 @@ Thanks for helping improve McpWiz, the Wiz suite's MCP server for the Wiz tools.
 ## Reporting bugs and ideas
 
 - Search [existing issues](https://github.com/BatchRouter/McpWiz/issues) first.
-- Use the **Bug report** or **Feature request** form, and include your OS, architecture and version (mcpwiz --version).
+- Use the **Bug report** or **Feature request** form, and include your OS, architecture and version (`mwz --version`).
 - Report security problems privately, as described in [SECURITY.md](SECURITY.md).
 
 ## Making changes

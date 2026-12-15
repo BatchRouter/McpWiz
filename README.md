@@ -12,7 +12,7 @@ Open the file with [ExeWiz](https://github.com/BatchRouter/ExeWiz). StartWiz ope
 
 ---
 
-**Windows x64 and ARM64.** Run this in PowerShell with [Scoop](https://scoop.sh/) installed. It installs `mcpwiz.exe` for your account.
+**Windows x64 and ARM64.** Run this in PowerShell with [Scoop](https://scoop.sh/) installed. McpWiz installs `mwz.exe` and the compatibility command `mcpwiz.exe`.
 
 ```powershell
 scoop install https://raw.githubusercontent.com/BatchRouter/StartWiz/main/bucket/mcpwiz.json
@@ -23,10 +23,10 @@ The release also provides portable Windows ZIPs. [Download and verify the Window
 **macOS 12+ on Apple Silicon or Intel and Linux x64 and ARM64 with glibc 2.35+.** Run the installer from a POSIX shell with curl, tar and either `shasum` or `sha256sum`. It selects the native build and verifies its package checksum. [Installer checksum instructions](docs/install.md#verify-the-installer)
 
 ```sh
-installer=$(curl -q -fsSL --proto '=https' --proto-redir '=https' https://github.com/BatchRouter/McpWiz/releases/download/v0.2.1/install.sh) && [ -n "$installer" ] && sh -c "$installer" sh v0.2.1
+installer=$(curl -q -fsSL --proto '=https' --proto-redir '=https' https://github.com/BatchRouter/McpWiz/releases/download/v0.3.0/install.sh) && [ -n "$installer" ] && sh -c "$installer" sh v0.3.0
 ```
 
-Run `mcpwiz --version` to check the installation. If the shell cannot find it on macOS or Linux, run `"${XDG_BIN_HOME:-$HOME/.local/bin}/mcpwiz" --version` and add that bin directory to your PATH before the quick start.
+Run `mwz --version` to check the installation. If the shell cannot find it on macOS or Linux, run `"${XDG_BIN_HOME:-$HOME/.local/bin}/mwz" --version` and add that bin directory to your PATH before the quick start.
 
 Install the Wiz command-line tools you plan to call. StartWiz offers a terminal picker for those tools. For the first search below, install SearchWiz. [StartWiz terminal picker](https://batchrouter.github.io/StartWiz/#terminal) · [Platform downloads, checksums and backend setup](docs/install.md)
 
@@ -38,12 +38,14 @@ In the generated workspace below, a read-only McpWiz 0.1.0 session calls SearchW
 
 ## Quick start
 
+Run `mwz desktop` and select the folder you want an MCP client to use. Check **Backends** to see which Wiz commands McpWiz found. In **Setup**, keep the read-only defaults, choose Codex or Claude Desktop, then click **Generate config** and **Copy configuration**. Add the entry to your client's configuration and restart it. [Client setup](docs/clients.md)
+
 Install SearchWiz and Codex CLI for this example. Create a demo workspace inside your home directory and register the local server with read-only tools.
 
 ```sh
 mkdir -p "$HOME/mcpwiz-demo/notes"
 touch "$HOME/mcpwiz-demo/notes/meeting-notes.txt"
-codex mcp add mcpwiz -- "$(command -v mcpwiz)" --root "$HOME/mcpwiz-demo"
+codex mcp add mcpwiz -- "$(command -v mwz)" --root "$HOME/mcpwiz-demo"
 codex mcp list
 ```
 
@@ -53,11 +55,11 @@ On Windows, use PowerShell.
 $demo = Join-Path $env:USERPROFILE 'mcpwiz-demo'
 $notes = New-Item -ItemType Directory -Force (Join-Path $demo 'notes')
 New-Item -ItemType File -Path (Join-Path $notes.FullName 'meeting-notes.txt')
-codex mcp add mcpwiz -- (Get-Command mcpwiz).Source --root $demo
+codex mcp add mcpwiz -- (Get-Command mwz).Source --root $demo
 codex mcp list
 ```
 
-**Claude Desktop.** Download `mcpwiz-0.2.1.mcpb` from the [release](https://github.com/BatchRouter/McpWiz/releases/tag/v0.2.1), double-click it and choose your workspace folder. [Install the MCP Bundle](docs/clients.md#install-the-mcp-bundle)
+**Claude Desktop.** Download `mcpwiz-0.3.0.mcpb` from the [release](https://github.com/BatchRouter/McpWiz/releases/tag/v0.3.0), double-click it and choose your workspace folder. [Install the MCP Bundle](docs/clients.md#install-the-mcp-bundle)
 
 Open a new Codex session and enter `/mcp` to check the connection. Ask “Use McpWiz to find filenames containing `meeting-notes` in the workspace.” The result includes `notes/meeting-notes.txt` as a workspace-relative path. You can also ask McpWiz which Wiz project matches a task and where to find its documentation. [Claude Desktop, manual configuration and troubleshooting](docs/clients.md)
 
@@ -71,7 +73,7 @@ Open a new Codex session and enter `/mcp` to check the connection. Ask “Use Mc
 | Compare directories, check archives and plan a disk image | `copywiz_sync_preview`, `zipwiz_list`, `zipwiz_test`, `diskwiz_plan` |
 | Read a saved benchmark report | `benchwiz_read_report` |
 
-Point `--root` at an existing workspace. McpWiz starts locally, passes validated paths to the installed Wiz executables and returns results through the client. Use `wiz_status` to see which executables it found. `wiz_guide` covers all 18 Wiz projects and works without installing each backend. `startwiz_plan` runs the StartWiz CLI in dry-run mode so installing tools stays a separate choice in your terminal.
+Use `mwz --root <directory>` or the compatible `mcpwiz --root <directory>` to start the same local stdio server. McpWiz passes validated paths to the installed Wiz executables and returns results through the client. Use `wiz_status` to see which executables it found. `wiz_guide` covers 19 Wiz projects, including ExeWiz and its `ewiz` command, and works without installing each backend. `startwiz_plan` runs the StartWiz CLI in dry-run mode so installing tools stays a separate choice in your terminal.
 
 File tools are read-only by default. Add `--allow-write` for copies and archives at new destinations or to run a temporary-file I/O benchmark. Add `--api-url` for each exact URL you want to make available to the GET tool. Windows operators can add `--allow-desktop` to open FileWiz, KeyWiz and the ShellWiz preview for ordinary desktop interaction. [Tool arguments and examples](docs/tools.md) · [Workspace, network and desktop limits](docs/design.md)
 
@@ -83,7 +85,7 @@ The published McpWiz evidence covers functional checks. For transfer speed and c
 
 ## Build from source
 
-Use Rust and Cargo 1.88 or newer. Install the native linker for your target through the MSVC C++ build tools on Windows, Xcode Command Line Tools on macOS, or your distribution's C toolchain on Linux. From a checkout run the release build and the test suite.
+Use Rust and Cargo 1.92 or newer. Install the native linker for your target through the MSVC C++ build tools on Windows, Xcode Command Line Tools on macOS, or your distribution's C toolchain on Linux. On Linux, install the OpenGL, X11, Wayland and xkbcommon development libraries. The [native build workflow](.github/workflows/native-release.yml) lists the Ubuntu packages. From a checkout run the release build and the test suite.
 
 ```sh
 git clone https://github.com/BatchRouter/McpWiz
@@ -95,10 +97,10 @@ cargo test --locked --all-targets
 To build and install the tagged release in one command, run this in PowerShell or a POSIX shell.
 
 ```sh
-cargo install --locked --git https://github.com/BatchRouter/McpWiz --tag v0.2.1 mcpwiz
+cargo install --locked --git https://github.com/BatchRouter/McpWiz --tag v0.3.0 mcpwiz
 ```
 
-The build produces `target/release/mcpwiz` on macOS and Linux and `target/release/mcpwiz.exe` on Windows. The website is static HTML under `site/`. To preview it with Python 3, run `python -m http.server 8000 --directory site` (or `python3` on macOS and Linux) and open `http://localhost:8000`.
+The build produces `mwz` and `mcpwiz` under `target/release`, with the `.exe` extension on Windows. Use `cargo build --locked --release --no-default-features` for a stdio-only build. The website is static HTML under `site/`. To preview it with Python 3, run `python -m http.server 8000 --directory site` (or `python3` on macOS and Linux) and open `http://localhost:8000`.
 
 ## The Wiz family
 

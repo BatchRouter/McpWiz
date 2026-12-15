@@ -30,7 +30,7 @@ main() {
 
     scratch=$(mktemp -d "${TMPDIR:-/tmp}/mcpwiz-install.XXXXXXXX")
     staged=
-    trap 'rm -rf "$scratch"; if [ -n "$staged" ]; then rm -f "$staged"; fi' 0
+    trap 'rm -rf "$scratch"; if [ -n "$staged" ]; then rm -rf "$staged"; fi' 0
     trap 'exit 1' HUP INT TERM
     download "$scratch/SHA256SUMS" "$release/SHA256SUMS"
 
@@ -63,16 +63,18 @@ main() {
         exit 1
     fi
     mkdir -p "$bin_dir"
-    if [ -d "$bin_dir/mcpwiz" ]; then
-        printf 'The installation destination %s is a directory.\n' "$bin_dir/mcpwiz" >&2
-        exit 1
-    fi
-    staged=$(mktemp "$bin_dir/.mcpwiz.XXXXXXXX")
-    cp "$scratch/mcpwiz" "$staged"
-    chmod 755 "$staged"
-    mv -f "$staged" "$bin_dir/mcpwiz"
-    staged=
-    printf 'Installed %s\n' "$bin_dir/mcpwiz"
+    staged=$(mktemp -d "$bin_dir/.mcpwiz.XXXXXXXX")
+    for command in mwz mcpwiz; do
+        if [ -d "$bin_dir/$command" ]; then
+            printf 'The installation destination %s is a directory.\n' "$bin_dir/$command" >&2
+            exit 1
+        fi
+        cp "$scratch/mcpwiz" "$staged/$command"
+        chmod 755 "$staged/$command"
+    done
+    mv -f "$staged/mcpwiz" "$bin_dir/mcpwiz"
+    mv -f "$staged/mwz" "$bin_dir/mwz"
+    printf 'Installed %s and %s\n' "$bin_dir/mwz" "$bin_dir/mcpwiz"
 }
 
 download() {

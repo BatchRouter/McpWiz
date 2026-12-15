@@ -2,6 +2,42 @@ use std::{io::Write, thread};
 
 use super::*;
 
+#[test]
+fn renamed_backends_discover_the_short_command_and_keep_the_long_fallback() {
+    let bin = tempfile::tempdir().unwrap();
+    let path = env::join_paths([bin.path()]).unwrap();
+    let native = |name| {
+        bin.path()
+            .join(format!("{name}{}", env::consts::EXE_SUFFIX))
+    };
+    for (backend, short, long) in [
+        (Backend::Grep, "gwz", "grepwiz"),
+        (Backend::Hash, "hwz", "hashwiz"),
+        (Backend::Watch, "wwz", "watchwiz"),
+        (Backend::Bench, "bwiz", "benchwiz"),
+        (Backend::Api, "awz", "apiwiz"),
+        (Backend::Disk, "dwz", "diskwiz"),
+    ] {
+        let old = native(long);
+        let new = native(short);
+        let fixture = env::current_exe().unwrap();
+        fs::hard_link(&fixture, &old)
+            .or_else(|_| fs::copy(&fixture, &old).map(|_| ()))
+            .unwrap();
+        let fallback = Executables::with_path(Backends::default(), &path).unwrap();
+        assert_eq!(
+            fallback.get(backend),
+            Some(old.canonicalize().unwrap().as_path())
+        );
+        fs::hard_link(&old, &new).unwrap();
+        let preferred = Executables::with_path(Backends::default(), &path).unwrap();
+        assert_eq!(
+            preferred.get(backend),
+            Some(new.canonicalize().unwrap().as_path())
+        );
+    }
+}
+
 fn runtime(root: &Path) -> Runtime {
     Runtime::new(root, true, Backends::default(), Duration::from_secs(3), 2).unwrap()
 }

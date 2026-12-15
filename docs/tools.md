@@ -7,7 +7,7 @@ The client discovers tools and their JSON schemas through MCP `tools/list`. Inst
 | Tool | Arguments | Result |
 | --- | --- | --- |
 | `wiz_status` | `{}` | Write and desktop settings, the number of approved API URLs, available MCP tool names and a `projects` object with backend availability, command names and project links. |
-| `wiz_guide` | `project` (case-insensitive Wiz project name, such as `"DesignWiz"`) | Official project links and guidance. Covers all 18 Wiz projects, including documentation and design resources. |
+| `wiz_guide` | `project` (case-insensitive Wiz project name, such as `"ExeWiz"`) | Official project links and guidance for 19 Wiz projects, including documentation and design resources. |
 | `startwiz_plan` | `tools` (optional array of up to 14 Wiz product names, such as `["CopyWiz"]`. Omit or pass `[]` for all compatible tools.) | A `plan` string from the local StartWiz dry-run. It reports compatible installation choices. Install through StartWiz in your terminal after reviewing the plan. |
 | `spacewiz_scan` | `path` (optional directory, default `.`), `threads` (optional integer, 1–64, chosen by SpaceWiz when omitted) | Apparent bytes, file and directory counts, skipped links and mounts, scan times and error totals. Check `complete` and any `diagnostics` before using totals from a partial scan. |
 | `searchwiz_search` | `query` (nonblank string, 1–1024 characters), `path` (optional directory, default `.`), `limit` (optional integer, 1–200, default 100), `kind` (optional `"file"` or `"folder"`) | The indexed path and query, `indexed_entries` and `skipped` counts, and a `results` array of `{path, kind}` matches. Result kinds are `file` and `directory`. If `candidate_limit_reached` is true, more matches may exist. |

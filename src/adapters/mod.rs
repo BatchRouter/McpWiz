@@ -13,6 +13,8 @@ mod watch;
 mod zip;
 
 pub(crate) use api::validate_url;
+#[cfg(feature = "desktop")]
+pub(crate) use catalog::catalog;
 pub(crate) use catalog::projects;
 
 use std::path::{Path, PathBuf};

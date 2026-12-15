@@ -16,7 +16,7 @@ from release import ROOT, TARGETS, asset_name, binary_name, checked_contents, ma
 
 def run_version(binary, version):
     result = subprocess.run([binary, "--version"], check=True, capture_output=True, text=True, timeout=15)
-    if result.stdout.strip() != f"mcpwiz {version}" or result.stderr:
+    if result.stdout.strip() != f"{binary.stem} {version}" or result.stderr:
         raise ValueError(f"Unexpected version response: {result.stdout!r} {result.stderr!r}")
 
 
@@ -40,8 +40,11 @@ def send_message(process, message):
 
 def check_help(binary):
     help_result = subprocess.run([binary, "--help"], check=True, capture_output=True, text=True, timeout=15)
-    if "--root" not in help_result.stdout or "stdio" not in help_result.stdout:
-        raise ValueError("Help output must describe --root and stdio")
+    if any(term not in help_result.stdout for term in ("--root", "stdio", "desktop")):
+        raise ValueError("Help output must describe --root, stdio and desktop setup")
+    desktop = subprocess.run([binary, "desktop", "--help"], check=True, capture_output=True, text=True, timeout=15)
+    if "workspace directory" not in desktop.stdout:
+        raise ValueError("Desktop help must document workspace preselection")
 
 
 def check_stdio(command):
@@ -108,21 +111,25 @@ esac
 
     env.pop("XDG_BIN_HOME", None)
     subprocess.run(installer, env=env, check=True, timeout=30)
-    run_version(workspace / ".local/bin/mcpwiz", version)
+    for name in ("mwz", "mcpwiz"):
+        run_version(workspace / ".local/bin" / name, version)
 
     env["XDG_BIN_HOME"] = str(destination)
     subprocess.run(installer, env=env, check=True, timeout=30)
     subprocess.run(installer, env=env, check=True, timeout=30)
-    installed = destination / "mcpwiz"
-    run_version(installed, version)
+    installed = {path: path.read_bytes() for path in (destination / "mwz", destination / "mcpwiz")}
+    for path in installed:
+        run_version(path, version)
+        check_stdio([path, "--root", workspace])
 
-    installed_bytes = installed.read_bytes()
     sums.write_text(f"{'0' * 64}  {archive.name}\n", encoding="ascii")
     result = subprocess.run(installer, env=env, capture_output=True, text=True, timeout=30)
     if result.returncode == 0 or "Checksum mismatch" not in result.stderr:
         raise ValueError("Installer accepted an archive with a mismatched checksum")
-    if installed.read_bytes() != installed_bytes or list(destination.iterdir()) != [installed]:
-        raise ValueError("Installer modified the installed executable when checksum verification failed")
+    if set(destination.iterdir()) != installed.keys() or any(
+        path.read_bytes() != body for path, body in installed.items()
+    ):
+        raise ValueError("Installer modified the installed commands when checksum verification failed")
 
 
 def main():
@@ -139,13 +146,14 @@ def main():
         workspace = Path(temp_dir).resolve()
         for name, body in contents.items():
             (workspace / name).write_bytes(body)
-        binary = workspace / binary_name(args.target)
-        binary.chmod(0o755)
         root = workspace / "approved root"
         root.mkdir()
-        run_version(binary, version)
-        check_help(binary)
-        check_stdio([binary, "--root", root])
+        for name in ("mcpwiz", "mwz"):
+            binary = workspace / binary_name(args.target, name)
+            binary.chmod(0o755)
+            run_version(binary, version)
+            check_help(binary)
+            check_stdio([binary, "--root", root])
         if os.name != "nt":
             check_unix_installer(args.archive, version, workspace)
         if args.real_backends:

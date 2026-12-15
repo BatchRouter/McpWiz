@@ -54,6 +54,15 @@ jobs:
         run: |
           rustup toolchain install "$RUST_TOOLCHAIN" --profile minimal --target "$MCPWIZ_TARGET"
           printf 'RUSTUP_TOOLCHAIN=%s\n' "$RUST_TOOLCHAIN" >> "$GITHUB_ENV"
+      - name: Install Linux desktop build and test dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            dbus-x11 libegl1-mesa-dev libgl1-mesa-dev libgl1-mesa-dri \
+            libwayland-dev libxkbcommon-dev libxkbcommon-x11-0 libx11-dev \
+            libxcursor-dev libxi-dev libxrandr-dev libxcb-render0-dev libxcb-shape0-dev \
+            libxcb-xfixes0-dev xvfb xauth xdotool
       - name: Check the Cargo package version
         run: |
           if [[ "$GITHUB_REF_TYPE" == tag ]]; then
@@ -70,11 +79,14 @@ jobs:
       - name: Test and build the native binary
         run: |
           cargo test --locked --release --all-targets --target "$MCPWIZ_TARGET"
-          cargo build --locked --release --bin mcpwiz --target "$MCPWIZ_TARGET"
+          cargo build --locked --release --bin mwz --target "$MCPWIZ_TARGET"
+      - name: Open desktop setup on Linux
+        if: runner.os == 'Linux'
+        run: bash packaging/smoke_gui.sh "target/$MCPWIZ_TARGET/release/mwz"
       - name: Build the portable archive
         id: package
         run: |
-          binary="target/$MCPWIZ_TARGET/release/mcpwiz"
+          binary="target/$MCPWIZ_TARGET/release/mwz"
           if [[ "$RUNNER_OS" == Windows ]]; then binary+=.exe; fi
           archive="$(python -B packaging/release.py pack --target "$MCPWIZ_TARGET" --binary "$binary" --out target/dist)"
           printf 'archive=%s\n' "$archive" >> "$GITHUB_OUTPUT"

@@ -7,7 +7,7 @@ use serde_json::{Map, Value, json};
 use tokio_util::sync::CancellationToken;
 
 use super::{input, output};
-use crate::runtime::{Backend, Runtime};
+use crate::runtime::{Backend, Executables, Runtime};
 
 pub(super) const GUIDE: &str = "wiz_guide";
 pub(super) const PLAN: &str = "startwiz_plan";
@@ -20,11 +20,11 @@ struct GuideInput {
 }
 
 #[derive(Serialize, JsonSchema)]
-struct Project {
-    name: &'static str,
-    summary: &'static str,
-    guide: String,
-    website: String,
+pub(crate) struct Project {
+    pub(crate) name: &'static str,
+    pub(crate) summary: &'static str,
+    pub(crate) guide: String,
+    pub(crate) website: String,
     repository: String,
     #[serde(skip_serializing_if = "Option::is_none")]
     commands: Option<&'static [&'static str]>,
@@ -52,7 +52,7 @@ impl Project {
     }
 }
 
-fn catalog(runtime: &Runtime) -> impl Iterator<Item = Project> + '_ {
+pub(crate) fn catalog(executables: &Executables) -> impl Iterator<Item = Project> + '_ {
     let binaries = Backend::ALL.iter().map(|&backend| {
         let summary = match backend {
             Backend::Space => "Measure a workspace folder with spacewiz_scan.",
@@ -72,7 +72,7 @@ fn catalog(runtime: &Runtime) -> impl Iterator<Item = Project> + '_ {
         };
         let mut item = Project::new(backend.name(), summary);
         item.commands = Some(backend.aliases());
-        item.available = Some(runtime.available(backend));
+        item.available = Some(executables.get(backend).is_some());
         item
     });
     let mut core = Project::new(
@@ -80,16 +80,33 @@ fn catalog(runtime: &Runtime) -> impl Iterator<Item = Project> + '_ {
         "Shared Rust libraries, contributor instructions and reproducible research.",
     );
     core.research = Some("https://batchrouter.github.io/CoreWiz/#research");
+    let mut mcp = Project::new(
+        "McpWiz",
+        "Run mwz desktop for setup or start the local stdio server with mwz --root.",
+    );
+    mcp.commands = Some(&["mwz", "mcpwiz"]);
+    let mut exe = Project::new(
+        "ExeWiz",
+        "Open .ewz installers and build or run portable packages with ewiz.",
+    );
+    exe.commands = Some(&["ewiz"]);
     binaries.chain([
         core,
-        Project::new("DesignWiz","Browse the design system, shared components and product marks."),
-        Project::new("DocWiz","Search installation steps, examples and troubleshooting for the whole suite."),
-        Project::new("McpWiz","Check wiz_status for installed commands and enabled operations. Use wiz_guide for product help."),
+        Project::new(
+            "DesignWiz",
+            "Browse the design system, shared components and product marks.",
+        ),
+        Project::new(
+            "DocWiz",
+            "Search installation steps, examples and troubleshooting for the whole suite.",
+        ),
+        mcp,
+        exe,
     ])
 }
 
 pub(crate) fn projects(runtime: &Runtime) -> Map<String, Value> {
-    catalog(runtime)
+    catalog(runtime.executables())
         .map(|p| (p.name.to_ascii_lowercase(), json!(p)))
         .collect()
 }
@@ -105,7 +122,7 @@ pub(super) fn guide_tool() -> Tool {
 
 pub(super) fn guide(runtime: &Runtime, arguments: Value) -> Result<Value, String> {
     let GuideInput { project } = input(arguments)?;
-    let entry = catalog(runtime)
+    let entry = catalog(runtime.executables())
         .find(|p| p.name.eq_ignore_ascii_case(project.trim()))
         .ok_or("Unknown project. Use wiz_status for the public Wiz names.")?;
     output(entry)
@@ -145,14 +162,15 @@ pub(super) async fn plan(
     }
     let mut args = vec![OsString::from("--dry-run")];
     for name in tools {
-        let project = catalog(runtime)
-            .find(|p| {
-                p.name.eq_ignore_ascii_case(&name)
-                    && p.name != "StartWiz"
-                    && (p.commands.is_some() || p.name == "McpWiz")
-            })
+        let project = Backend::ALL
+            .iter()
+            .copied()
+            .filter(|&backend| backend != Backend::Start)
+            .map(Backend::name)
+            .chain(["McpWiz"])
+            .find(|product| product.eq_ignore_ascii_case(&name))
             .ok_or("Use an installable Wiz product name from the StartWiz catalog.")?;
-        args.push(project.name.into());
+        args.push(project.into());
     }
     let response = runtime.run(Backend::Start, &args, cancel).await?;
     let plan = String::from_utf8(response.stdout).map_err(|_| "StartWiz returned invalid text.")?;
