@@ -1,18 +1,28 @@
 # McpWiz tool reference
 
-The client discovers tools and their JSON schemas through MCP `tools/list`. McpWiz lists all read-only tools at startup. The copy, create and extract tools appear when the process starts with `--allow-write`. Install the corresponding [Wiz executables](install.md#install-the-wiz-tools) for the tools you plan to call.
+The client discovers tools and their JSON schemas through MCP `tools/list`. Install the corresponding [Wiz executables](install.md#install-the-wiz-tools) for the tools you plan to call. The [client settings](clients.md) control which write, HTTP and desktop tools appear.
 
 ## Read-only tools
 
 | Tool | Arguments | Result |
 | --- | --- | --- |
-| `wiz_status` | `{}` | `allow_write` and a `projects` object with backend availability, command names and project links. The StartWiz entry links to the installer catalog and the CoreWiz entry links to library and research material. |
+| `wiz_status` | `{}` | Write and desktop settings, the number of approved API URLs, available MCP tool names and a `projects` object with backend availability, command names and project links. |
+| `wiz_guide` | `project` (case-insensitive Wiz project name, such as `"DesignWiz"`) | Official project links and guidance. Covers all 18 Wiz projects, including documentation and design resources. |
+| `startwiz_plan` | `tools` (optional array of up to 14 Wiz product names, such as `["CopyWiz"]`. Omit or pass `[]` for all compatible tools.) | A `plan` string from the local StartWiz dry-run. It reports compatible installation choices. Install through StartWiz in your terminal after reviewing the plan. |
 | `spacewiz_scan` | `path` (optional directory, default `.`), `threads` (optional integer, 1–64, chosen by SpaceWiz when omitted) | Apparent bytes, file and directory counts, skipped links and mounts, scan times and error totals. Check `complete` and any `diagnostics` before using totals from a partial scan. |
-| `searchwiz_search` | `query` (nonblank string, 1–1024 characters), `path` (optional directory, default `.`), `limit` (optional integer, 1–200, default 100) | The indexed path and query, `indexed_entries` and `skipped` counts, and a `results` array of `{path, kind}` matches. Kinds are `file` and `directory`. |
+| `searchwiz_search` | `query` (nonblank string, 1–1024 characters), `path` (optional directory, default `.`), `limit` (optional integer, 1–200, default 100), `kind` (optional `"file"` or `"folder"`) | The indexed path and query, `indexed_entries` and `skipped` counts, and a `results` array of `{path, kind}` matches. Result kinds are `file` and `directory`. If `candidate_limit_reached` is true, more matches may exist. |
+| `grepwiz_search` | `pattern` (1–1024 characters), `path` (optional file or directory, default `.`), `literal` (default `true`), `ignore_case` (default `false`), `limit` (1–100, default 30) | Workspace-relative paths, line numbers and matching text. Set `literal: false` for a Rust regular expression. Check `limit_reached` and each row's `text_truncated`. GrepWiz's regular ignore and hidden-file rules apply. |
+| `hashwiz_hash` | `paths` (1–32 regular files, up to 512 MiB combined), `algorithm` (`"blake3"` by default, or `"sha256"`) | The digest, size and workspace-relative path for each distinct file. |
+| `watchwiz_watch` | `path` (optional directory, default `.`), `timeout_ms` (100–5000, default 1000), `max_events` (1–100, default 20), `recursive` (default `false`) | Live events with workspace-relative paths until the capture interval or event limit is reached. An empty list means no event was captured. |
+| `copywiz_sync_preview` | `source` and `destination` (two existing, separate directories), `verify` (optional boolean, default `true`) | A dry-run plan for additive sync, including files to copy or update, unchanged files and directories to create. The `preview_source: "mcpwiz"` plan works without the CopyWiz CLI and leaves both directories intact. |
 | `zipwiz_list` | `archive` (existing archive file) | The archive path and `entries` with `name`, `size`, `is_dir` and `modified_unix_seconds` when available. |
 | `zipwiz_test` | `archive` (existing archive file) | The archive path and `verified: true` on success. A failed integrity check is a tool error. |
+| `diskwiz_plan` | `image_size_bytes` (at least 2 MiB and a multiple of 512), `operations` (up to 128 edits) | Geometry and free extents for a hypothetical blank GPT image after applying the edits to the plan. See [the example](#plan-a-hypothetical-gpt-image). |
+| `benchwiz_read_report` | `path` (a saved BenchWiz JSON report, up to 2 MiB) | The workspace-relative path and the recorded measurements from a complete schema-version-1 report. |
 
-SearchWiz builds a fresh temporary index for each search. It matches filenames and folder names within the requested subtree and returns workspace-relative paths for ordinary files and directories. Use a smaller subtree to reduce indexing time. McpWiz leaves your existing SearchWiz indexes alone.
+SearchWiz builds a fresh temporary index for each search. It matches filenames and folder names within the requested subtree and returns workspace-relative paths for ordinary files and directories. On SearchWiz versions without native kind filtering, McpWiz applies the kind filter to at most 200 candidates. Use a smaller subtree to reduce indexing time. McpWiz leaves your existing SearchWiz indexes alone.
+
+The sync preview compares at most 100,000 source entries. It compares equal-size files by content by default, using up to 512 MiB of comparison input. It plans an update whenever equality is unverified. Setting `verify: false` marks existing destination files for update without reading their content.
 
 ## Write tools
 
@@ -23,8 +33,41 @@ Supply a new destination whose parent directory already exists. The copy and arc
 | `copywiz_copy` | `source` (existing file or directory), `destination` (new path), `verify` (optional boolean, default `true`) | Source and destination paths, `verified` and a `summary` with the CopyWiz counts. Verification checks copied contents with BLAKE3. |
 | `zipwiz_create` | `archive` (new archive path with an extension that selects a built-in format), `inputs` (array of 1–64 file or directory paths), `preset` (optional: `quick`, `standard` default, or `maximum`) | The new archive path and `created: true` on success. |
 | `zipwiz_extract` | `archive` (existing archive file), `destination` (new directory path) | The archive and destination paths and `extracted: true` on success. |
+| `benchwiz_io` | `size_mib` (1–64, default 8), `repeat` (1–10, default 3), `warmup` (0–3, default 1) | Timing samples and statistics for synced sequential writes and immediately cached reads in the server's private temporary directory. The tool measures the filesystem holding that directory. |
 
 Use unencrypted archives in ZipWiz's built-in formats. Common choices are `.zwz`, `.zip`, `.7z` and `.tar.gz`. McpWiz excludes formats that require external helpers, such as RAR. Compression presets apply to formats with tunable compression. [ZipWiz format reference](https://github.com/BatchRouter/ZipWiz/blob/main/docs/formats.md)
+
+For a quick temporary-file measurement, call `benchwiz_io` with `{"size_mib":1,"repeat":1,"warmup":0}`.
+
+## HTTP tool
+
+`apiwiz_get` appears when the operator adds at least one [approved URL](clients.md#enable-http-get-for-specific-urls). Pass the exact URL string as `{"url":"http://127.0.0.1:8080/health"}` if that endpoint is configured. The tool returns the HTTP status, elapsed time, body length, truncation status and a text preview of up to 64 KiB of response bytes. The fixed GET operation accepts no custom headers or request body and does not follow redirects.
+
+## Windows desktop tools
+
+These launchers require Windows and `--allow-desktop`. Use the ordinary portable app executables from the corresponding previews. A launch opens a user window under your Windows account.
+
+| Tool | Arguments | Behavior |
+| --- | --- | --- |
+| `filewiz_open` | `path` (optional workspace-relative directory, default `.`) | Open that directory in FileWiz. |
+| `keywiz_open` | `{}` | Open the KeyWiz shortcut editor. |
+| `shellwiz_preview` | `{}` | Open the ShellWiz preview. Setup is a separate manual action. |
+
+Use the app windows for further interaction. [Desktop launch settings and scope](clients.md#enable-desktop-launchers-on-windows)
+
+## Plan a hypothetical GPT image
+
+Pass byte offsets and sizes in multiples of the 512-byte logical sector size. A create operation takes `start_bytes`, `size_bytes` and `name`. Its ID is `planned-N`, where `N` is the operation's one-based position. Resize takes `partition_id` and `size_bytes`. Delete takes `partition_id`. These edits apply only to the plan. The tool takes no disk or image path.
+
+```json
+{
+  "image_size_bytes": 33554432,
+  "operations": [
+    { "kind": "create", "start_bytes": 1048576, "size_bytes": 8388608, "name": "Data" },
+    { "kind": "resize", "partition_id": "planned-1", "size_bytes": 9437184 }
+  ]
+}
+```
 
 ## Example workflow
 

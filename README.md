@@ -1,6 +1,6 @@
 <h1><img src=".github/wiz-mark.svg" width="42" height="42" alt=""> McpWiz</h1>
 
-Give a local MCP client access to the Wiz file tools inside a workspace you choose.
+Bring the Wiz tools into your local MCP client. Find the right command, inspect files, plan changes and choose which actions to enable.
 
 ## Install
 
@@ -15,12 +15,12 @@ The release also provides portable Windows ZIPs. [Download and verify the Window
 **macOS 12+ on Apple Silicon or Intel and Linux x64 and ARM64 with glibc 2.35+.** Run the installer from a POSIX shell with curl, tar and either `shasum` or `sha256sum`. It selects the native build and verifies its package checksum. [Installer checksum instructions](docs/install.md#verify-the-installer)
 
 ```sh
-installer=$(curl -q -fsSL --proto '=https' --proto-redir '=https' https://github.com/BatchRouter/McpWiz/releases/download/v0.1.1/install.sh) && [ -n "$installer" ] && sh -c "$installer" sh v0.1.1
+installer=$(curl -q -fsSL --proto '=https' --proto-redir '=https' https://github.com/BatchRouter/McpWiz/releases/download/v0.2.0/install.sh) && [ -n "$installer" ] && sh -c "$installer" sh v0.2.0
 ```
 
 Run `mcpwiz --version` to check the installation. If the shell cannot find it on macOS or Linux, run `"${XDG_BIN_HOME:-$HOME/.local/bin}/mcpwiz" --version` and add that bin directory to your PATH before the quick start.
 
-Install McpWiz and the Wiz command-line tools you plan to use. For the first search below, install SearchWiz. [Wiz installer catalog](https://batchrouter.github.io/StartWiz/) · [Platform downloads, checksums and backend setup](docs/install.md)
+Install the Wiz command-line tools you plan to call. StartWiz offers a terminal picker for those tools. For the first search below, install SearchWiz. [StartWiz terminal picker](https://batchrouter.github.io/StartWiz/#terminal) · [Platform downloads, checksums and backend setup](docs/install.md)
 
 [Website](https://batchrouter.github.io/McpWiz/) · [Downloads](https://github.com/BatchRouter/McpWiz/releases) · [Docs](https://batchrouter.github.io/DocWiz/mcpwiz/) · [Contribute](CONTRIBUTING.md)
 
@@ -49,28 +49,27 @@ codex mcp add mcpwiz -- (Get-Command mcpwiz).Source --root $demo
 codex mcp list
 ```
 
-**Claude Desktop.** Download `mcpwiz-0.1.1.mcpb` from the [release](https://github.com/BatchRouter/McpWiz/releases/tag/v0.1.1), double-click it and choose your workspace folder. [Install the MCP Bundle](docs/clients.md#install-the-mcp-bundle)
+**Claude Desktop.** Download `mcpwiz-0.2.0.mcpb` from the [release](https://github.com/BatchRouter/McpWiz/releases/tag/v0.2.0), double-click it and choose your workspace folder. [Install the MCP Bundle](docs/clients.md#install-the-mcp-bundle)
 
-Open a new Codex session, enter `/mcp` to check the connection, and ask “Use McpWiz to find filenames containing `meeting-notes` in the workspace.” The result includes `notes/meeting-notes.txt` as a workspace-relative path. [Claude Desktop, manual configuration and troubleshooting](docs/clients.md)
+Open a new Codex session and enter `/mcp` to check the connection. Ask “Use McpWiz to find filenames containing `meeting-notes` in the workspace.” The result includes `notes/meeting-notes.txt` as a workspace-relative path. You can also ask McpWiz which Wiz project matches a task and where to find its documentation. [Claude Desktop, manual configuration and troubleshooting](docs/clients.md)
 
 ## Features
 
-| Job | Wiz tool | MCP calls |
-| --- | --- | --- |
-| Check which native tools are available | McpWiz | `wiz_status` |
-| Survey disk usage inside your workspace | SpaceWiz | `spacewiz_scan` |
-| Search a folder by filename | SearchWiz | `searchwiz_search` |
-| List archive entries and test archive integrity | ZipWiz | `zipwiz_list`, `zipwiz_test` |
-| Copy a file or directory to a new path | CopyWiz | `copywiz_copy` |
-| Create and extract archives at new paths | ZipWiz | `zipwiz_create`, `zipwiz_extract` |
+| Job | MCP calls |
+| --- | --- |
+| Find tool documentation or a compatible install plan | `wiz_guide`, `startwiz_plan` |
+| Find backends and survey disk usage | `wiz_status`, `spacewiz_scan` |
+| Search names or contents, hash files and watch for changes | `searchwiz_search`, `grepwiz_search`, `hashwiz_hash`, `watchwiz_watch` |
+| Compare directories, check archives and plan a disk image | `copywiz_sync_preview`, `zipwiz_list`, `zipwiz_test`, `diskwiz_plan` |
+| Read a saved benchmark report | `benchwiz_read_report` |
 
-Point `--root` at an existing workspace. McpWiz starts locally, passes validated paths to the installed Wiz executables and returns results through the client. Use `wiz_status` to see which executables it found. Search builds a temporary index for the requested subtree.
+Point `--root` at an existing workspace. McpWiz starts locally, passes validated paths to the installed Wiz executables and returns results through the client. Use `wiz_status` to see which executables it found. `wiz_guide` covers all 18 Wiz projects and works without installing each backend. `startwiz_plan` runs the StartWiz CLI in dry-run mode so installing tools stays a separate choice in your terminal.
 
-The server exposes read-only tools by default. Launch with `--allow-write` in a trusted workspace to expose copy, archive creation and extraction. Write tools require new destination paths. [Tool arguments, format limits and example workflows](docs/tools.md) · [Workspace model and operation limits](docs/design.md)
+File tools are read-only by default. Add `--allow-write` for copies and archives at new destinations or to run a temporary-file I/O benchmark. Add `--api-url` for each exact URL you want to make available to the GET tool. Windows operators can add `--allow-desktop` to open FileWiz, KeyWiz and the ShellWiz preview for ordinary desktop interaction. [Tool arguments and examples](docs/tools.md) · [Workspace, network and desktop limits](docs/design.md)
 
 ## Research and benchmarks
 
-The design uses published Wiz CLI interfaces for scan, search, copy and archive behavior. The stdio test connects through the MCP Python SDK, verifies pinned release packages and checks generated fixtures against expected scan totals, matching paths and restored bytes. It also checks read-only discovery, missing backends and refusals outside the workspace. [Run the stdio integration tests](tests/e2e/README.md) · [Design and verification](docs/design.md)
+The stdio tests use the MCP Python SDK and checksum-pinned Wiz packages. Generated fixtures check exact outputs and workspace boundaries, including files and archive bytes, read-only discovery and missing backends. [Run the stdio integration tests](tests/e2e/README.md) · [Design and verification](docs/design.md)
 
 The published McpWiz evidence covers functional checks. For transfer speed and compression measurements, see the studies for the underlying Wiz tools. [Suite research and benchmarks](https://batchrouter.github.io/CoreWiz/#research)
 
@@ -88,16 +87,14 @@ cargo test --locked --all-targets
 To build and install the tagged release in one command, run this in PowerShell or a POSIX shell.
 
 ```sh
-cargo install --locked --git https://github.com/BatchRouter/McpWiz --tag v0.1.1 mcpwiz
+cargo install --locked --git https://github.com/BatchRouter/McpWiz --tag v0.2.0 mcpwiz
 ```
 
 The build produces `target/release/mcpwiz` on macOS and Linux and `target/release/mcpwiz.exe` on Windows. The website is static HTML under `site/`. To preview it with Python 3, run `python -m http.server 8000 --directory site` (or `python3` on macOS and Linux) and open `http://localhost:8000`.
 
 ## The Wiz family
 
-[SpaceWiz](https://batchrouter.github.io/SpaceWiz/) surveys disk usage, [SearchWiz](https://batchrouter.github.io/SearchWiz/) finds files by name, [CopyWiz](https://batchrouter.github.io/CopyWiz/) handles file transfers and [ZipWiz](https://batchrouter.github.io/ZipWiz/) manages archives. McpWiz lets a local MCP client call those tools from a configured workspace.
-
-[StartWiz](https://batchrouter.github.io/StartWiz/) is the installer catalog. [CoreWiz](https://batchrouter.github.io/CoreWiz/) publishes shared code, documentation and research.
+Use StartWiz to install the backend tools and DocWiz to compare what each does. CoreWiz publishes shared code and research. [StartWiz](https://batchrouter.github.io/StartWiz/) · [DocWiz](https://batchrouter.github.io/DocWiz/) · [CoreWiz](https://batchrouter.github.io/CoreWiz/) · [Made by BatchRouter](https://batchrouter.com/)
 
 ## License
 

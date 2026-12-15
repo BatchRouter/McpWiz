@@ -1,9 +1,14 @@
-"""Check that the McpWiz website's local HTML links stay within the published tree."""
+"""Check local website links and McpWiz's version-pinned release references."""
 
 import argparse
 from html.parser import HTMLParser
 from pathlib import Path
+import re
+import tomllib
 from urllib.parse import unquote, urlsplit
+
+
+REPOSITORY = Path(__file__).resolve().parents[1]
 
 
 class Links(HTMLParser):
@@ -19,6 +24,7 @@ def check_site(root):
     index = root / "index.html"
     if not index.is_file() or index.stat().st_size == 0:
         raise ValueError(f"Missing website entry point: {index}")
+    check_release_references(index.read_text(encoding="utf-8"))
     for path in sorted(root.rglob("*")):
         relative = path.relative_to(root)
         if path.is_symlink() or any(part.startswith(".") for part in relative.parts):
@@ -38,6 +44,18 @@ def check_site(root):
                 destination /= "index.html"
             if not destination.is_relative_to(root) or not destination.is_file():
                 raise ValueError(f"Missing local target in {relative}: {href}")
+
+
+def check_release_references(html):
+    with (REPOSITORY / "Cargo.toml").open("rb") as manifest:
+        version = tomllib.load(manifest)["package"]["version"]
+    prefix = "https://github.com/BatchRouter/McpWiz/releases/"
+    tags = set(re.findall(re.escape(prefix) + r"(?:download|tag)/(v[0-9.]+)", html))
+    if tags != {f"v{version}"}:
+        raise ValueError(f"Expected website links pinned to v{version}, found {sorted(tags)}")
+    for filename in (f"mcpwiz-{version}.mcpb", "install.sh", "SHA256SUMS"):
+        if f'{prefix}download/v{version}/{filename}"' not in html:
+            raise ValueError(f"Missing public release link for {filename}")
 
 
 if __name__ == "__main__":

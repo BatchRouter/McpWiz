@@ -245,8 +245,18 @@ h4 { font-size: .88rem; line-height: 1.3; }
 }
 
 .tool-card > a { display: inline-block; margin-bottom: .9rem; font-size: .88rem; font-weight: 680; }
+.tool-card > a + a { margin-inline-start: .65rem; }
 .tool-card p { margin-bottom: .75rem; }
 .tool-card code { color: var(--accent); }
+.tool-settings {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .75rem 1.15rem;
+  margin-bottom: 1.5rem;
+  color: var(--muted);
+}
+.tool-settings > p { padding-inline-start: .85rem; border-inline-start: 2px solid var(--line); }
+.tool-settings strong { color: var(--text); }
 .verification .section-head { margin-bottom: .6rem; }
 
 .install-grid {
@@ -316,7 +326,7 @@ h4 { font-size: .88rem; line-height: 1.3; }
 }
 
 @media (max-width: 42rem) {
-  .workflow, .install-grid { grid-template-columns: minmax(0, 1fr); }
+  .workflow, .install-grid, .tool-settings { grid-template-columns: minmax(0, 1fr); }
 }
 
 @media (max-width: 28rem) {

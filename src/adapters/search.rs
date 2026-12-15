@@ -28,6 +28,31 @@ struct SearchInput {
     #[serde(default = "default_limit")]
     #[schemars(range(min = 1, max = 200))]
     limit: u16,
+    /// Restrict matches to files or folders before applying the limit. Older SearchWiz builds filter a bounded candidate list.
+    kind: Option<SearchKind>,
+}
+
+#[derive(Clone, Copy, Deserialize, JsonSchema)]
+#[serde(rename_all = "lowercase")]
+enum SearchKind {
+    File,
+    Folder,
+}
+
+impl SearchKind {
+    fn argument(self) -> &'static str {
+        match self {
+            Self::File => "file",
+            Self::Folder => "folder",
+        }
+    }
+
+    fn matches(self, kind: &BackendKind) -> bool {
+        matches!(
+            (self, kind),
+            (Self::File, BackendKind::File) | (Self::Folder, BackendKind::Directory)
+        )
+    }
 }
 
 fn default_limit() -> u16 {
@@ -81,6 +106,8 @@ struct SearchResult {
     query: String,
     indexed_entries: u64,
     skipped: u64,
+    /// More matching results may exist when the backend reaches its candidate limit.
+    candidate_limit_reached: bool,
     results: Vec<Match>,
 }
 
@@ -88,7 +115,7 @@ pub(super) fn tool() -> Tool {
     super::tool::<SearchInput, SearchResult>(
         NAME,
         "Search filenames",
-        "Build a temporary SearchWiz index for one workspace directory and find matching file and directory names. Returns workspace-relative paths.",
+        "Build a temporary SearchWiz index for one workspace directory and find matching file and directory names. Optionally restrict results to files or folders. Older versions apply the kind filter to at most 200 candidates. Returns workspace-relative paths.",
         true,
     )
 }
@@ -98,7 +125,12 @@ pub(super) async fn search(
     arguments: Value,
     cancel: CancellationToken,
 ) -> Result<Value, String> {
-    let SearchInput { query, path, limit } = input(arguments)?;
+    let SearchInput {
+        query,
+        path,
+        limit,
+        kind,
+    } = input(arguments)?;
     if query.trim().is_empty() || query.contains('\0') || query.chars().count() > MAX_QUERY_CHARS {
         return Err(
             "query must contain 1 through 1024 characters of non-blank text without NUL".to_owned(),
@@ -113,7 +145,20 @@ pub(super) async fn search(
     let directory = runtime.read_path(&path)?;
     require_directory(&directory)?;
     let relative = workspace_path(runtime, &directory)?;
-    // Both invocations receive the same fresh, explicit state directory.
+    let native_kind = if kind.is_some() {
+        let help = runtime
+            .run(
+                Backend::Search,
+                &["search".into(), "--help".into()],
+                cancel.clone(),
+            )
+            .await?;
+        supports_kind(&help.stdout)
+    } else {
+        false
+    };
+
+    // Index and search receive the same fresh, explicit state directory.
     // SearchWiz stores its settings and SQLite database here for this call.
     let state = tempfile::Builder::new()
         .prefix("mcpwiz-search-")
@@ -141,22 +186,37 @@ pub(super) async fn search(
     let indexed = runtime.run(Backend::Search, &args, cancel.clone()).await?;
     let report: IndexReport = backend_json("SearchWiz", &indexed.stdout)?;
 
-    let args = [
-        base.as_slice(),
-        &[
-            "search".into(),
-            "--limit".into(),
-            limit.to_string().into(),
-            "--".into(),
-            query.clone().into(),
-        ],
-    ]
-    .concat();
+    let candidate_limit = if kind.is_some() && !native_kind {
+        MAX_LIMIT
+    } else {
+        limit
+    };
+    let mut args = Vec::from(base);
+    args.extend([
+        "search".into(),
+        "--limit".into(),
+        candidate_limit.to_string().into(),
+    ]);
+    if let Some(kind) = kind.filter(|_| native_kind) {
+        args.extend(["--kind".into(), kind.argument().into()]);
+    }
+    args.extend(["--".into(), query.clone().into()]);
     let found = runtime.run(Backend::Search, &args, cancel).await?;
     let hits: BackendMatches = backend_json("SearchWiz", &found.stdout)?;
+    if let Some(kind) = kind.filter(|_| native_kind)
+        && hits.results.iter().any(|hit| !kind.matches(&hit.kind))
+    {
+        return Err(format!(
+            "SearchWiz returned a result outside the requested '{}' kind.",
+            kind.argument()
+        ));
+    }
+    let candidate_limit_reached = hits.results.len() >= usize::from(candidate_limit);
     let results = hits
         .results
         .into_iter()
+        .take(usize::from(candidate_limit))
+        .filter(|hit| kind.is_none_or(|kind| kind.matches(&hit.kind)))
         .filter_map(|hit| scoped_match(runtime, &directory, &state_path, hit))
         .take(usize::from(limit))
         .collect();
@@ -165,8 +225,15 @@ pub(super) async fn search(
         query,
         indexed_entries: report.entries,
         skipped: report.skipped,
+        candidate_limit_reached,
         results,
     })
+}
+
+fn supports_kind(help: &[u8]) -> bool {
+    String::from_utf8_lossy(help)
+        .split(|c: char| c.is_ascii_whitespace() || matches!(c, '[' | ']' | '='))
+        .any(|token| token == "--kind")
 }
 
 fn scoped_match(
@@ -196,4 +263,29 @@ fn scoped_match(
         path: relative,
         kind,
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn kind_probe_recognizes_the_search_option_in_usage() {
+        assert!(supports_kind(
+            b"search QUERY [--limit N] [--kind file|folder]"
+        ));
+        assert!(supports_kind(
+            b"  --kind <file|folder>  Restrict the results"
+        ));
+        assert!(!supports_kind(b"search QUERY [--limit N]"));
+        assert!(!supports_kind(b"search QUERY [--kinds LIST]"));
+    }
+
+    #[test]
+    fn kind_selector_distinguishes_files_folders_and_links() {
+        assert!(SearchKind::File.matches(&BackendKind::File));
+        assert!(!SearchKind::Folder.matches(&BackendKind::File));
+        assert!(SearchKind::Folder.matches(&BackendKind::Directory));
+        assert!(!SearchKind::Folder.matches(&BackendKind::Symlink));
+    }
 }

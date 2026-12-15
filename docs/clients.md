@@ -42,12 +42,12 @@ Start a new Codex session and enter `/mcp` to check the connection. Ask “Use M
 
 ### Install the MCP Bundle
 
-Claude Desktop installs McpWiz from one file, without editing JSON. Download `mcpwiz-0.1.1.mcpb` from the [v0.1.1 release](https://github.com/BatchRouter/McpWiz/releases/tag/v0.1.1) and check it against the release's `SHA256SUMS` like the [portable archives](install.md#portable-archives).
+Claude Desktop installs McpWiz from one file, without editing JSON. Download `mcpwiz-0.2.0.mcpb` from the [v0.2.0 release](https://github.com/BatchRouter/McpWiz/releases/tag/v0.2.0) and check it against the release's `SHA256SUMS` like the [portable archives](install.md#portable-archives).
 
-1. Double-click `mcpwiz-0.1.1.mcpb`, or drag it onto **Settings** > **Extensions** in Claude Desktop.
+1. Double-click `mcpwiz-0.2.0.mcpb`, or drag it onto **Settings** > **Extensions** in Claude Desktop.
 2. Review the extension and choose **Install**.
 3. Choose your **Workspace folder**. Tool paths are relative to it.
-4. Leave **Allow new files** off for a read-only workspace. Turn it on only for a folder you trust Claude to add copies and archives to.
+4. Leave **Allow new files** off for a read-only workspace. Enable it when you want Claude to add copies or archives, or run the temporary-file I/O tool.
 5. Enable the extension. Check for McpWiz and its tools in the **Connectors** menu in the composer, then ask “Use McpWiz to check which Wiz backends are available.”
 
 The bundle includes McpWiz for Windows x64, macOS on Apple Silicon and Intel, and Linux x64 and ARM64. Windows on ARM runs the x64 build under emulation. For the native ARM64 build, use the [manual configuration](#manual-configuration) with the ARM64 ZIP. Install the [Wiz backends](install.md#install-the-wiz-tools) separately. On macOS and Linux the bundle also looks in `${XDG_BIN_HOME:-$HOME/.local/bin}`, where the Wiz installers put them. On Windows, Scoop adds them to your user PATH. To change the folder or write mode later, open McpWiz under **Settings** > **Extensions**.
@@ -91,13 +91,37 @@ command = '/home/sam/.local/bin/mcpwiz'
 args = ['--root', '/home/sam/mcpwiz-demo', '--searchwiz', '/home/sam/.local/bin/srw', '--zipwiz', '/home/sam/.local/bin/zwz']
 ```
 
-Use the same argument sequence in the Claude Desktop `args` array. The four override flags are `--spacewiz`, `--searchwiz`, `--copywiz` and `--zipwiz`.
+Use the same argument sequence in the Claude Desktop `args` array. The overrides are `--spacewiz`, `--searchwiz`, `--copywiz`, `--zipwiz`, `--grepwiz`, `--hashwiz`, `--watchwiz`, `--benchwiz`, `--diskwiz`, `--apiwiz` and `--startwiz`. Windows desktop overrides are `--filewiz`, `--keywiz` and `--shellwiz`.
 
 ## Enable writes
 
-Append `--allow-write` to the launch arguments and restart the client. Launchers that always pass a value can use `--allow-write=true` or `--allow-write=false`. Choose a trusted workspace you intend the client to modify. The server exposes the copy, archive creation and archive extraction tools for that process. Use a new destination relative to the workspace for each write.
+Append `--allow-write` to the launch arguments and restart the client. Launchers that always pass a value can use `--allow-write=true` or `--allow-write=false`. The process can then copy files, create or extract archives and run BenchWiz on a short-lived file in the server's temporary directory. Use a new workspace-relative destination for copies and archive operations.
 
 For both read-only and write-capable workspaces in one client, give each server entry a distinct name and supply its own `--root`. Use read-only for a folder you want to inspect. [Write workflow and limits](tools.md)
+
+## Enable HTTP GET for specific URLs
+
+Append an `--api-url` argument for each complete URL you approve and restart the client. Use trusted read-only endpoints without secrets in the URL or response. The URL in an MCP call must match the configured string exactly, including its query if present. Requests use GET with a bounded text response and do not follow redirects. This setting is independent of `--allow-write`.
+
+```toml
+[mcp_servers.mcpwiz]
+command = '/home/sam/.local/bin/mcpwiz'
+args = ['--root', '/home/sam/mcpwiz-demo', '--api-url', 'http://127.0.0.1:8080/health']
+```
+
+In this example, a local service must already provide the health endpoint at that address. See [the HTTP tool reference](tools.md#http-tool).
+
+## Enable desktop launchers on Windows
+
+Install the portable Windows previews and add `--allow-desktop` to the launch arguments. If the commands are outside the client's PATH, point `--filewiz`, `--keywiz` and `--shellwiz` at their ordinary app executables. FileWiz can open a directory inside the workspace. KeyWiz and ShellWiz open ordinary user windows. Once open, the apps run under your Windows account and you interact with them directly. The workspace path rules apply to MCP calls.
+
+```toml
+[mcp_servers.mcpwiz]
+command = 'C:\Users\sam\AppData\Local\McpWiz\mcpwiz.exe'
+args = ['--root', 'C:\Users\sam\mcpwiz-demo', '--allow-desktop', '--filewiz', 'C:\Users\sam\Apps\FileWiz\FileWiz.exe']
+```
+
+Use the manual client setup when you need extra launch arguments. The one-file bundle prompts for the workspace and write setting.
 
 ## Troubleshooting
 
@@ -106,6 +130,7 @@ For both read-only and write-capable workspaces in one client, give each server 
 | Server disconnected at startup | Run the exact executable with `--version`. Then run it with the configured `--root`. A successful stdio launch waits silently for messages. Press Ctrl+C to stop the manual test. |
 | Server missing from client | Verify the configuration file syntax, absolute executable path and existing root. Save it and fully restart the client. In Claude Desktop, check the Local MCP servers panel for logs. |
 | Tool says its backend is unavailable | Ask the client to call `wiz_status`. Install the missing [Wiz tool](install.md#install-the-wiz-tools), or point the matching override flag at its CLI executable. Then restart the client. |
-| Copy, create or extract is missing | Check for `--allow-write` in the launch arguments and restart the client. |
+| Copy, create, extract or I/O benchmark is missing | Check for `--allow-write` in the launch arguments and restart the client. |
+| HTTP or Windows desktop tools are missing | Add the applicable `--api-url` or `--allow-desktop` option in the manual client setup and restart. |
 | Tool rejects a path | Use a path relative to the workspace, such as `reports/april.zip`. Confirm that inputs exist, the write destination is new and its parent exists. Use ordinary workspace paths for inputs and destinations. |
 | Running manually produces no tool output | The executable is an MCP stdio server. Use the client to send requests and display results. If you launch it through a wrapper, send wrapper diagnostics to stderr. |

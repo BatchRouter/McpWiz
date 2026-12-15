@@ -88,8 +88,8 @@
     </nav>
     <section class="hero shell" aria-labelledby="hero-title">
       <div class="hero-copy">
-        <h1 id="hero-title">Wiz file tools, <em>inside your MCP client.</em></h1>
-        <p class="intro">Find filenames, scan disk usage and inspect archives from a local Model Context Protocol client. Choose a workspace folder and start with read-only tools.</p>
+        <h1 id="hero-title">Wiz tools <em>in your MCP client.</em></h1>
+        <p class="intro">Find the right Wiz tool, search and inspect your files, or plan your next step from a local Model Context Protocol client. Choose a workspace folder and start with read-only tools.</p>
         <div class="actions">
           <a class="button primary" href="#install">Install McpWiz <span aria-hidden="true">↓</span></a>
           <a class="text-link" href="#connect">Connect a client <span aria-hidden="true">↗</span></a>
@@ -137,8 +137,8 @@
           <p>Install the Wiz commands you need. The <code>wiz_status</code> tool reports which commands McpWiz found.</p>
         </article>
         <article>
-          <h3>Opt in to writes</h3>
-          <p>Use <code>--allow-write</code> in a trusted folder to copy, pack and unpack to new paths. Writes refuse to replace an existing destination.</p>
+          <h3>Choose what to enable</h3>
+          <p>Writes, approved HTTP requests and Windows app launches each have their own launch settings.</p>
         </article>
       </div>
       <a class="text-link" href="https://github.com/BatchRouter/McpWiz/blob/main/docs/design.md">Read the design and verification guide <span aria-hidden="true">↗</span></a>
@@ -147,10 +147,17 @@
     <section class="tools-band" id="tools" aria-labelledby="tools-title">
       <div class="section shell">
         <div class="section-head">
-          <h2 id="tools-title">Scan, find, copy and archive</h2>
-          <p>The Wiz CLIs do the work. Install each backend separately to use its tools.</p>
+          <h2 id="tools-title">Find, inspect and plan</h2>
+          <p>Official guides cover all 18 Wiz projects. Install the backends you need to search contents, hash files, watch changes and more.</p>
         </div>
         <div class="tool-grid">
+          <article class="tool-card">
+            <a href="https://batchrouter.github.io/StartWiz/#terminal">StartWiz <span aria-hidden="true">↗</span></a>
+            <a href="https://batchrouter.github.io/DocWiz/">DocWiz <span aria-hidden="true">↗</span></a>
+            <h3>Find a tool and plan an install</h3>
+            <p>Open the guide for any Wiz project. With the standalone StartWiz command installed, preview the choices for your platform.</p>
+            <code>wiz_guide · startwiz_plan</code>
+          </article>
           <article class="tool-card">
             <a href="https://batchrouter.github.io/SpaceWiz/">SpaceWiz <span aria-hidden="true">↗</span></a>
             <h3>Survey disk usage</h3>
@@ -159,15 +166,23 @@
           </article>
           <article class="tool-card">
             <a href="https://batchrouter.github.io/SearchWiz/">SearchWiz <span aria-hidden="true">↗</span></a>
-            <h3>Find a filename</h3>
-            <p>Search a fresh index for matching file or folder names and their relative paths.</p>
-            <code>searchwiz_search</code>
+            <a href="https://batchrouter.github.io/GrepWiz/">GrepWiz <span aria-hidden="true">↗</span></a>
+            <h3>Search names and file contents</h3>
+            <p>Find paths by name or search text for matching lines.</p>
+            <code>searchwiz_search · grepwiz_search</code>
+          </article>
+          <article class="tool-card">
+            <a href="https://batchrouter.github.io/HashWiz/">HashWiz <span aria-hidden="true">↗</span></a>
+            <a href="https://batchrouter.github.io/WatchWiz/">WatchWiz <span aria-hidden="true">↗</span></a>
+            <h3>Check digests and capture changes</h3>
+            <p>Compute BLAKE3 or SHA-256 digests and collect a short burst of filesystem events.</p>
+            <code>hashwiz_hash · watchwiz_watch</code>
           </article>
           <article class="tool-card">
             <a href="https://batchrouter.github.io/CopyWiz/">CopyWiz <span aria-hidden="true">↗</span></a>
-            <h3>Copy to a new path</h3>
-            <p>With writes enabled, copy a file or folder and verify the result.</p>
-            <code>copywiz_copy</code>
+            <h3>Compare directories or make a copy</h3>
+            <p>Preview an additive sync between two directories. With writes enabled, copy to a new path with verification.</p>
+            <code>copywiz_sync_preview · copywiz_copy</code>
           </article>
           <article class="tool-card">
             <a href="https://batchrouter.github.io/ZipWiz/">ZipWiz <span aria-hidden="true">↗</span></a>
@@ -176,6 +191,22 @@
             <code>zipwiz_list · zipwiz_test</code><br>
             <code>zipwiz_create · zipwiz_extract</code>
           </article>
+          <article class="tool-card">
+            <a href="https://batchrouter.github.io/DiskWiz/">DiskWiz <span aria-hidden="true">↗</span></a>
+            <h3>Plan a hypothetical disk image</h3>
+            <p>Preview partition edits, projected geometry and free space for a blank GPT image.</p>
+            <code>diskwiz_plan</code>
+          </article>
+          <article class="tool-card">
+            <a href="https://batchrouter.github.io/BenchWiz/">BenchWiz <span aria-hidden="true">↗</span></a>
+            <h3>Read saved benchmark measurements</h3>
+            <p>Read a BenchWiz report. With writes enabled, also measure I/O in a temporary directory.</p>
+            <code>benchwiz_read_report · benchwiz_io</code>
+          </article>
+        </div>
+        <div class="related tool-settings">
+          <p><strong>Approved HTTP URLs.</strong> Enable <code>apiwiz_get</code> for exact operator-approved URLs. Requests use GET and do not follow redirects. <a href="https://github.com/BatchRouter/McpWiz/blob/main/docs/clients.md#enable-http-get-for-specific-urls">Configure HTTP GET</a>.</p>
+          <p><strong>Windows desktop launch.</strong> Enable <code>filewiz_open</code>, <code>keywiz_open</code> and <code>shellwiz_preview</code> to open ordinary app windows that you control. <a href="https://github.com/BatchRouter/McpWiz/blob/main/docs/clients.md#enable-desktop-launchers-on-windows">Configure desktop launchers</a>.</p>
         </div>
         <a class="text-link" href="https://github.com/BatchRouter/McpWiz/blob/main/docs/tools.md">Read the tool reference and examples <span aria-hidden="true">↗</span></a>
       </div>
@@ -184,43 +215,43 @@
     <section class="section shell" id="install" aria-labelledby="install-title">
       <div class="section-head">
         <h2 id="install-title">Install McpWiz</h2>
-        <p>Install McpWiz 0.1.1 on the machine that runs your MCP client. Get the CLI for each tool you need from <a href="https://batchrouter.github.io/StartWiz/">StartWiz</a>.</p>
+        <p>Install McpWiz 0.2.0 on the machine that runs your MCP client. Get the CLI for each tool you need with the <a href="https://batchrouter.github.io/StartWiz/#terminal">StartWiz terminal picker</a>.</p>
       </div>
       <div class="install-grid">
         <article class="panel">
           <h3>Windows</h3>
           <p>Extract the ZIP after comparing its SHA-256 checksum. In PowerShell, run <code>.\mcpwiz.exe --version</code> from the extracted folder.</p>
           <ul class="download-list">
-            <li><a href="https://github.com/BatchRouter/McpWiz/releases/download/v0.1.1/mcpwiz-0.1.1-x86_64-pc-windows-msvc.zip">Windows x64 ZIP</a></li>
-            <li><a href="https://github.com/BatchRouter/McpWiz/releases/download/v0.1.1/mcpwiz-0.1.1-aarch64-pc-windows-msvc.zip">Windows ARM64 ZIP</a></li>
+            <li><a href="https://github.com/BatchRouter/McpWiz/releases/download/v0.2.0/mcpwiz-0.2.0-x86_64-pc-windows-msvc.zip">Windows x64 ZIP</a></li>
+            <li><a href="https://github.com/BatchRouter/McpWiz/releases/download/v0.2.0/mcpwiz-0.2.0-aarch64-pc-windows-msvc.zip">Windows ARM64 ZIP</a></li>
           </ul>
           <div id="scoop-install" hidden>
             <div class="command-head"><h4>PowerShell with Scoop</h4><button type="button" class="copy" data-copy="scoop-command" aria-label="Copy Scoop install command" hidden>Copy</button></div>
             <pre id="scoop-command"><code>scoop install https://raw.githubusercontent.com/BatchRouter/StartWiz/main/bucket/mcpwiz.json</code></pre>
           </div>
           <div class="command-head"><h4>Build with Cargo and MSVC build tools</h4><button type="button" class="copy" data-copy="cargo-command" aria-label="Copy Cargo install command" hidden>Copy</button></div>
-          <pre id="cargo-command"><code>cargo install --locked --git https://github.com/BatchRouter/McpWiz --tag v0.1.1 mcpwiz</code></pre>
+          <pre id="cargo-command"><code>cargo install --locked --git https://github.com/BatchRouter/McpWiz --tag v0.2.0 mcpwiz</code></pre>
           <p class="quiet"><a href="https://batchrouter.github.io/StartWiz/#product-mcp">Find the Windows package manager install on StartWiz</a>.</p>
         </article>
         <article class="panel">
           <h3>macOS and Linux</h3>
           <p>The installer checks the downloaded package and installs to <code>~/.local/bin</code> by default. Use a shell with curl, tar and <code>sha256sum</code> or <code>shasum</code> on macOS 12+ or Linux with glibc 2.35+.</p>
           <ul class="download-list">
-            <li><a href="https://github.com/BatchRouter/McpWiz/releases/download/v0.1.1/mcpwiz-0.1.1-aarch64-apple-darwin.tar.gz">macOS Apple Silicon</a></li>
-            <li><a href="https://github.com/BatchRouter/McpWiz/releases/download/v0.1.1/mcpwiz-0.1.1-x86_64-apple-darwin.tar.gz">macOS Intel</a></li>
-            <li><a href="https://github.com/BatchRouter/McpWiz/releases/download/v0.1.1/mcpwiz-0.1.1-x86_64-unknown-linux-gnu.tar.gz">Linux x64</a></li>
-            <li><a href="https://github.com/BatchRouter/McpWiz/releases/download/v0.1.1/mcpwiz-0.1.1-aarch64-unknown-linux-gnu.tar.gz">Linux ARM64</a></li>
+            <li><a href="https://github.com/BatchRouter/McpWiz/releases/download/v0.2.0/mcpwiz-0.2.0-aarch64-apple-darwin.tar.gz">macOS Apple Silicon</a></li>
+            <li><a href="https://github.com/BatchRouter/McpWiz/releases/download/v0.2.0/mcpwiz-0.2.0-x86_64-apple-darwin.tar.gz">macOS Intel</a></li>
+            <li><a href="https://github.com/BatchRouter/McpWiz/releases/download/v0.2.0/mcpwiz-0.2.0-x86_64-unknown-linux-gnu.tar.gz">Linux x64</a></li>
+            <li><a href="https://github.com/BatchRouter/McpWiz/releases/download/v0.2.0/mcpwiz-0.2.0-aarch64-unknown-linux-gnu.tar.gz">Linux ARM64</a></li>
           </ul>
           <div class="command-head"><h4>Install for the current user</h4><button type="button" class="copy" data-copy="unix-command" aria-label="Copy macOS and Linux install command" hidden>Copy</button></div>
-          <pre id="unix-command"><code>installer=$(curl -q -fsSL --proto '=https' --proto-redir '=https' https://github.com/BatchRouter/McpWiz/releases/download/v0.1.1/install.sh) &amp;&amp; [ -n "$installer" ] &amp;&amp; sh -c "$installer" sh v0.1.1</code></pre>
-          <p class="quiet">Run <code>~/.local/bin/mcpwiz --version</code> to check the default install.</p>
+          <pre id="unix-command"><code>installer=$(curl -q -fsSL --proto '=https' --proto-redir '=https' https://github.com/BatchRouter/McpWiz/releases/download/v0.2.0/install.sh) &amp;&amp; [ -n "$installer" ] &amp;&amp; sh -c "$installer" sh v0.2.0</code></pre>
+          <p class="quiet">Run <code>~/.local/bin/mcpwiz --version</code> to check the default install. <a href="https://github.com/BatchRouter/McpWiz/releases/download/v0.2.0/install.sh">View the shell installer</a>.</p>
         </article>
       </div>
       <div class="related">
-        <a href="https://github.com/BatchRouter/McpWiz/releases/download/v0.1.1/mcpwiz-0.1.1.mcpb">Claude Desktop bundle (.mcpb)</a>
+        <a href="https://github.com/BatchRouter/McpWiz/releases/download/v0.2.0/mcpwiz-0.2.0.mcpb">Claude Desktop bundle (.mcpb)</a>
         <a href="https://github.com/BatchRouter/McpWiz/blob/main/docs/clients.md#install-the-mcp-bundle">Install the bundle</a>
-        <a href="https://github.com/BatchRouter/McpWiz/releases/tag/v0.1.1">Release notes</a>
-        <a href="https://github.com/BatchRouter/McpWiz/releases/download/v0.1.1/SHA256SUMS">SHA-256 checksums</a>
+        <a href="https://github.com/BatchRouter/McpWiz/releases/tag/v0.2.0">Release notes</a>
+        <a href="https://github.com/BatchRouter/McpWiz/releases/download/v0.2.0/SHA256SUMS">SHA-256 checksums</a>
         <a href="https://github.com/BatchRouter/McpWiz/blob/main/docs/install.md">Verify installers and set up backends</a>
         <a href="https://github.com/BatchRouter/McpWiz#build-from-source">Build from source</a>
       </div>
@@ -263,8 +294,8 @@ codex mcp list</code></pre>
     </section>
     <section class="section shell verification" aria-labelledby="verification-title">
       <div class="section-head">
-        <h2 id="verification-title">Tested with the released tools</h2>
-        <p>The stdio tests use public backend binaries and disposable fixtures to check filename matches, scan totals, archive integrity, restored bytes and workspace limits.</p>
+        <h2 id="verification-title">Verify the tool calls</h2>
+        <p>The stdio tests use checksum-pinned backend packages and generated fixtures to check tool results, workspace limits and settings that control which tools are available.</p>
       </div>
       <p class="related"><a href="https://github.com/BatchRouter/McpWiz/tree/main/tests/e2e">Run the integration tests</a><a href="https://batchrouter.github.io/CoreWiz/#research">Explore Wiz tool benchmarks</a></p>
     </section>

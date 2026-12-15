@@ -10,14 +10,27 @@ use tokio::{
 const CLIENT: &str = "mcpwiz-wire-test";
 const LEGACY: [&str; 4] = ["2024-11-05", "2025-03-26", "2025-06-18", "2025-11-25"];
 const CURRENT: &str = "2026-07-28";
-const READ_TOOLS: [&str; 5] = [
+const READ_TOOLS: [&str; 13] = [
+    "wiz_guide",
+    "startwiz_plan",
+    "grepwiz_search",
+    "hashwiz_hash",
+    "watchwiz_watch",
+    "diskwiz_plan",
+    "benchwiz_read_report",
+    "copywiz_sync_preview",
     "wiz_status",
     "spacewiz_scan",
     "searchwiz_search",
     "zipwiz_list",
     "zipwiz_test",
 ];
-const WRITE_TOOLS: [&str; 3] = ["copywiz_copy", "zipwiz_create", "zipwiz_extract"];
+const WRITE_TOOLS: [&str; 4] = [
+    "benchwiz_io",
+    "copywiz_copy",
+    "zipwiz_create",
+    "zipwiz_extract",
+];
 
 struct Wire {
     child: Child,
@@ -223,7 +236,35 @@ async fn discovery_calls_tools_without_initialization_or_installed_backends() {
     let content = &status["result"]["structuredContent"];
     assert_eq!(content["allow_write"], true);
     let projects = content["projects"].as_object().unwrap();
-    assert_eq!(projects.len(), 6);
+    assert_eq!(projects.len(), 18);
+    assert_eq!(content["tools"].as_array().unwrap().len(), 17);
+    for (id, project) in projects {
+        let response = wire
+            .call("wiz_guide", json!({"project":project["name"]}))
+            .await;
+        assert_eq!(&response["result"]["structuredContent"], project);
+        assert_eq!(
+            project["guide"],
+            format!("https://batchrouter.github.io/DocWiz/{id}/")
+        );
+    }
+    for (tool, args) in [
+        ("startwiz_plan", json!({"tools":["--version"]})),
+        ("wiz_guide", json!({"project":"unknown"})),
+        ("benchwiz_read_report", json!({"path":"../report.json"})),
+    ] {
+        let error = wire.call(tool, args).await;
+        assert_eq!(error["result"]["isError"], true, "{error}");
+    }
+    for tool in [
+        "apiwiz_get",
+        "filewiz_open",
+        "keywiz_open",
+        "shellwiz_preview",
+    ] {
+        let error = wire.call(tool, json!({})).await;
+        assert_eq!(error["error"]["code"], -32602);
+    }
     for name in ["spacewiz", "searchwiz", "copywiz", "zipwiz"] {
         assert_eq!(projects[name]["available"], false);
     }
@@ -281,6 +322,8 @@ fn cli_requires_a_root_and_bounds_the_startup_limits() {
     assert!(String::from_utf8_lossy(&no_root.stderr).contains("--root"));
     let workspace = tempfile::tempdir().unwrap();
     for (flag, value) in [
+        ("--api-url", "file:///tmp/log"),
+        ("--api-url", "https://user:password@example.org/"),
         ("--timeout-seconds", "0"),
         ("--max-tree-entries", "20000001"),
     ] {
@@ -293,4 +336,28 @@ fn cli_requires_a_root_and_bounds_the_startup_limits() {
         assert!(!invalid.status.success(), "{flag} accepted {value}");
         assert!(invalid.stdout.is_empty());
     }
+}
+
+#[cfg(windows)]
+#[tokio::test]
+async fn desktop_permission_is_separate_and_rejects_external_paths_and_flags() {
+    let workspace = tempfile::tempdir().unwrap();
+    let mut wire = Wire::launch_with(workspace.path(), Some("--allow-desktop"), true);
+    let status = wire.call("wiz_status", json!({})).await;
+    let content = &status["result"]["structuredContent"];
+    assert_eq!(content["allow_desktop"], true);
+    assert_eq!(content["allow_write"], false);
+    assert_eq!(
+        content["tools"].as_array().unwrap().len(),
+        READ_TOOLS.len() + 3
+    );
+    for (name, args) in [
+        ("filewiz_open", json!({"path":"../"})),
+        ("keywiz_open", json!({"apply":true})),
+        ("shellwiz_preview", json!({"mode":"desktop"})),
+    ] {
+        let response = wire.call(name, args).await;
+        assert_eq!(response["result"]["isError"], true, "{response}");
+    }
+    wire.finish().await;
 }
