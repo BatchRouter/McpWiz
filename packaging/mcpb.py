@@ -26,8 +26,11 @@ BUNDLED_TARGETS = (
     "x86_64-apple-darwin",
     "aarch64-apple-darwin",
 )
-READ_TOOLS = {"wiz_status", "spacewiz_scan", "searchwiz_search", "zipwiz_list", "zipwiz_test"}
-WRITE_TOOLS = {"copywiz_copy", "zipwiz_create", "zipwiz_extract"}
+READ_TOOLS = {
+    "wiz_guide", "startwiz_plan", "grepwiz_search", "hashwiz_hash",
+    "watchwiz_watch", "diskwiz_plan", "benchwiz_read_report", "copywiz_sync_preview",
+    "wiz_status", "spacewiz_scan", "searchwiz_search", "zipwiz_list", "zipwiz_test"}
+WRITE_TOOLS = {"benchwiz_io", "copywiz_copy", "zipwiz_create", "zipwiz_extract"}
 FIXED_TIME = (1980, 1, 1, 0, 0, 0)
 CLIENT_PLATFORMS = {"win32": "win32", "darwin": "darwin", "linux": "linux"}
 

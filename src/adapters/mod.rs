@@ -1,7 +1,19 @@
+mod api;
+mod bench;
+mod catalog;
 mod copy;
+mod desktop;
+mod disk;
+mod grep;
+mod hash;
+mod report;
 mod search;
 mod space;
+mod watch;
 mod zip;
+
+pub(crate) use api::validate_url;
+pub(crate) use catalog::projects;
 
 use std::path::{Path, PathBuf};
 
@@ -17,12 +29,27 @@ use crate::runtime::Runtime;
 
 pub(crate) fn tools(runtime: &Runtime) -> Vec<Tool> {
     let mut tools = vec![
+        catalog::guide_tool(),
+        catalog::plan_tool(),
+        grep::tool(),
+        hash::tool(),
+        watch::tool(),
+        report::tool(),
+        disk::tool(),
+        copy::preview_tool(),
         space::tool(),
         search::tool(),
         zip::list_tool(),
         zip::test_tool(),
     ];
+    if !runtime.api_urls().is_empty() {
+        tools.push(api::tool());
+    }
+    if runtime.allow_desktop() {
+        tools.extend(desktop::tools());
+    }
     if runtime.allow_write() {
+        tools.push(bench::tool());
         tools.extend([copy::tool(), zip::create_tool(), zip::extract_tool()]);
     }
     tools
@@ -35,6 +62,19 @@ pub(crate) async fn call(
     cancel: CancellationToken,
 ) -> Option<Result<Value, String>> {
     Some(match name {
+        catalog::GUIDE => catalog::guide(runtime, arguments),
+        catalog::PLAN => catalog::plan(runtime, arguments, cancel).await,
+        grep::NAME => grep::run(runtime, arguments, cancel).await,
+        hash::NAME => hash::run(runtime, arguments, cancel).await,
+        watch::NAME => watch::run(runtime, arguments, cancel).await,
+        report::NAME => report::read_report(runtime, arguments).await,
+        disk::NAME => disk::run(runtime, arguments, cancel).await,
+        copy::PREVIEW => copy::preview(runtime, arguments, cancel).await,
+        bench::NAME if runtime.allow_write() => bench::run(runtime, arguments, cancel).await,
+        api::NAME if !runtime.api_urls().is_empty() => api::run(runtime, arguments, cancel).await,
+        desktop::FILE | desktop::KEY | desktop::SHELL if runtime.allow_desktop() => {
+            desktop::open(runtime, name, arguments)
+        }
         space::NAME => space::scan(runtime, arguments, cancel).await,
         search::NAME => search::search(runtime, arguments, cancel).await,
         zip::LIST => zip::list(runtime, arguments, cancel).await,

@@ -20,45 +20,53 @@ use tokio::{
 };
 use tokio_util::sync::CancellationToken;
 
-const MAX_OUTPUT: usize = 2 * 1024 * 1024;
+pub(crate) const MAX_OUTPUT: usize = 2 * 1024 * 1024;
 
-#[derive(Clone, Copy, PartialEq, Eq)]
-pub(crate) enum Backend {
-    Space,
-    Search,
-    Copy,
-    Zip,
+// Keep executable names, overrides and discovery in the same table.
+macro_rules! backends {
+    ($( $kind:ident, $flag:ident, $name:literal, [$($exe:literal),+]; )+) => {
+        #[derive(Clone, Copy, PartialEq, Eq)]
+        pub(crate) enum Backend { $($kind,)+ }
+        #[derive(Default, clap::Args)]
+        pub(crate) struct Backends {
+            $(
+            #[arg(long, value_name="PATH", help=concat!("Absolute path to the trusted ", $name, " executable."))]
+            $flag: Option<PathBuf>,
+            )+
+        }
+        impl Backend {
+            pub(crate) const ALL: &'static [Self] = &[$(Self::$kind,)+];
+            pub(crate) const fn name(self) -> &'static str {
+                match self { $(Self::$kind => $name,)+ }
+            }
+            pub(crate) const fn id(self) -> &'static str {
+                match self { $(Self::$kind => stringify!($flag),)+ }
+            }
+            pub(crate) const fn aliases(self) -> &'static [&'static str] {
+                match self { $(Self::$kind => &[$($exe),+],)+ }
+            }
+            fn take_path(self, paths: &mut Backends) -> Option<PathBuf> {
+                match self { $(Self::$kind => paths.$flag.take(),)+ }
+            }
+        }
+    }
 }
 
-impl Backend {
-    pub(crate) const ALL: [Self; 4] = [Self::Space, Self::Search, Self::Copy, Self::Zip];
-
-    pub(crate) const fn name(self) -> &'static str {
-        match self {
-            Self::Space => "SpaceWiz",
-            Self::Search => "SearchWiz",
-            Self::Copy => "CopyWiz",
-            Self::Zip => "ZipWiz",
-        }
-    }
-
-    pub(crate) const fn id(self) -> &'static str {
-        match self {
-            Self::Space => "spacewiz",
-            Self::Search => "searchwiz",
-            Self::Copy => "copywiz",
-            Self::Zip => "zipwiz",
-        }
-    }
-
-    pub(crate) const fn aliases(self) -> &'static [&'static str] {
-        match self {
-            Self::Space => &["spacewiz-scan", "swz"],
-            Self::Search => &["searchwiz-cli", "srw"],
-            Self::Copy => &["copywiz", "cwz"],
-            Self::Zip => &["zwz"],
-        }
-    }
+backends! {
+    Space, spacewiz, "SpaceWiz", ["spacewiz-scan", "swz"];
+    Search, searchwiz, "SearchWiz", ["searchwiz-cli", "srw"];
+    Copy, copywiz, "CopyWiz", ["copywiz", "cwz"];
+    Zip, zipwiz, "ZipWiz", ["zwz"];
+    Grep, grepwiz, "GrepWiz", ["grepwiz"];
+    Hash, hashwiz, "HashWiz", ["hashwiz"];
+    Watch, watchwiz, "WatchWiz", ["watchwiz"];
+    Disk, diskwiz, "DiskWiz", ["diskwiz"];
+    Bench, benchwiz, "BenchWiz", ["benchwiz"];
+    Api, apiwiz, "ApiWiz", ["apiwiz"];
+    Start, startwiz, "StartWiz", ["startwiz"];
+    File, filewiz, "FileWiz", ["FileWiz"];
+    Key, keywiz, "KeyWiz", ["KeyWiz"];
+    Shell, shellwiz, "ShellWiz", ["ShellWiz"];
 }
 
 #[derive(Clone)]
@@ -66,7 +74,9 @@ pub(crate) struct Runtime {
     root: PathBuf,
     root_handle: Arc<same_file::Handle>,
     allow_write: bool,
-    executables: [Option<PathBuf>; 4],
+    executables: [Option<PathBuf>; Backend::ALL.len()],
+    api_urls: Vec<String>,
+    allow_desktop: bool,
     write_lock: Arc<Mutex<()>>,
     timeout: Duration,
     max_tree_entries: u32,
@@ -82,7 +92,7 @@ impl Runtime {
     pub(crate) fn new(
         root: &Path,
         allow_write: bool,
-        overrides: [Option<PathBuf>; 4],
+        mut overrides: Backends,
         timeout: Duration,
         max_tree_entries: u32,
     ) -> Result<Self, String> {
@@ -95,8 +105,9 @@ impl Runtime {
         let root_handle = same_file::Handle::from_path(&root)
             .map_err(|error| format!("Cannot open the workspace root: {error}"))?;
         let path = env::var_os("PATH").unwrap_or_default();
-        let mut executables = [None, None, None, None];
-        for (backend, override_path) in Backend::ALL.into_iter().zip(overrides) {
+        let mut executables = std::array::from_fn(|_| None);
+        for &backend in Backend::ALL {
+            let override_path = backend.take_path(&mut overrides);
             let executable = match override_path {
                 Some(path) => Some(native_executable(&path).ok_or_else(|| {
                     format!(
@@ -120,10 +131,32 @@ impl Runtime {
             root_handle: Arc::new(root_handle),
             allow_write,
             executables,
+            api_urls: Vec::new(),
+            allow_desktop: false,
             write_lock: Arc::new(Mutex::new(())),
             timeout,
             max_tree_entries,
         })
+    }
+
+    pub(crate) fn set_permissions(&mut self, urls: Vec<String>, desktop: bool) {
+        self.api_urls = urls;
+        self.allow_desktop = desktop && cfg!(windows);
+    }
+
+    pub(crate) fn api_urls(&self) -> &[String] {
+        &self.api_urls
+    }
+
+    pub(crate) fn allow_desktop(&self) -> bool {
+        self.allow_desktop
+    }
+
+    pub(crate) fn executable(&self, backend: Backend) -> Result<&Path, String> {
+        self.executables[backend as usize].as_deref().ok_or_else(|| format!(
+            "{} executable unavailable. See wiz_status for installation links, then restart McpWiz.",
+            backend.name()
+        ))
     }
 
     pub(crate) fn root(&self) -> &Path {
@@ -275,12 +308,7 @@ impl Runtime {
         args: &[OsString],
         cancel: CancellationToken,
     ) -> Result<RunOutput, String> {
-        let executable = self.executables[backend as usize].as_ref().ok_or_else(|| {
-            format!(
-                "{} executable unavailable. See wiz_status for installation links, then restart McpWiz.",
-                backend.name()
-            )
-        })?;
+        let executable = self.executable(backend)?;
         if cancel.is_cancelled() {
             return Err(String::from("Tool call cancelled."));
         }
@@ -328,7 +356,11 @@ impl Runtime {
             let _ = tokio::time::timeout(Duration::from_secs(2), child.wait()).await;
         }
         let (status, stdout, stderr) = result?;
-        if !status.success() && !(backend == Backend::Space && status.code() == Some(2)) {
+        let handled = matches!(
+            (backend, status.code()),
+            (Backend::Space, Some(2)) | (Backend::Grep, Some(1 | 2))
+        );
+        if !status.success() && !handled {
             let text = String::from_utf8_lossy(&stderr);
             let detail: String = text.trim().chars().take(1_024).collect();
             return Err(if detail.is_empty() {

@@ -10,7 +10,10 @@ import shutil
 import subprocess
 import tarfile
 import tempfile
+import threading
 import zipfile
+from concurrent.futures import ThreadPoolExecutor
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from importlib.metadata import version
 from pathlib import Path
 from urllib.request import urlopen
@@ -20,94 +23,27 @@ from mcp.shared.exceptions import MCPError
 from mcp.types import INVALID_PARAMS
 
 
-VERSIONS = {
-    "spacewiz": "0.5.0",
-    "searchwiz": "0.3.1",
-    "copywiz": "0.3.0",
-    "zipwiz": "0.1.0",
-}
+RELEASE_PINS = json.loads(Path(__file__).with_name("release_pins.json").read_text(encoding="utf-8"))
 PROJECTS = {
-    "spacewiz": ("SpaceWiz", "spacewiz-scan"),
-    "searchwiz": ("SearchWiz", "searchwiz-cli"),
-    "copywiz": ("CopyWiz", "copywiz"),
-    "zipwiz": ("ZipWiz", "zwz"),
+    name.lower(): name
+    for name in (
+        "ApiWiz", "BenchWiz", "CopyWiz", "CoreWiz", "DesignWiz", "DiskWiz", "DocWiz",
+        "FileWiz", "GrepWiz", "HashWiz", "KeyWiz", "McpWiz", "SearchWiz", "ShellWiz",
+        "SpaceWiz", "StartWiz", "WatchWiz", "ZipWiz",
+    )
 }
-ASSETS = {
-    ("Windows", "x86_64"): {
-        "spacewiz": (
-            "spacewiz-x86_64-pc-windows-msvc.zip",
-            "d730f1d162e56281207482d38287437fb81631b356a432da5ef39537e79659a4",
-        ),
-        "searchwiz": (
-            "searchwiz-windows-x64-portable.zip",
-            "558966252e42c7d973efe2d1393add4097edad495bcb0f716f531f8192c74ea1",
-        ),
-        "copywiz": (
-            "copywiz-windows-x64.zip",
-            "4ddbe0a846863172f00520349de0451362b2bd7d7c0e56c0c0ebcdfca17cff1a",
-        ),
-        "zipwiz": (
-            "zipwiz-windows-x64-cli.zip",
-            "6fd02af5c1a8e60732cc48d74ae2aa89ed02430ef9d7c05ece002cf406b1ec09",
-        ),
-    },
-    ("Linux", "x86_64"): {
-        "spacewiz": (
-            "spacewiz-x86_64-unknown-linux-gnu.tar.gz",
-            "18099718f4abacd31dfca66997ffdb020f32247f7059a4d152f4fdc1fc49743d",
-        ),
-        "searchwiz": (
-            "searchwiz-linux-x64.tar.gz",
-            "07e96f130e2209d988b432306ce1db211fa01d148fe7320f24ab78a6c8b8ab38",
-        ),
-        "copywiz": (
-            "copywiz-linux-x64.tar.gz",
-            "25e279eb1caf0f72a01bf16aac0950748f9ad5c9ba3a00fe606e27b47b28ea02",
-        ),
-        "zipwiz": (
-            "zipwiz-linux-x64-cli.tar.gz",
-            "61a760e5742297e6183dc22834420fd2f3eefa7fb809cade9f246a58a014d717",
-        ),
-    },
-    ("Darwin", "arm64"): {
-        "spacewiz": (
-            "spacewiz-aarch64-apple-darwin.tar.gz",
-            "a5c6a2dedb9a06a0c909cfe8d0e0f6a986359d6b460f76d4a08e77106a24a368",
-        ),
-        "searchwiz": (
-            "searchwiz-macos-apple-silicon.tar.gz",
-            "c1ecf96ce427c348c765450c4b723fe3e8f9530cf17b02d08be4d572a97c8603",
-        ),
-        "copywiz": (
-            "copywiz-macos-apple-silicon.tar.gz",
-            "12c1c5298cf0105a017795e539ee4d15ed58add01f74a96ab9ecfd9de9a9d48e",
-        ),
-        "zipwiz": (
-            "zipwiz-macos-apple-silicon-cli.tar.gz",
-            "1ee846140bde7ea1c95f5b1ef5b61ba3071bb7fa7712e7e06ec8e34046ac657b",
-        ),
-    },
-    ("Darwin", "x86_64"): {
-        "spacewiz": (
-            "spacewiz-x86_64-apple-darwin.tar.gz",
-            "3c02ac1b7481918a569d69d0ba03abf00d34ae4d81b0e6da37313c938ef052f5",
-        ),
-        "searchwiz": (
-            "searchwiz-macos-intel.tar.gz",
-            "4b43d38eb2a5489b58e474a2199d98bc6255c78b77a2c8a3ec90fccb884f3c6e",
-        ),
-        "copywiz": (
-            "copywiz-macos-intel.tar.gz",
-            "70689cc83f3616865d4369a1682a795abbd257ace4ac9d9d896946e9d81c498c",
-        ),
-        "zipwiz": (
-            "zipwiz-macos-intel-cli.tar.gz",
-            "02ba5f1e913f6f30533fe5e7fd3d00560e87fd8e49a464b3f68f45acfc30764f",
-        ),
-    },
+TARGETS = {
+    ("Windows", "x86_64"): "windows-x64",
+    ("Linux", "x86_64"): "linux-x64",
+    ("Darwin", "arm64"): "macos-arm64",
+    ("Darwin", "x86_64"): "macos-x64",
 }
-READ_TOOLS = {"wiz_status", "spacewiz_scan", "searchwiz_search", "zipwiz_list", "zipwiz_test"}
-WRITE_TOOLS = {"copywiz_copy", "zipwiz_create", "zipwiz_extract"}
+READ_TOOLS = {
+    "wiz_status", "wiz_guide", "startwiz_plan", "spacewiz_scan", "searchwiz_search",
+    "zipwiz_list", "zipwiz_test", "copywiz_sync_preview", "grepwiz_search", "hashwiz_hash",
+    "watchwiz_watch", "diskwiz_plan", "benchwiz_read_report",
+}
+WRITE_TOOLS = {"copywiz_copy", "zipwiz_create", "zipwiz_extract", "benchwiz_io"}
 FIXTURES = {
     "mcpwiz-check-in-scope.bin": bytes(range(256)),
     "nested/résumé β.txt": "McpWiz synthetic fixture\n".encode(),
@@ -125,17 +61,20 @@ def snapshot(path):
 
 def cli(binary, *arguments, env):
     result = subprocess.run(
-        [binary, *arguments], env=env, capture_output=True, check=True, timeout=30
+        [binary, *arguments], env=env, stdin=subprocess.DEVNULL, capture_output=True, timeout=30
     )
+    assert result.returncode == 0, (binary, arguments, result.returncode, result.stderr.decode("utf-8", "replace"))
     return result.stdout.decode("utf-8").strip()
 
 
-def install_releases(base, assets, env):
-    backends = {}
-    for key, (project, command) in PROJECTS.items():
-        asset, checksum = assets[key]
-        version = VERSIONS[key]
-        url = f"https://github.com/BatchRouter/{project}/releases/download/v{version}/{asset}"
+def install_releases(base, target_platform, env):
+    def install(entry):
+        project, release = entry
+        pin = release["files"][target_platform]
+        asset, checksum = pin["asset"], pin["sha256"]
+        tag = release["version"]
+        command = release["command"] + (".exe" if os.name == "nt" else "")
+        url = f"https://github.com/BatchRouter/{project}/releases/download/v{tag}/{asset}"
         download = base / asset
         with urlopen(url, timeout=60) as source, download.open("wb") as target:
             shutil.copyfileobj(source, target)
@@ -144,16 +83,24 @@ def install_releases(base, assets, env):
         if asset.endswith(".zip"):
             with zipfile.ZipFile(download) as package:
                 package.extractall(destination)
-            command += ".exe"
-        else:
+        elif asset.endswith(".tar.gz"):
             with tarfile.open(download) as package:
                 package.extractall(destination, filter="data")
+        else:
+            # StartWiz ships the picker as a standalone platform executable.
+            destination.mkdir()
+            binary = destination / command
+            shutil.copyfile(download, binary)
+            if os.name != "nt":
+                binary.chmod(0o755)
         (binary,) = destination.rglob(command)
         reported_version = cli(binary, "--version", env=env)
-        assert reported_version.split()[-1] == version, reported_version
-        backends[key] = binary
+        assert reported_version.split()[-1] == tag, reported_version
         print(f"PASS {asset} SHA-256 {checksum} ({reported_version})", flush=True)
-    return backends
+        return project.lower(), binary
+
+    with ThreadPoolExecutor(max_workers=3) as pool:
+        return dict(pool.map(install, RELEASE_PINS.items()))
 
 
 def make_directory_link(target, link):
@@ -165,13 +112,15 @@ def make_directory_link(target, link):
         link.symlink_to(target, target_is_directory=True)
 
 
-def connect(binary, root, env, cwd, *, write=False, overrides=None, mode="auto"):
+def connect(binary, root, env, cwd, *, write=False, overrides=None, api_urls=(), mode="auto"):
     args = ["--root", str(root)]
     if write:
         args.append("--allow-write")
     if overrides:
         for name, executable in overrides.items():
             args.extend([f"--{name}", str(executable)])
+    for url in api_urls:
+        args.extend(["--api-url", url])
     return Client(
         StdioServerParameters(command=str(binary), args=args, env=env, cwd=str(cwd)),
         mode=mode,
@@ -206,13 +155,174 @@ async def rejected(client, name, arguments, *, hidden=False, reason=None):
 async def check_status(client, *, write, available):
     status = await call(client, "wiz_status", {})
     assert status["allow_write"] is write, status
+    assert status["allow_desktop"] is False, status
+    assert status["allowed_api_endpoints"] == 0, status
+    assert set(status["tools"]) == READ_TOOLS | (WRITE_TOOLS if write else set()), status
     projects = status["projects"]
-    assert set(projects) == PROJECTS.keys() | {"startwiz", "corewiz"}, status
-    for key, (project, _) in PROJECTS.items():
-        assert projects[key]["available"] is available, status
+    assert set(projects) == PROJECTS.keys(), status
+    for key, project in PROJECTS.items():
         assert projects[key]["repository"] == f"https://github.com/BatchRouter/{project}", status
+    for project in RELEASE_PINS:
+        assert projects[project.lower()]["available"] is available, status
     assert projects["startwiz"]["website"] == "https://batchrouter.github.io/StartWiz/", status
     assert projects["corewiz"]["research"] == "https://batchrouter.github.io/CoreWiz/#research", status
+
+
+async def check_search_kinds(client, root):
+    fixture = root / "search-kinds"
+    fixture.mkdir()
+    (fixture / "mcpwiz-kind-match").mkdir()
+    (fixture / "mcpwiz-kind-match.txt").write_text("file fixture", encoding="utf-8")
+    query = {"path": "search-kinds", "query": "mcpwiz-kind-match", "limit": 1}
+    for kind, filename, reported_kind in (
+        ("file", "mcpwiz-kind-match.txt", "file"),
+        ("folder", "mcpwiz-kind-match", "directory"),
+    ):
+        result = await call(client, "searchwiz_search", {**query, "kind": kind})
+        assert result["results"] == [
+            {"path": f"search-kinds/{filename}", "kind": reported_kind}
+        ], result
+    await rejected(client, "searchwiz_search", {**query, "kind": "device"})
+    print("PASS SearchWiz file and folder filtering constrains the one-result limit")
+
+
+async def check_read_tools(client, backends, env, root):
+    # Create all input data before comparing the workspace for unintended writes.
+    sync_directory = root / "sync-destination"
+    sync_directory.mkdir()
+    (sync_directory / "keep.txt").write_bytes(b"destination-only")
+    watched = root / "watched"
+    watched.mkdir()
+    report = cli(
+        backends["benchwiz"], "io", "--directory", str(root), "--size-mib", "1",
+        "--warmup", "0", "--repeat", "1", "--json", env=env,
+    )
+    (root / "report.json").write_text(report, encoding="utf-8")
+    before = snapshot(root)
+
+    guide = await call(client, "wiz_guide", {"project": "McpWiz"})
+    assert guide["name"] == "McpWiz", guide
+    assert guide["guide"] == "https://batchrouter.github.io/DocWiz/mcpwiz/", guide
+    assert guide["repository"] == "https://github.com/BatchRouter/McpWiz", guide
+    await rejected(client, "wiz_guide", {"project": "missing-wiz"})
+    plan = await call(client, "startwiz_plan", {"tools": []})
+    assert plan["plan"].strip() == cli(backends["startwiz"], "--dry-run", env=env), plan
+    selected = await call(client, "startwiz_plan", {"tools": ["ZipWiz"]})
+    assert selected["plan"].strip() == cli(backends["startwiz"], "--dry-run", "ZipWiz", env=env), selected
+    await rejected(client, "startwiz_plan", {"tools": ["--plain"]})
+    print("PASS Wiz guide discovery and noninteractive StartWiz installation previews")
+
+    text = "fixtures/nested/résumé β.txt"
+    grep = {"pattern": "mcpwiz synthetic", "path": "fixtures", "ignore_case": True}
+    found = await call(client, "grepwiz_search", {**grep, "limit": 1})
+    (match,) = found["matches"]
+    assert match["path"] == text and match["line_number"] == 1, match
+    assert match["text"] == FIXTURES["nested/résumé β.txt"].decode().strip(), match
+    assert found["limit_reached"] and not match["text_truncated"], found
+    absent = await call(client, "grepwiz_search", {**grep, "pattern": "fixture-missing"})
+    assert absent["matches"] == [] and not absent["limit_reached"], absent
+    await rejected(client, "grepwiz_search", {**grep, "path": "../outside"})
+    hashed = await call(client, "hashwiz_hash", {"paths": [text], "algorithm": "sha256"})
+    assert hashed["algorithm"] == "sha256", hashed
+    assert hashed["files"] == [{
+        "path": text,
+        "size": len(FIXTURES["nested/résumé β.txt"]),
+        "digest": digest(root / text),
+    }], hashed
+    await rejected(client, "hashwiz_hash", {"paths": ["../outside/mcpwiz-check-outside.bin"]})
+    await rejected(client, "hashwiz_hash", {"paths": ["fixtures"]})
+    print("PASS GrepWiz matches, empty results and HashWiz SHA-256 with workspace fences")
+
+    disk = {"image_size_bytes": 32 * 1024**2, "operations": [{
+        "kind": "create", "start_bytes": 1024**2, "size_bytes": 8 * 1024**2, "name": "Data",
+    }]}
+    geometry = await call(client, "diskwiz_plan", disk)
+    assert geometry["target"] == "image" and geometry["original"]["partitions"] == [], geometry
+    (partition,) = geometry["projected"]["partitions"]
+    assert partition["name"] == "Data" and partition["size_bytes"] == 8 * 1024**2, geometry
+    await rejected(client, "diskwiz_plan", {**disk, "image_size_bytes": 1})
+    await rejected(client, "diskwiz_plan", {**disk, "output": "../outside/disk.img"})
+    actual = await call(client, "benchwiz_read_report", {"path": "report.json"})
+    assert actual["report"] == json.loads(report), actual
+    await rejected(client, "benchwiz_read_report", {"path": text})
+    await rejected(client, "benchwiz_read_report", {"path": "../outside/report.json"})
+    print("PASS DiskWiz virtual plan and real BenchWiz report read")
+
+    paths = {"source": "fixtures", "destination": "sync-destination"}
+    preview = await call(client, "copywiz_sync_preview", paths)
+    assert preview["plan"]["files_to_copy"] == len(FIXTURES), preview
+    assert preview["plan"]["dry_run"] and preview["plan"]["files_copied"] == 0, preview
+    await rejected(client, "copywiz_sync_preview", {**paths, "destination": "fixtures/nested"})
+    await rejected(client, "copywiz_sync_preview", {**paths, "destination": "../outside"})
+    assert snapshot(root) == before, "A read-only call changed workspace files"
+    print("PASS CopyWiz sync preview, zero destination changes and overlap rejection")
+
+    await rejected(client, "watchwiz_watch", {"path": "watched", "timeout_ms": 5001})
+    await rejected(client, "watchwiz_watch", {"path": "../outside"})
+    no_events = await call(client, "watchwiz_watch", {"path": "watched", "timeout_ms": 200})
+    assert no_events["events"] == [] and not no_events["limit_reached"], no_events
+    async with asyncio.TaskGroup() as task_group:
+        pending = task_group.create_task(call(client, "watchwiz_watch", {
+            "path": "watched", "timeout_ms": 3000, "max_events": 100,
+        }))
+        for index in range(10):
+            await asyncio.sleep(0.2)
+            if pending.done():
+                break
+            (watched / "change.txt").write_text(str(index), encoding="utf-8")
+    events = pending.result()
+    paths = {path for event in events["events"] for path in event["paths"]}
+    assert "watched/change.txt" in paths and paths <= {"watched", "watched/change.txt"}, events
+    print("PASS WatchWiz empty expiry, bounded local events and path rejection")
+
+
+async def check_http(binary, backends, env, empty_path, root):
+    body = b'{"ok":true}'
+    requests = []
+
+    class FixtureEndpoint(BaseHTTPRequestHandler):
+        def do_GET(self):
+            requests.append(self.path)
+            if self.path == "/redirect":
+                self.send_response(302)
+                self.send_header("Location", "/unapproved")
+                self.send_header("Content-Length", "0")
+                self.end_headers()
+                return
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(body)))
+            self.send_header("Set-Cookie", "fixture=discard")
+            self.end_headers()
+            self.wfile.write(body)
+
+        def log_message(self, _format, *_args):
+            pass
+
+    with ThreadingHTTPServer(("127.0.0.1", 0), FixtureEndpoint) as endpoint:
+        origin = f"http://127.0.0.1:{endpoint.server_port}"
+        allowed = (f"{origin}/health", f"{origin}/redirect")
+        worker = threading.Thread(target=endpoint.serve_forever)
+        worker.start()
+        try:
+            async with connect(
+                binary, root, env, empty_path,
+                overrides={"apiwiz": backends["apiwiz"]}, api_urls=allowed,
+            ) as client:
+                assert await tool_names(client) == READ_TOOLS | {"apiwiz_get"}
+                actual = await call(client, "apiwiz_get", {"url": allowed[0]})
+                assert actual["status"] == 200 and actual["body"] == body.decode(), actual
+                assert actual["body_bytes"] == len(body) and not actual["truncated"], actual
+                assert "headers" not in actual and "body_base64" not in actual, actual
+                await rejected(client, "apiwiz_get", {"url": f"{allowed[0]}?private=value"})
+                await rejected(client, "apiwiz_get", {"url": allowed[0], "headers": {"X-Unsafe": "1"}})
+                redirect = await call(client, "apiwiz_get", {"url": allowed[1]})
+                assert redirect["status"] == 302, redirect
+            assert requests == ["/health", "/redirect"], requests
+        finally:
+            endpoint.shutdown()
+            worker.join()
+    print("PASS ApiWiz exact URL opt-in, sanitized result and redirects disabled")
 
 
 async def exercise(binary, backends, env, empty_path, root, outside, default_state):
@@ -258,9 +368,13 @@ async def exercise(binary, backends, env, empty_path, root, outside, default_sta
         assert snapshot(default_state) == default_before, "McpWiz changed SearchWiz's default index"
 
         await rejected(client, "zipwiz_create", {"archive": "blocked.zwz", "inputs": ["fixtures"]}, hidden=True)
+        await rejected(client, "benchwiz_io", {"size_mib": 1, "repeat": 1, "warmup": 0}, hidden=True)
+        await rejected(client, "apiwiz_get", {"url": "http://127.0.0.1:1/"}, hidden=True)
         for path in (str(outside), "../outside", "fixtures/outside-link"):
             await rejected(client, "spacewiz_scan", {"path": path})
             await rejected(client, "searchwiz_search", {**query, "path": path})
+        await rejected(client, "grepwiz_search", {"pattern": "synthetic", "path": "fixtures"})
+        await rejected(client, "hashwiz_hash", {"paths": ["fixtures/outside-link/mcpwiz-check-outside.bin"]})
         assert not (root / "blocked.zwz").exists()
     if os.name == "nt":
         link.rmdir()
@@ -285,9 +399,17 @@ async def exercise(binary, backends, env, empty_path, root, outside, default_sta
         assert (await call(client, "zipwiz_extract", destination))["extracted"]
         assert snapshot(root / "restored" / "copied") == snapshot(fixtures)
 
-        portable = {"archive": "portable.zip", "inputs": ["copied"]}
-        assert (await call(client, "zipwiz_create", portable))["created"]
-        assert (await call(client, "zipwiz_test", {"archive": "portable.zip"}))["verified"]
+        for extension in ("zip", "7z", "tar.gz"):
+            archive = f"portable.{extension}"
+            portable = {"archive": archive, "inputs": ["copied"]}
+            assert (await call(client, "zipwiz_create", portable))["created"]
+            listing = await call(client, "zipwiz_list", {"archive": archive})
+            files = {entry["name"]: entry["size"] for entry in listing["entries"] if not entry["is_dir"]}
+            assert files == {f"copied/{name}": len(data) for name, data in FIXTURES.items()}, listing
+            assert (await call(client, "zipwiz_test", {"archive": archive}))["verified"]
+            output = f"restored-{extension}"
+            assert (await call(client, "zipwiz_extract", {"archive": archive, "destination": output}))["extracted"]
+            assert snapshot(root / output / "copied") == snapshot(fixtures)
         await rejected(client, "zipwiz_create", {**args, "archive": "bad.zwz", "preset": "invalid"})
         assert not (root / "bad.zwz").exists()
 
@@ -314,14 +436,28 @@ async def exercise(binary, backends, env, empty_path, root, outside, default_sta
 
         assert digest(root / "bundle.zwz") == archive_before
         assert snapshot(outside) == outside_before, "A rejected operation changed an out-of-scope fixture"
-    print("PASS MCP 2025-11-25 initialization, explicit backends, copy/archive round trip and write rejection")
+        before = snapshot(root)
+        options = {"size_mib": 1, "repeat": 1, "warmup": 0}
+        benchmark = await call(client, "benchwiz_io", options)
+        assert benchmark["mode"] == "io" and len(benchmark["benchmarks"]) == 2, benchmark
+        assert benchmark["repeat"] == 1 and benchmark["warmup"] == 0, benchmark
+        for sample in benchmark["benchmarks"]:
+            assert sample["bytes_per_sample"] == 1024**2 and len(sample["samples_ns"]) == 1, sample
+        await rejected(client, "benchwiz_io", {**options, "size_mib": 65})
+        await rejected(client, "benchwiz_io", {**options, "directory": "../outside"})
+        assert snapshot(root) == before and snapshot(outside) == outside_before
+    print("PASS MCP 2025-11-25, copy, ZWZ/ZIP/7Z/TAR.GZ round trips and write-gated BenchWiz I/O")
 
     async with connect(binary, root, with_backends, empty_path) as client:
         listing = await call(client, "zipwiz_list", {"archive": "bundle.zwz"})
         files = {entry["name"]: entry["size"] for entry in listing["entries"] if not entry["is_dir"]}
         assert files == {f"copied/{name}": len(data) for name, data in FIXTURES.items()}, listing
         assert (await call(client, "zipwiz_test", {"archive": "bundle.zwz"}))["verified"]
-    print("PASS archive listing and integrity check in read-only mode")
+        print("PASS archive listing and integrity check in read-only mode")
+        await check_search_kinds(client, root)
+        await check_read_tools(client, backends, env, root)
+
+    await check_http(binary, backends, env, empty_path, root)
 
     async with connect(binary, root, env, empty_path, write=True) as client:
         assert await tool_names(client) == READ_TOOLS | WRITE_TOOLS
@@ -335,6 +471,9 @@ async def exercise(binary, backends, env, empty_path, root, outside, default_sta
             reason="CopyWiz executable unavailable",
         )
         await rejected(client, "zipwiz_list", {"archive": "bundle.zwz"}, reason="ZipWiz executable unavailable")
+        await rejected(client, "startwiz_plan", {"tools": []}, reason="StartWiz executable unavailable")
+        await rejected(client, "hashwiz_hash", {"paths": ["fixtures/mcpwiz-check-in-scope.bin"]},
+                       reason="HashWiz executable unavailable")
         assert not (root / "absent-copy").exists()
     print("PASS unavailable backend calls return tool errors with an isolated PATH")
 
@@ -347,7 +486,7 @@ def main():
     machine = platform.machine().lower()
     architecture = {"amd64": "x86_64", "aarch64": "arm64"}.get(machine, machine)
     target = system, architecture
-    if target not in ASSETS:
+    if target not in TARGETS:
         parser.error("released backends are pinned for Windows x64, Linux x64, macOS Intel and Apple Silicon")
 
     with tempfile.TemporaryDirectory(prefix="mcpwiz-e2e-") as scratch:
@@ -379,7 +518,7 @@ def main():
             "Linux": "findwiz",
             "Darwin": "Library/Application Support/FindWiz",
         }[system]
-        backends = install_releases(installs, ASSETS[target], env)
+        backends = install_releases(installs, TARGETS[target], env)
         print(f"Testing {cli(binary, '--version', env=env)} with MCP Python SDK {version('mcp')}", flush=True)
         asyncio.run(exercise(binary, backends, env, empty_path, root, outside, default_state))
 

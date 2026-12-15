@@ -3,14 +3,7 @@ use std::{io::Write, thread};
 use super::*;
 
 fn runtime(root: &Path) -> Runtime {
-    Runtime::new(
-        root,
-        true,
-        [None, None, None, None],
-        Duration::from_secs(3),
-        2,
-    )
-    .unwrap()
+    Runtime::new(root, true, Backends::default(), Duration::from_secs(3), 2).unwrap()
 }
 
 #[test]
@@ -112,7 +105,10 @@ async fn native_subprocess_output_timeout_and_cancellation_are_bounded() {
     let runtime = Runtime::new(
         workspace.path(),
         false,
-        [None, None, Some(env::current_exe().unwrap()), None],
+        Backends {
+            copywiz: Some(env::current_exe().unwrap()),
+            ..Backends::default()
+        },
         Duration::from_secs(1),
         2,
     )
