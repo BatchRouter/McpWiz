@@ -50,9 +50,13 @@ impl McpWiz {
             "allow_write": self.runtime.allow_write(),
             "allow_desktop": self.runtime.allow_desktop(),
             "allowed_api_endpoints": self.runtime.api_urls().len(),
-            "tools": self.tools.iter().map(|t| t.name.as_ref()).collect::<Vec<_>>(),
+            "tools": self.tool_names().collect::<Vec<_>>(),
             "projects": projects,
         }))
+    }
+
+    pub(crate) fn tool_names(&self) -> impl Iterator<Item = &str> {
+        self.tools.iter().map(|tool| tool.name.as_ref())
     }
 }
 

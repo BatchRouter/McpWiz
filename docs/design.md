@@ -1,10 +1,12 @@
 # How McpWiz works
 
-McpWiz is a local stdio server. An MCP client starts it as a child process with a workspace root. The server advertises typed tools and dispatches operation requests to a named native Wiz backend. It responds on standard output with MCP messages. Diagnostics from the server go to standard error.
+McpWiz is a local stdio server. An MCP client starts `mwz` or `mcpwiz` as a child process with a workspace root. The server advertises typed tools and dispatches operation requests to a named native Wiz backend. It responds on standard output with MCP messages. Diagnostics from the server go to standard error.
 
 ## Use the existing tools
 
-McpWiz translates typed requests into fixed CLI calls and converts their outputs into small result objects. Use the [pinned backend releases](install.md#install-the-wiz-tools) when reproducing the tool checks. The built-in guide links all 18 Wiz projects to their documentation. StartWiz supplies dry-run installation plans through its separate executable.
+McpWiz translates typed requests into fixed CLI calls and converts their outputs into small result objects. Use the [pinned backend releases](install.md#install-the-wiz-tools) when reproducing the tool checks. The built-in guide links 19 Wiz projects to their documentation, including the ExeWiz package launcher. StartWiz supplies dry-run installation plans through its separate executable.
+
+`mwz desktop` uses the same workspace validation, permissions, executable lookup and tool list to check a local client configuration. The app copies settings for the client to use on its next start. Checking the settings leaves the workspace and client configuration files untouched.
 
 The [MCP Rust SDK](https://github.com/modelcontextprotocol/rust-sdk) handles transport and protocol negotiation. The release integration test checks the stdio session with protocol versions `2026-07-28` and `2025-11-25`. See [the tool reference](tools.md) for available operations and arguments.
 

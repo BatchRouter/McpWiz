@@ -236,7 +236,9 @@ async fn discovery_calls_tools_without_initialization_or_installed_backends() {
     let content = &status["result"]["structuredContent"];
     assert_eq!(content["allow_write"], true);
     let projects = content["projects"].as_object().unwrap();
-    assert_eq!(projects.len(), 18);
+    assert_eq!(projects.len(), 19);
+    assert_eq!(projects["exewiz"]["commands"], json!(["ewiz"]));
+    assert_eq!(projects["mcpwiz"]["commands"], json!(["mwz", "mcpwiz"]));
     assert_eq!(content["tools"].as_array().unwrap().len(), 17);
     for (id, project) in projects {
         let response = wire
@@ -250,6 +252,7 @@ async fn discovery_calls_tools_without_initialization_or_installed_backends() {
     }
     for (tool, args) in [
         ("startwiz_plan", json!({"tools":["--version"]})),
+        ("startwiz_plan", json!({"tools":["ExeWiz"]})),
         ("wiz_guide", json!({"project":"unknown"})),
         ("benchwiz_read_report", json!({"path":"../report.json"})),
     ] {

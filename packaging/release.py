@@ -1,7 +1,6 @@
 """Build and validate the allowlisted McpWiz portable release assets."""
 
 import argparse
-from collections import defaultdict
 import gzip
 import hashlib
 import io
@@ -15,6 +14,8 @@ import subprocess
 import tarfile
 import tomllib
 import zipfile
+
+from notices import release_packages, render
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -31,7 +32,6 @@ RUST_COPYRIGHT = "RUST-COPYRIGHT.html"
 CHECKSUMS = "SHA256SUMS"
 BUNDLE_MANIFEST = ROOT / "packaging/mcpb/manifest.json"
 REGISTRY_ENTRY = ROOT / "server.json"
-CRATES_IO = "registry+https://github.com/rust-lang/crates.io-index"
 
 
 def manifest_version():
@@ -43,8 +43,8 @@ def manifest_version():
     return version
 
 
-def binary_name(target):
-    return "mcpwiz.exe" if "-windows-" in target else "mcpwiz"
+def binary_name(target, command="mcpwiz"):
+    return f"{command}.exe" if "-windows-" in target else command
 
 
 def asset_name(version, target):
@@ -68,54 +68,6 @@ def check_metadata_versions(version):
     url = f"https://github.com/BatchRouter/McpWiz/releases/download/v{version}/{bundle_name(version)}"
     if bundle.get("version") != version or registry.get("version") != version or identifiers != [url]:
         raise ValueError(f"packaging/mcpb/manifest.json and server.json must describe McpWiz {version} and {url}")
-
-
-def license_files(package, folder):
-    paths = set()
-    declared = package.get("license_file")
-    if declared:
-        paths.add((folder / declared).resolve(strict=True))
-    prefixes = ("LICENSE", "LICENCE", "COPYING", "COPYRIGHT", "NOTICE", "UNLICENSE")
-    for path in folder.iterdir():
-        if path.is_file() and path.name.upper().startswith(prefixes):
-            paths.add(path.resolve(strict=True))
-        if path.is_dir() and path.name.upper() == "LICENSES":
-            paths.update(file.resolve(strict=True) for file in path.rglob("*") if file.is_file())
-    if any(not path.is_relative_to(folder) for path in paths):
-        raise ValueError(f"License path outside crate: {package['name']}")
-    return sorted(paths)
-
-
-def dependency_notices(target):
-    output = subprocess.check_output(
-        ["cargo", "metadata", "--locked", "--format-version", "1", "--filter-platform", target], cwd=ROOT,
-    )
-    metadata = json.loads(output)
-    resolved = {node["id"] for node in metadata["resolve"]["nodes"]}
-    packages = sorted(metadata["packages"], key=lambda package: (package["name"], package["version"]))
-    lines = ["# McpWiz third-party notices", "", f"Locked Rust dependencies and upstream license texts for `{target}`.",
-             "Rust standard library notices are included in `RUST-COPYRIGHT.html`.", ""]
-    attributions = defaultdict(list)
-    for package in packages:
-        manifest = Path(package["manifest_path"]).resolve()
-        if package["id"] not in resolved or manifest == ROOT / "Cargo.toml":
-            continue
-        name, version = package["name"], package["version"]
-        if package["source"] != CRATES_IO:
-            raise ValueError(f"Expected a public crates.io dependency: {name} {version}")
-        sources = [path.read_text(encoding="utf-8-sig", errors="replace").strip()
-                   for path in license_files(package, manifest.parent)]
-        texts = {source for source in sources if source}
-        if not texts:
-            raise ValueError(f"Missing upstream license text: {name} {version}")
-        label = f"{name} {version}"
-        license_name = package.get("license") or "See license text below"
-        lines.append(f"- [{label}](https://crates.io/crates/{name}/{version}) · {license_name}")
-        for license_text in texts:
-            attributions[license_text].append(label)
-    for license_text, labels in sorted(attributions.items(), key=lambda item: (item[1], item[0])):
-        lines.extend(["", "### " + ", ".join(labels), "", license_text, ""])
-    return "\n".join(lines).encode("utf-8")
 
 
 def check_architecture(binary, target):
@@ -143,8 +95,9 @@ def build_package(target, binary, output_dir):
     sysroot = Path(subprocess.check_output(["rustc", "--print", "sysroot"], text=True).strip())
     payload = {
         binary_name(target): (binary_bytes, 0o755),
+        binary_name(target, "mwz"): (binary_bytes, 0o755),
         "LICENSE": ((ROOT / "LICENSE").read_bytes(), 0o644),
-        NOTICES: (dependency_notices(target), 0o644),
+        NOTICES: (render(target, release_packages(target, "", False)).encode("utf-8"), 0o644),
         RUST_COPYRIGHT: ((sysroot / "share/doc/rust/COPYRIGHT-library.html").read_bytes(), 0o644),
     }
     output_dir.mkdir(parents=True, exist_ok=True)
@@ -169,15 +122,20 @@ def build_package(target, binary, output_dir):
 
 def checked_contents(path, target):
     executable = binary_name(target)
-    expected_names = {executable, "LICENSE", NOTICES, RUST_COPYRIGHT}
+    primary = binary_name(target, "mwz")
+    executables = {executable, primary}
+    expected_names = executables | {"LICENSE", NOTICES, RUST_COPYRIGHT}
     if path.suffix == ".zip":
         with zipfile.ZipFile(path) as archive:
             entries = archive.infolist()
             names = [entry.filename for entry in entries]
             if set(names) != expected_names or len(names) != len(expected_names):
                 raise ValueError(f"Unexpected entries in {path.name}: {names}")
-            if any(not stat.S_ISREG(entry.external_attr >> 16) for entry in entries):
-                raise ValueError(f"Non-file entry in {path.name}")
+            if any(not stat.S_ISREG(entry.external_attr >> 16) for entry in entries) or any(
+                stat.S_IMODE(archive.getinfo(name).external_attr >> 16) != 0o755
+                for name in executables
+            ):
+                raise ValueError(f"Invalid file type or executable mode in {path.name}")
             contents = {entry.filename: archive.read(entry) for entry in entries}
     else:
         with tarfile.open(path, "r:gz") as archive:
@@ -185,10 +143,14 @@ def checked_contents(path, target):
             names = [entry.name for entry in entries]
             if set(names) != expected_names or len(names) != len(expected_names):
                 raise ValueError(f"Unexpected entries in {path.name}: {names}")
-            if any(not entry.isfile() for entry in entries) or archive.getmember(executable).mode != 0o755:
+            if any(not entry.isfile() for entry in entries) or any(
+                archive.getmember(name).mode != 0o755 for name in executables
+            ):
                 raise ValueError(f"Invalid file type or executable mode in {path.name}")
             contents = {entry.name: archive.extractfile(entry).read() for entry in entries}
     check_architecture(contents[executable], target)
+    if contents[primary] != contents[executable]:
+        raise ValueError(f"The primary and compatibility commands must be the same build in {path.name}")
     if (any(not body for body in contents.values())
             or contents["LICENSE"].replace(b"\r\n", b"\n") != (ROOT / "LICENSE").read_bytes().replace(b"\r\n", b"\n")):
         raise ValueError(f"Empty file or incorrect project license in {path.name}")

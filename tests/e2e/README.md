@@ -11,13 +11,13 @@ Run from the McpWiz repository with Python 3.12 or newer and network access to P
 ```powershell
 py -3.12 -m venv "$env:TEMP/mcpwiz-e2e-client"
 & "$env:TEMP/mcpwiz-e2e-client/Scripts/python.exe" -m pip install -r tests/e2e/requirements.txt
-& "$env:TEMP/mcpwiz-e2e-client/Scripts/python.exe" tests/e2e/stdio_release_smoke.py --mcpwiz target/release/mcpwiz.exe
+& "$env:TEMP/mcpwiz-e2e-client/Scripts/python.exe" tests/e2e/stdio_release_smoke.py --mcpwiz target/release/mwz.exe
 ```
 
 ```sh
 python3 -m venv /tmp/mcpwiz-e2e-client
 /tmp/mcpwiz-e2e-client/bin/python -m pip install -r tests/e2e/requirements.txt
-/tmp/mcpwiz-e2e-client/bin/python tests/e2e/stdio_release_smoke.py --mcpwiz target/release/mcpwiz
+/tmp/mcpwiz-e2e-client/bin/python tests/e2e/stdio_release_smoke.py --mcpwiz target/release/mwz
 ```
 
 The [release pins](release_pins.json) list the exact package names, versions and hashes. The client negotiates MCP protocol versions `2026-07-28` and `2025-11-25` in separate sessions and prints a `PASS` line for each completed check.
