@@ -4,7 +4,7 @@ McpWiz runs on Windows, macOS and Linux on x64 and ARM64. Install it on the mach
 
 ## Universal installer
 
-Open [McpWiz-Setup.ewz](https://github.com/BatchRouter/StartWiz/releases/latest/download/McpWiz-Setup.ewz) with [ExeWiz](https://github.com/BatchRouter/ExeWiz). For terminal workflows, the ExeWiz command is `ewiz`. [ExeWiz guide](https://batchrouter.github.io/DocWiz/exewiz/)
+Open [StartWiz-Setup.ewz](https://github.com/BatchRouter/StartWiz/releases/latest/download/StartWiz-Setup.ewz) with [ExeWiz](https://batchrouter.github.io/ExeWiz/). For terminal workflows, the ExeWiz command is `ewiz`. [ExeWiz guide](https://batchrouter.github.io/DocWiz/exewiz/)
 
 ## Windows
 
