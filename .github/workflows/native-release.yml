@@ -188,6 +188,8 @@ jobs:
           pattern: mcpwiz-*
           path: dist
           merge-multiple: true
+      - name: Test release upload and checksum checks offline
+        run: python3 -B -m unittest discover -s packaging
       - name: Verify the archive set and generate SHA-256 checksums
         run: python3 -B packaging/release.py assemble dist
       - name: Build and verify the EWZ installer

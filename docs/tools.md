@@ -4,13 +4,13 @@ The client discovers tools and their JSON schemas through MCP `tools/list`. Inst
 
 ## Find an operation
 
-In the development build, `wiz_status.projects` and `wiz_guide` include the same `operations` list for each project. Match the tool name to its schema in `tools/list`. An operation with `configured: true` runs inside McpWiz or has an executable at startup. The first call can still fail if the executable changes or the backend version is incompatible.
+In McpWiz 0.4.0, `wiz_status.projects` and `wiz_guide` include the same `operations` list for each project. Match the tool name to its schema in `tools/list`. An operation with `configured: true` runs inside McpWiz or has an executable at startup. The first call can still fail if the executable changes or the backend version is incompatible.
 
 CoreWiz, DesignWiz and DocWiz have `guide_only: true`. For other projects an empty list means the current platform or permissions hide their operations. For example, TaskWiz requires `--allow-process-list`. McpWiz can read saved BenchWiz reports and preview CopyWiz syncs even when those executables are missing.
 
 ## Look up an EWZ installer
 
-In the development build, call `wiz_guide` with `{"project":"SearchWiz","include_installers":true}`. The optional `installers` result contains the snapshot date and that project's `packages`. Leave the option out for the usual guide. The server reads this inventory from its binary. The lookup works offline, requires no installed backend and makes no changes.
+In McpWiz 0.4.0, call `wiz_guide` with `{"project":"SearchWiz","include_installers":true}`. The optional `installers` result contains the snapshot date and that project's `packages`. Leave the option out for the usual guide. The server reads this inventory from its binary. The lookup works offline, requires no installed backend and makes no changes.
 
 The [21 December 2026 inventory](installers.tsv) comes from the [CoreWiz collection builder](https://github.com/BatchRouter/CoreWiz/tree/b9b13f230340112d6d13930b71ea4bb2deb8dd27/scripts/ewz). It covers 136 releases across 20 projects. It records reviewed files independently of what's installed on the current machine.
 
