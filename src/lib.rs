@@ -86,13 +86,15 @@ pub fn main_entry() -> ExitCode {
     let executable = args.next().unwrap_or_default();
     let path = Path::new(&executable);
     let name = match path.file_stem() {
-        Some(stem) if stem.eq_ignore_ascii_case("mwz") => "mwz",
+        Some(stem) if stem.eq_ignore_ascii_case("mwz") || stem.eq_ignore_ascii_case("ewz-cli") => {
+            "mwz"
+        }
         _ => "mcpwiz",
     };
     let result = if desktop_launcher(path, args.next().is_some()) {
         launch_desktop(None)
     } else {
-        let mut command = Cli::command().name(name);
+        let mut command = Cli::command().name(name).bin_name(name);
         let matches = command.clone().get_matches();
         let cli = Cli::from_arg_matches(&matches)
             .unwrap_or_else(|error| error.format(&mut command).exit());
