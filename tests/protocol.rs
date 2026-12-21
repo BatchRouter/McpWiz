@@ -10,8 +10,9 @@ use tokio::{
 const CLIENT: &str = "mcpwiz-wire-test";
 const LEGACY: [&str; 4] = ["2024-11-05", "2025-03-26", "2025-06-18", "2025-11-25"];
 const CURRENT: &str = "2026-07-28";
-const READ_TOOLS: [&str; 14] = [
+const READ_TOOLS: [&str; 15] = [
     "exewiz_inspect",
+    "exewiz_test",
     "wiz_guide",
     "startwiz_plan",
     "grepwiz_search",
@@ -240,7 +241,17 @@ async fn discovery_calls_tools_without_initialization_or_installed_backends() {
     assert_eq!(projects.len(), 20);
     assert_eq!(projects["exewiz"]["commands"], json!(["ewiz"]));
     assert_eq!(projects["mcpwiz"]["commands"], json!(["mwz", "mcpwiz"]));
-    assert_eq!(content["tools"].as_array().unwrap().len(), 18);
+    assert_eq!(content["tools"].as_array().unwrap().len(), 19);
+    assert_eq!(
+        projects["exewiz"]["operations"],
+        json!([
+            {"name":"exewiz_inspect","configured":false},
+            {"name":"exewiz_test","configured":false}
+        ])
+    );
+    assert_eq!(projects["taskwiz"]["operations"], json!([]));
+    assert_eq!(projects["taskwiz"]["guide_only"], false);
+    assert_eq!(projects["corewiz"]["guide_only"], true);
     for (id, project) in projects {
         let response = wire
             .call("wiz_guide", json!({"project":project["name"]}))
@@ -257,6 +268,8 @@ async fn discovery_calls_tools_without_initialization_or_installed_backends() {
         ("wiz_guide", json!({"project":"unknown"})),
         ("exewiz_inspect", json!({"path":"../outside.ewz"})),
         ("exewiz_inspect", json!({"path":"."})),
+        ("exewiz_test", json!({"path":"../outside.ewz"})),
+        ("exewiz_test", json!({"path":"file.ewz","run":true})),
         ("exewiz_inspect", json!({"path":"file.ewz","run":true})),
         ("benchwiz_read_report", json!({"path":"../report.json"})),
     ] {
@@ -364,6 +377,8 @@ async fn desktop_permission_is_separate_and_rejects_external_paths_and_flags() {
         ("keywiz_open", json!({"apply":true})),
         ("shellwiz_preview", json!({"mode":"desktop"})),
     ] {
+        let project = name.split_once('_').unwrap().0;
+        assert_eq!(content["projects"][project]["operations"][0]["name"], name);
         let response = wire.call(name, args).await;
         assert_eq!(response["result"]["isError"], true, "{response}");
     }

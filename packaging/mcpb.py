@@ -28,6 +28,7 @@ BUNDLED_TARGETS = (
 )
 READ_TOOLS = {
     "exewiz_inspect",
+    "exewiz_test",
     "wiz_guide", "startwiz_plan", "grepwiz_search", "hashwiz_hash",
     "watchwiz_watch", "diskwiz_plan", "benchwiz_read_report", "copywiz_sync_preview",
     "wiz_status", "spacewiz_scan", "searchwiz_search", "zipwiz_list", "zipwiz_test"}

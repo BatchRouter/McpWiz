@@ -8,6 +8,7 @@ import os
 import platform
 import shutil
 import subprocess
+import sys
 import tarfile
 import tempfile
 import threading
@@ -40,6 +41,7 @@ TARGETS = {
 }
 READ_TOOLS = {
     "exewiz_inspect",
+    "exewiz_test",
     "wiz_status", "wiz_guide", "startwiz_plan", "spacewiz_scan", "searchwiz_search",
     "zipwiz_list", "zipwiz_test", "copywiz_sync_preview", "grepwiz_search", "hashwiz_hash",
     "watchwiz_watch", "diskwiz_plan", "benchwiz_read_report",
@@ -153,12 +155,27 @@ async def rejected(client, name, arguments, *, hidden=False, reason=None):
             assert reason in result.content[0].text, (name, result.content)
 
 
+def check_operations(status, tools):
+    """The discovery view must map every enabled tool to exactly one project."""
+    found = []
+    for key, project in status["projects"].items():
+        assert project["guide_only"] is (key in {"corewiz", "designwiz", "docwiz"}), key
+        for operation in project["operations"]:
+            name = operation["name"]
+            assert name.split("_", 1)[0] == ("wiz" if key == "mcpwiz" else key), name
+            builtin = key == "mcpwiz" or name in {"benchwiz_read_report", "copywiz_sync_preview"}
+            assert operation["configured"] is (builtin or project["available"]), name
+            found.append(name)
+    assert sorted(found) == sorted(tools) == sorted(status["tools"]), found
+
+
 async def check_status(client, *, write, available):
     status = await call(client, "wiz_status", {})
     assert status["allow_write"] is write, status
     assert status["allow_desktop"] is False, status
     assert status["allowed_api_endpoints"] == 0, status
     assert set(status["tools"]) == READ_TOOLS | (WRITE_TOOLS if write else set()), status
+    check_operations(status, await tool_names(client))
     projects = status["projects"]
     assert set(projects) == PROJECTS.keys(), status
     for key, project in PROJECTS.items():
@@ -311,6 +328,7 @@ async def check_http(binary, backends, env, empty_path, root):
                 overrides={"apiwiz": backends["apiwiz"]}, api_urls=allowed,
             ) as client:
                 assert await tool_names(client) == READ_TOOLS | {"apiwiz_get"}
+                check_operations(await call(client, "wiz_status", {}), await tool_names(client))
                 actual = await call(client, "apiwiz_get", {"url": allowed[0]})
                 assert actual["status"] == 200 and actual["body"] == body.decode(), actual
                 assert actual["body_bytes"] == len(body) and not actual["truncated"], actual
@@ -463,6 +481,10 @@ async def exercise(binary, backends, env, empty_path, root, outside, default_sta
     async with connect(binary, root, env, empty_path, write=True) as client:
         assert await tool_names(client) == READ_TOOLS | WRITE_TOOLS
         await check_status(client, write=True, available=False)
+        await call(client, "copywiz_sync_preview", {"source": "fixtures/nested", "destination": "sync-destination"})
+        shutil.copyfile(backends["exewiz"].parent / "Orbit.ewz", root / "example.ewz")
+        for tool in ("exewiz_inspect", "exewiz_test"):
+            await rejected(client, tool, {"path": "example.ewz"}, reason="ExeWiz executable unavailable")
         await rejected(client, "spacewiz_scan", {"path": "fixtures"}, reason="SpaceWiz executable unavailable")
         await rejected(client, "searchwiz_search", {"query": "mcpwiz-check"}, reason="SearchWiz executable unavailable")
         await rejected(
@@ -522,6 +544,11 @@ def main():
         backends = install_releases(installs, TARGETS[target], env)
         print(f"Testing {cli(binary, '--version', env=env)} with MCP Python SDK {version('mcp')}", flush=True)
         asyncio.run(exercise(binary, backends, env, empty_path, root, outside, default_state))
+        subprocess.run(
+            [sys.executable, "-B", Path(__file__).with_name("package_and_process.py"),
+             binary, backends["exewiz"], backends["taskwiz"], backends["exewiz"].parent / "Orbit.ewz"],
+            check=True, timeout=120,
+        )
 
 
 if __name__ == "__main__":

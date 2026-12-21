@@ -2,6 +2,12 @@
 
 The client discovers tools and their JSON schemas through MCP `tools/list`. Install the corresponding [Wiz executables](install.md#install-the-wiz-tools) for the tools you plan to call. The [client settings](clients.md) control which write, HTTP and desktop tools appear.
 
+## Find an operation
+
+In the development build, `wiz_status.projects` and `wiz_guide` include the same `operations` list for each project. Match the tool name to its schema in `tools/list`. An operation with `configured: true` runs inside McpWiz or has an executable at startup. The first call can still fail if the executable changes or the backend version is incompatible.
+
+CoreWiz, DesignWiz and DocWiz have `guide_only: true`. For other projects an empty list means the current platform or permissions hide their operations. For example, TaskWiz requires `--allow-process-list`. McpWiz can read saved BenchWiz reports and preview CopyWiz syncs even when those executables are missing.
+
 ## Read-only tools
 
 | Tool | Arguments | Result |
@@ -9,6 +15,7 @@ The client discovers tools and their JSON schemas through MCP `tools/list`. Inst
 | `wiz_status` | `{}` | Write and desktop settings, the number of approved API URLs, available MCP tool names and a `projects` object with backend availability, command names and project links. |
 | `wiz_guide` | `project` (case-insensitive Wiz project name, such as `"ExeWiz"`) | Official project links and guidance for 20 Wiz projects, including documentation and design resources. |
 | `exewiz_inspect` | `path` (workspace-relative .ewz or .ewiz file) | Verify the package without launching it. Returns its format, ID, name, version, mode, targets, signing key and digest. Verify publisher identity separately. |
+| `exewiz_test` | `path` (workspace-relative .ewz or .ewiz file) | ExeWiz verifies the package and extracts each target into temporary storage. On success, `ok` is true, `executed` is false and `report` contains inspection data in `info` and one row per target in `results` with `target`, `entry`, `files` and `bytes`. Check actual launches on the target OS separately. |
 | `startwiz_plan` | `tools` (optional array of up to 14 Wiz product names, such as `["CopyWiz"]`. Omit or pass `[]` for all compatible tools.) | A `plan` string from the local StartWiz dry-run. It reports compatible installation choices. Install through StartWiz in your terminal after reviewing the plan. |
 | `spacewiz_scan` | `path` (optional directory, default `.`), `threads` (optional integer, 1–64, chosen by SpaceWiz when omitted) | Apparent bytes, file and directory counts, skipped links and mounts, scan times and error totals. Check `complete` and any `diagnostics` before using totals from a partial scan. |
 | `searchwiz_search` | `query` (nonblank string, 1–1024 characters), `path` (optional directory, default `.`), `limit` (optional integer, 1–200, default 100), `kind` (optional `"file"` or `"folder"`) | The indexed path and query, `indexed_entries` and `skipped` counts, and a `results` array of `{path, kind}` matches. Result kinds are `file` and `directory`. If `candidate_limit_reached` is true, more matches may exist. |

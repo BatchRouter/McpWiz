@@ -20,7 +20,18 @@ struct GuideInput {
 }
 
 #[derive(Serialize, JsonSchema)]
+struct Operation {
+    name: String,
+    /// True if the operation is built in or its executable was found at startup.
+    configured: bool,
+}
+
+#[derive(Serialize, JsonSchema)]
 pub(crate) struct Project {
+    /// Projects with no native operation use documentation and resource links.
+    guide_only: bool,
+    /// Tools advertised for this project in this session.
+    operations: Vec<Operation>,
     pub(crate) name: &'static str,
     pub(crate) summary: &'static str,
     pub(crate) guide: String,
@@ -46,6 +57,8 @@ impl Project {
             website: format!("https://batchrouter.github.io/{name}/"),
             repository: format!("https://github.com/BatchRouter/{name}"),
             commands: None,
+            guide_only: true,
+            operations: Vec::new(),
             available: None,
             research: None,
         }
@@ -55,7 +68,7 @@ impl Project {
 pub(crate) fn catalog(executables: &Executables) -> impl Iterator<Item = Project> + '_ {
     let binaries = Backend::ALL.iter().map(|&backend| {
         let summary = match backend {
-            Backend::Exe => "Check .ewz and .ewiz files with exewiz_inspect. Execution and installation stay with the user.",
+            Backend::Exe => "Inspect .ewz or .ewiz metadata with exewiz_inspect. Use exewiz_test to check extraction of all targets without launching the app.",
             Backend::Task => "Use taskwiz_list with --allow-process-list to read a bounded process snapshot.",
             Backend::Space => "Measure a workspace folder with spacewiz_scan.",
             Backend::Search => "Find names with searchwiz_search. Use grepwiz_search for file contents.",
@@ -101,9 +114,31 @@ pub(crate) fn catalog(executables: &Executables) -> impl Iterator<Item = Project
     ])
 }
 
-pub(crate) fn projects(runtime: &Runtime) -> Map<String, Value> {
+pub(crate) fn projects(runtime: &Runtime, tools: &[Tool]) -> Map<String, Value> {
+    // Derive the per-project view from the same permission-filtered list as tools/list.
     catalog(runtime.executables())
-        .map(|p| (p.name.to_ascii_lowercase(), json!(p)))
+        .map(|mut p| {
+            let id = p.name.to_ascii_lowercase();
+            p.guide_only = p.commands.is_none();
+            let prefix = if id == "mcpwiz" { "wiz" } else { id.as_str() };
+            for tool in tools {
+                if tool
+                    .name
+                    .split_once('_')
+                    .is_some_and(|(owner, _)| owner == prefix)
+                {
+                    p.operations.push(Operation {
+                        name: tool.name.to_string(),
+                        configured: matches!(
+                            tool.name.as_ref(),
+                            super::report::NAME | super::copy::PREVIEW
+                        ) || id == "mcpwiz"
+                            || p.available == Some(true),
+                    });
+                }
+            }
+            (id, json!(p))
+        })
         .collect()
 }
 
@@ -116,12 +151,12 @@ pub(super) fn guide_tool() -> Tool {
     )
 }
 
-pub(super) fn guide(runtime: &Runtime, arguments: Value) -> Result<Value, String> {
+pub(super) fn guide(projects: &Map<String, Value>, arguments: Value) -> Result<Value, String> {
     let GuideInput { project } = input(arguments)?;
-    let entry = catalog(runtime.executables())
-        .find(|p| p.name.eq_ignore_ascii_case(project.trim()))
-        .ok_or("Unknown project. Use wiz_status for the public Wiz names.")?;
-    output(entry)
+    projects
+        .get(&project.trim().to_ascii_lowercase())
+        .cloned()
+        .ok_or_else(|| "Unknown project. Use wiz_status for the public Wiz names.".into())
 }
 
 #[derive(Deserialize, JsonSchema)]

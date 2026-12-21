@@ -87,6 +87,28 @@
       }
     }
   },
+  "ExeWiz": {
+    "version": "0.5.1",
+    "command": "ewiz",
+    "files": {
+      "windows-x64": {
+        "asset": "ExeWiz-0.5.1-windows-x64.zip",
+        "sha256": "3d01086a814e9cc9a926df0a36fbb1a36806d3cb252eccbd216934654d306ad6"
+      },
+      "linux-x64": {
+        "asset": "ExeWiz-0.5.1-linux-x64.tar.gz",
+        "sha256": "d89ccaf3c4ce8f83b382f46fc315fcf27bf950ad2a00bf07ad5f885f22b5f989"
+      },
+      "macos-arm64": {
+        "asset": "ExeWiz-0.5.1-macos-arm64.tar.gz",
+        "sha256": "78d3a301c908382564f845eac80a72cd995fbe8cf9e64a0999d6a3702e84c842"
+      },
+      "macos-x64": {
+        "asset": "ExeWiz-0.5.1-macos-x64.tar.gz",
+        "sha256": "ca900754c30fe5565caf9b08012ee5afcca951958e783182de58c80cc08b5193"
+      }
+    }
+  },
   "GrepWiz": {
     "version": "0.2.0",
     "command": "grepwiz",
@@ -194,6 +216,28 @@
       "macos-x64": {
         "asset": "startwiz-macos-x64",
         "sha256": "ae7dc7d9a99cb31209c90a9beb546554798b739e702799246b293f2bbabb34e9"
+      }
+    }
+  },
+  "TaskWiz": {
+    "version": "0.1.0",
+    "command": "twz",
+    "files": {
+      "windows-x64": {
+        "asset": "taskwiz-0.1.0-x86_64-pc-windows-msvc.zip",
+        "sha256": "0561271f8d16360e6fed6e211ccc5be692ee3ca6b7fc594eacff8a041e676a0d"
+      },
+      "linux-x64": {
+        "asset": "taskwiz-0.1.0-x86_64-unknown-linux-gnu.tar.gz",
+        "sha256": "98bd1766cd2961086bf4a458eef2603f8bc16a20adb11373d5455177b87950a3"
+      },
+      "macos-arm64": {
+        "asset": "taskwiz-0.1.0-aarch64-apple-darwin.tar.gz",
+        "sha256": "50af27d36f1105f6bbd2c6ece4e1920a402aca016c6ffb5996a222a2bde0f22d"
+      },
+      "macos-x64": {
+        "asset": "taskwiz-0.1.0-x86_64-apple-darwin.tar.gz",
+        "sha256": "e45073d2eba4209605004459d692f0e812dee5dbf37f2939dffad58423d4bc76"
       }
     }
   },

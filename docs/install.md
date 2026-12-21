@@ -80,17 +80,19 @@ Install the executables you plan to use with the [StartWiz terminal picker](http
 
 | Backend | Executable | Release used in the stdio tests |
 | --- | --- | --- |
-| SpaceWiz | `spacewiz-scan` or `swz` | [v0.6.2](https://github.com/BatchRouter/SpaceWiz/releases/tag/v0.6.2) |
-| SearchWiz | `searchwiz-cli` or `srw` | [v0.4.2](https://github.com/BatchRouter/SearchWiz/releases/tag/v0.4.2) |
-| CopyWiz | `copywiz` or `cwz` | [v0.4.0](https://github.com/BatchRouter/CopyWiz/releases/tag/v0.4.0) |
-| ZipWiz | `zwz` | [v0.3.5](https://github.com/BatchRouter/ZipWiz/releases/tag/v0.3.5) |
-| GrepWiz | `gwz` or `grepwiz` | [v0.1.0](https://github.com/BatchRouter/GrepWiz/releases/tag/v0.1.0) |
-| HashWiz | `hwz` or `hashwiz` | [v0.1.0](https://github.com/BatchRouter/HashWiz/releases/tag/v0.1.0) |
-| WatchWiz | `wwz` or `watchwiz` | [v0.1.0](https://github.com/BatchRouter/WatchWiz/releases/tag/v0.1.0) |
-| BenchWiz | `bwiz` or `benchwiz` | [v0.1.0](https://github.com/BatchRouter/BenchWiz/releases/tag/v0.1.0) |
-| DiskWiz | `dwz` or `diskwiz` | [v0.1.2](https://github.com/BatchRouter/DiskWiz/releases/tag/v0.1.2) |
-| ApiWiz | `awz` or `apiwiz` | [v0.1.2](https://github.com/BatchRouter/ApiWiz/releases/tag/v0.1.2) |
-| StartWiz | `startwiz` | [v0.2.0](https://github.com/BatchRouter/StartWiz/releases/tag/v0.2.0) |
+| SpaceWiz | `spacewiz-scan` or `swz` | [v0.6.4](https://github.com/BatchRouter/SpaceWiz/releases/tag/v0.6.4) |
+| SearchWiz | `searchwiz-cli` or `srw` | [v0.4.4](https://github.com/BatchRouter/SearchWiz/releases/tag/v0.4.4) |
+| CopyWiz | `copywiz` or `cwz` | [v0.5.0](https://github.com/BatchRouter/CopyWiz/releases/tag/v0.5.0) |
+| ZipWiz | `zwz` | [v0.3.7](https://github.com/BatchRouter/ZipWiz/releases/tag/v0.3.7) |
+| GrepWiz | `gwz` or `grepwiz` | [v0.2.0](https://github.com/BatchRouter/GrepWiz/releases/tag/v0.2.0) |
+| HashWiz | `hwz` or `hashwiz` | [v0.2.0](https://github.com/BatchRouter/HashWiz/releases/tag/v0.2.0) |
+| WatchWiz | `wwz` or `watchwiz` | [v0.2.0](https://github.com/BatchRouter/WatchWiz/releases/tag/v0.2.0) |
+| BenchWiz | `bwiz` or `benchwiz` | [v0.2.0](https://github.com/BatchRouter/BenchWiz/releases/tag/v0.2.0) |
+| DiskWiz | `dwz` or `diskwiz` | [v0.2.0](https://github.com/BatchRouter/DiskWiz/releases/tag/v0.2.0) |
+| ApiWiz | `awz` or `apiwiz` | [v0.2.0](https://github.com/BatchRouter/ApiWiz/releases/tag/v0.2.0) |
+| ExeWiz | `ewiz` | [v0.5.1](https://github.com/BatchRouter/ExeWiz/releases/tag/v0.5.1) |
+| TaskWiz | `twz` | [v0.1.0](https://github.com/BatchRouter/TaskWiz/releases/tag/v0.1.0) |
+| StartWiz | `startwiz` | [v0.2.14](https://github.com/BatchRouter/StartWiz/releases/tag/v0.2.14) |
 
 On Windows these binaries have the `.exe` extension. On Linux and macOS, if a shell installer puts the command in `~/.local/bin`, run `export PATH="$HOME/.local/bin:$PATH"` before launching a terminal client. Verify the backend by running its executable with `--help`.
 

@@ -76,7 +76,9 @@ Open a new Codex session and enter `/mcp` to check the connection. Ask “Use Mc
 
 Use `mwz --root <directory>` or the compatible `mcpwiz --root <directory>` to start the same local stdio server. McpWiz passes validated paths to the installed Wiz executables and returns results through the client. Use `wiz_status` to see which executables it found. `wiz_guide` covers 20 Wiz projects, including ExeWiz and its `ewiz` command, and works without installing each backend. `startwiz_plan` runs the StartWiz CLI in dry-run mode so installing tools stays a separate choice in your terminal.
 
-Use `exewiz_inspect` to check a package without launching it. To share process names and resource use across the computer, enable `--allow-process-list` and call `taskwiz_list`.
+In the development build, `wiz_status` lists the operations each project exposes with your current permissions. Use `exewiz_inspect` to verify a package and `exewiz_test` to extract every target in temporary storage. Neither command launches the app.
+
+To share process names and resource use across the computer, enable `--allow-process-list` and call `taskwiz_list`.
 
 File tools are read-only by default. Add `--allow-write` for copies and archives at new destinations or to run a temporary-file I/O benchmark. Add `--api-url` for each exact URL you want to make available to the GET tool. Windows operators can add `--allow-desktop` to open FileWiz, KeyWiz and the ShellWiz preview for ordinary desktop interaction. [Tool arguments and examples](docs/tools.md) · [Workspace, network and desktop limits](docs/design.md)
 

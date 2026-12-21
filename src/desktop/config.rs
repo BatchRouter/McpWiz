@@ -147,7 +147,7 @@ mod tests {
         draft.root = folder.path().to_str().unwrap().into();
         draft.pin_backends = false;
         let read_only = draft.clone().check(&executable).unwrap();
-        assert_eq!(read_only.tools.len(), 14);
+        assert_eq!(read_only.tools.len(), 15);
         assert!(!read_only.toml.contains("--allow-write"));
         assert!(!read_only.json.contains("--api-url"));
 
