@@ -35,6 +35,7 @@
     }
   },
   "tools": [
+    {"name": "exewiz_inspect", "description": "Verify a workspace EWZ package without launching it."},
     {"name": "wiz_status", "description": "List all Wiz projects, detected commands and enabled operations."},
     {"name": "wiz_guide", "description": "Find official guides, usage advice and source links across the Wiz suite."},
     {"name": "startwiz_plan", "description": "Preview compatible tools with the standalone StartWiz picker without installing."},

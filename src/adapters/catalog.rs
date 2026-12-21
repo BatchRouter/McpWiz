@@ -55,6 +55,8 @@ impl Project {
 pub(crate) fn catalog(executables: &Executables) -> impl Iterator<Item = Project> + '_ {
     let binaries = Backend::ALL.iter().map(|&backend| {
         let summary = match backend {
+            Backend::Exe => "Check .ewz and .ewiz files with exewiz_inspect. Execution and installation stay with the user.",
+            Backend::Task => "Use taskwiz_list with --allow-process-list to read a bounded process snapshot.",
             Backend::Space => "Measure a workspace folder with spacewiz_scan.",
             Backend::Search => "Find names with searchwiz_search. Use grepwiz_search for file contents.",
             Backend::Copy => "Compare folders with copywiz_sync_preview. Use copywiz_copy with --allow-write to create a new destination.",
@@ -85,11 +87,6 @@ pub(crate) fn catalog(executables: &Executables) -> impl Iterator<Item = Project
         "Run mwz desktop for setup or start the local stdio server with mwz --root.",
     );
     mcp.commands = Some(&["mwz", "mcpwiz"]);
-    let mut exe = Project::new(
-        "ExeWiz",
-        "Open .ewz installers and build or run portable packages with ewiz.",
-    );
-    exe.commands = Some(&["ewiz"]);
     binaries.chain([
         core,
         Project::new(
@@ -101,7 +98,6 @@ pub(crate) fn catalog(executables: &Executables) -> impl Iterator<Item = Project
             "Search installation steps, examples and troubleshooting for the whole suite.",
         ),
         mcp,
-        exe,
     ])
 }
 
@@ -165,7 +161,7 @@ pub(super) async fn plan(
         let project = Backend::ALL
             .iter()
             .copied()
-            .filter(|&backend| backend != Backend::Start)
+            .filter(|&backend| !matches!(backend, Backend::Start | Backend::Task | Backend::Exe))
             .map(Backend::name)
             .chain(["McpWiz"])
             .find(|product| product.eq_ignore_ascii_case(&name))

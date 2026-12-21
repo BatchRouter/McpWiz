@@ -225,6 +225,16 @@ impl Desktop {
                 ui,
                 "Enable copies, archive creation and extraction to new destinations, and temporary I/O benchmarks.",
             );
+            ui.add_space(metrics::GAP);
+            wiz_ui::checkbox(
+                ui,
+                &mut self.draft.allow_process_list,
+                "Share process activity",
+            );
+            muted(
+                ui,
+                "TaskWiz can show process names and resource use across this computer.",
+            );
             if cfg!(windows) {
                 ui.add_space(metrics::GAP);
                 wiz_ui::checkbox(

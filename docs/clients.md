@@ -99,7 +99,11 @@ command = '/home/sam/.local/bin/mwz'
 args = ['--root', '/home/sam/mcpwiz-demo', '--searchwiz', '/home/sam/.local/bin/srw', '--zipwiz', '/home/sam/.local/bin/zwz']
 ```
 
-Use the same argument sequence in the Claude Desktop `args` array. The overrides are `--spacewiz`, `--searchwiz`, `--copywiz`, `--zipwiz`, `--grepwiz`, `--hashwiz`, `--watchwiz`, `--benchwiz`, `--diskwiz`, `--apiwiz` and `--startwiz`. Windows desktop overrides are `--filewiz`, `--keywiz` and `--shellwiz`.
+Use the same argument sequence in the Claude Desktop `args` array. The overrides are `--exewiz`, `--taskwiz`, `--spacewiz`, `--searchwiz`, `--copywiz`, `--zipwiz`, `--grepwiz`, `--hashwiz`, `--watchwiz`, `--benchwiz`, `--diskwiz`, `--apiwiz` and `--startwiz`. Windows desktop overrides are `--filewiz`, `--keywiz` and `--shellwiz`.
+
+## Package checks and process activity
+
+Use `--exewiz` with the absolute path to `ewiz` to verify packages without opening them. The file must be inside the workspace. Process names can reveal activity across the whole computer. Select **Share process activity** or add `--allow-process-list` to enable `taskwiz_list` on a trusted connection. Set `--taskwiz` to the absolute path to `twz` if needed. No process control is exposed.
 
 ## Enable writes
 

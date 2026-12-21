@@ -53,6 +53,8 @@ macro_rules! backends {
 }
 
 backends! {
+    Exe, exewiz, "ExeWiz", ["ewiz"];
+    Task, taskwiz, "TaskWiz", ["twz", "taskwiz"];
     Space, spacewiz, "SpaceWiz", ["spacewiz-scan", "swz"];
     Search, searchwiz, "SearchWiz", ["searchwiz-cli", "srw"];
     Copy, copywiz, "CopyWiz", ["copywiz", "cwz"];
@@ -114,6 +116,7 @@ pub(crate) struct Runtime {
     executables: Executables,
     api_urls: Vec<String>,
     allow_desktop: bool,
+    pub(crate) allow_process_list: bool,
     write_lock: Arc<Mutex<()>>,
     timeout: Duration,
     max_tree_entries: u32,
@@ -149,6 +152,7 @@ impl Runtime {
             executables,
             api_urls: Vec::new(),
             allow_desktop: false,
+            allow_process_list: false,
             write_lock: Arc::new(Mutex::new(())),
             timeout,
             max_tree_entries,

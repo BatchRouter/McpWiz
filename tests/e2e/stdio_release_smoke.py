@@ -29,7 +29,7 @@ PROJECTS = {
     for name in (
         "ApiWiz", "BenchWiz", "CopyWiz", "CoreWiz", "DesignWiz", "DiskWiz", "DocWiz", "ExeWiz",
         "FileWiz", "GrepWiz", "HashWiz", "KeyWiz", "McpWiz", "SearchWiz", "ShellWiz",
-        "SpaceWiz", "StartWiz", "WatchWiz", "ZipWiz",
+        "SpaceWiz", "StartWiz", "TaskWiz", "WatchWiz", "ZipWiz",
     )
 }
 TARGETS = {
@@ -39,6 +39,7 @@ TARGETS = {
     ("Darwin", "x86_64"): "macos-x64",
 }
 READ_TOOLS = {
+    "exewiz_inspect",
     "wiz_status", "wiz_guide", "startwiz_plan", "spacewiz_scan", "searchwiz_search",
     "zipwiz_list", "zipwiz_test", "copywiz_sync_preview", "grepwiz_search", "hashwiz_hash",
     "watchwiz_watch", "diskwiz_plan", "benchwiz_read_report",

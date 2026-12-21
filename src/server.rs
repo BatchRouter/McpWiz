@@ -48,6 +48,7 @@ impl McpWiz {
         let projects = adapters::projects(&self.runtime);
         CallToolResult::structured(json!({
             "allow_write": self.runtime.allow_write(),
+            "allow_process_list": self.runtime.allow_process_list,
             "allow_desktop": self.runtime.allow_desktop(),
             "allowed_api_endpoints": self.runtime.api_urls().len(),
             "tools": self.tool_names().collect::<Vec<_>>(),

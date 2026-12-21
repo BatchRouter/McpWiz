@@ -10,7 +10,8 @@ use tokio::{
 const CLIENT: &str = "mcpwiz-wire-test";
 const LEGACY: [&str; 4] = ["2024-11-05", "2025-03-26", "2025-06-18", "2025-11-25"];
 const CURRENT: &str = "2026-07-28";
-const READ_TOOLS: [&str; 13] = [
+const READ_TOOLS: [&str; 14] = [
+    "exewiz_inspect",
     "wiz_guide",
     "startwiz_plan",
     "grepwiz_search",
@@ -236,10 +237,10 @@ async fn discovery_calls_tools_without_initialization_or_installed_backends() {
     let content = &status["result"]["structuredContent"];
     assert_eq!(content["allow_write"], true);
     let projects = content["projects"].as_object().unwrap();
-    assert_eq!(projects.len(), 19);
+    assert_eq!(projects.len(), 20);
     assert_eq!(projects["exewiz"]["commands"], json!(["ewiz"]));
     assert_eq!(projects["mcpwiz"]["commands"], json!(["mwz", "mcpwiz"]));
-    assert_eq!(content["tools"].as_array().unwrap().len(), 17);
+    assert_eq!(content["tools"].as_array().unwrap().len(), 18);
     for (id, project) in projects {
         let response = wire
             .call("wiz_guide", json!({"project":project["name"]}))
@@ -254,6 +255,9 @@ async fn discovery_calls_tools_without_initialization_or_installed_backends() {
         ("startwiz_plan", json!({"tools":["--version"]})),
         ("startwiz_plan", json!({"tools":["ExeWiz"]})),
         ("wiz_guide", json!({"project":"unknown"})),
+        ("exewiz_inspect", json!({"path":"../outside.ewz"})),
+        ("exewiz_inspect", json!({"path":"."})),
+        ("exewiz_inspect", json!({"path":"file.ewz","run":true})),
         ("benchwiz_read_report", json!({"path":"../report.json"})),
     ] {
         let error = wire.call(tool, args).await;
@@ -261,6 +265,7 @@ async fn discovery_calls_tools_without_initialization_or_installed_backends() {
     }
     for tool in [
         "apiwiz_get",
+        "taskwiz_list",
         "filewiz_open",
         "keywiz_open",
         "shellwiz_preview",

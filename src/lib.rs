@@ -62,6 +62,10 @@ struct Cli {
     /// Allow Windows app windows for the user, outside the server's workspace controls.
     #[arg(long)]
     allow_desktop: bool,
+
+    /// Allow TaskWiz to list process names and resource use outside the workspace.
+    #[arg(long)]
+    allow_process_list: bool,
 }
 
 const DEFAULT_TIMEOUT_SECONDS: u64 = 60;
@@ -145,6 +149,7 @@ fn run(cli: Cli) -> Result<(), String> {
         Duration::from_secs(cli.timeout_seconds),
         cli.max_tree_entries,
     )?;
+    workspace.allow_process_list = cli.allow_process_list;
     workspace.set_permissions(cli.api_urls, cli.allow_desktop);
     let executor = tokio::runtime::Builder::new_multi_thread()
         .worker_threads(2)

@@ -25,3 +25,14 @@ The [release pins](release_pins.json) list the exact package names, versions and
 The fixtures contain generated files, a synthetic default SearchWiz index and a private executable search path. The default session checks scoped filename and content search, hashes, filesystem watch events, a sync preview, a virtual GPT plan, BenchWiz report reading, DocWiz guide links and StartWiz dry runs. The write-enabled session verifies byte-for-byte copies and restores, built-in ZWZ, ZIP, 7z and TAR.GZ archives, and a 1 MiB temporary-file benchmark.
 
 A directory junction on Windows or a symbolic link on macOS and Linux tests the workspace boundary. Missing CLIs, overlapping copy paths, existing destinations and out-of-scope paths return errors. Desktop launch tools and HTTP requests need separate opt-ins. The HTTP test uses a loopback fixture to verify URL matching, sanitized responses and disabled redirects. It never contacts an external API.
+
+
+## ExeWiz and TaskWiz
+
+Use the verified ExeWiz 0.5.1 kit with its Orbit.ewz fixture and TaskWiz 0.1.0. With the same Python environment, supply absolute paths to the built server and the extracted files.
+
+```sh
+python tests/e2e/package_and_process.py /path/to/mwz /path/to/ewiz /path/to/twz /path/to/Orbit.ewz
+```
+
+This checks package inspection, rejection of broken and out-of-scope paths, and simulated process activity with and without permission.

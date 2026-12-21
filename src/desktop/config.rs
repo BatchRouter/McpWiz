@@ -13,6 +13,7 @@ use crate::{
 pub(super) struct Draft {
     pub root: String,
     pub allow_write: bool,
+    pub allow_process_list: bool,
     pub allow_desktop: bool,
     pub urls: String,
     pub pin_backends: bool,
@@ -23,6 +24,7 @@ impl Draft {
         Self {
             root: String::new(),
             allow_write: false,
+            allow_process_list: false,
             allow_desktop: false,
             urls: String::new(),
             pin_backends: true,
@@ -54,6 +56,9 @@ impl Draft {
         if self.allow_write {
             args.push("--allow-write".into());
         }
+        if self.allow_process_list {
+            args.push("--allow-process-list".into());
+        }
         if self.allow_desktop {
             args.push("--allow-desktop".into());
         }
@@ -64,6 +69,7 @@ impl Draft {
             for &backend in Backend::ALL {
                 let include = match backend {
                     Backend::File | Backend::Key | Backend::Shell => self.allow_desktop,
+                    Backend::Task => self.allow_process_list,
                     Backend::Api => !urls.is_empty(),
                     _ => true,
                 };
@@ -72,6 +78,7 @@ impl Draft {
                 }
             }
         }
+        runtime.allow_process_list = self.allow_process_list;
         runtime.set_permissions(urls, self.allow_desktop);
         let server = McpWiz::new(runtime);
         let entry = StdioEntry {
@@ -140,11 +147,12 @@ mod tests {
         draft.root = folder.path().to_str().unwrap().into();
         draft.pin_backends = false;
         let read_only = draft.clone().check(&executable).unwrap();
-        assert_eq!(read_only.tools.len(), 13);
+        assert_eq!(read_only.tools.len(), 14);
         assert!(!read_only.toml.contains("--allow-write"));
         assert!(!read_only.json.contains("--api-url"));
 
         draft.allow_write = true;
+        draft.allow_process_list = true;
         draft.urls = "https://example.test/status?view=short".into();
         let checked = draft.check(&executable).unwrap();
         let json: serde_json::Value = serde_json::from_str(&checked.json).unwrap();
@@ -168,6 +176,7 @@ mod tests {
             &args[2..],
             [
                 "--allow-write",
+                "--allow-process-list",
                 "--api-url",
                 "https://example.test/status?view=short"
             ]

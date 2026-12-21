@@ -7,7 +7,8 @@ The client discovers tools and their JSON schemas through MCP `tools/list`. Inst
 | Tool | Arguments | Result |
 | --- | --- | --- |
 | `wiz_status` | `{}` | Write and desktop settings, the number of approved API URLs, available MCP tool names and a `projects` object with backend availability, command names and project links. |
-| `wiz_guide` | `project` (case-insensitive Wiz project name, such as `"ExeWiz"`) | Official project links and guidance for 19 Wiz projects, including documentation and design resources. |
+| `wiz_guide` | `project` (case-insensitive Wiz project name, such as `"ExeWiz"`) | Official project links and guidance for 20 Wiz projects, including documentation and design resources. |
+| `exewiz_inspect` | `path` (workspace-relative .ewz or .ewiz file) | Verify the package without launching it. Returns its format, ID, name, version, mode, targets, signing key and digest. Verify publisher identity separately. |
 | `startwiz_plan` | `tools` (optional array of up to 14 Wiz product names, such as `["CopyWiz"]`. Omit or pass `[]` for all compatible tools.) | A `plan` string from the local StartWiz dry-run. It reports compatible installation choices. Install through StartWiz in your terminal after reviewing the plan. |
 | `spacewiz_scan` | `path` (optional directory, default `.`), `threads` (optional integer, 1–64, chosen by SpaceWiz when omitted) | Apparent bytes, file and directory counts, skipped links and mounts, scan times and error totals. Check `complete` and any `diagnostics` before using totals from a partial scan. |
 | `searchwiz_search` | `query` (nonblank string, 1–1024 characters), `path` (optional directory, default `.`), `limit` (optional integer, 1–200, default 100), `kind` (optional `"file"` or `"folder"`) | The indexed path and query, `indexed_entries` and `skipped` counts, and a `results` array of `{path, kind}` matches. Result kinds are `file` and `directory`. If `candidate_limit_reached` is true, more matches may exist. |
@@ -42,6 +43,10 @@ For a quick temporary-file measurement, call `benchwiz_io` with `{"size_mib":1,"
 ## HTTP tool
 
 `apiwiz_get` appears when the operator adds at least one [approved URL](clients.md#enable-http-get-for-specific-urls). Pass the exact URL string as `{"url":"http://127.0.0.1:8080/health"}` if that endpoint is configured. The tool returns the HTTP status, elapsed time, body length, truncation status and a text preview of up to 64 KiB of response bytes. The fixed GET operation accepts no custom headers or request body and does not follow redirects.
+
+## Process activity
+
+When the operator enables `--allow-process-list`, `taskwiz_list` returns host CPU and memory totals and up to 50 processes ordered by CPU use. Pass `{"limit": 5, "demo": true}` for simulated data. The default is ten live rows. Rows contain the name, CPU percentage, resident bytes and read and write rates. Process paths and termination controls are excluded. Names can reveal activity outside the workspace.
 
 ## Windows desktop tools
 
