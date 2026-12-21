@@ -1,243 +1,243 @@
 {
   "ApiWiz": {
-    "version": "0.1.2",
+    "version": "0.2.0",
     "command": "apiwiz",
     "files": {
       "windows-x64": {
-        "asset": "apiwiz-0.1.2-x86_64-pc-windows-msvc.zip",
-        "sha256": "9e03f8bcac14e6d6fb0954a2caa8be0febe2844841fd811b58d323f7c8467422"
+        "asset": "apiwiz-0.2.0-x86_64-pc-windows-msvc.zip",
+        "sha256": "5bf6780e6ec643621ad2752083abcaafb2f6f005ffcf65be0cda7a1a79f57dbf"
       },
       "linux-x64": {
-        "asset": "apiwiz-0.1.2-x86_64-unknown-linux-gnu.tar.gz",
-        "sha256": "938c758bb0ea3a4b9686192e361a29f100252782c14476e7e53a4ccc33442cc0"
+        "asset": "apiwiz-0.2.0-x86_64-unknown-linux-gnu.tar.gz",
+        "sha256": "ffd15b1d5b8d83e4df67a0960278fca48053799f0cc50a97c09d25edc6059b81"
       },
       "macos-arm64": {
-        "asset": "apiwiz-0.1.2-aarch64-apple-darwin.tar.gz",
-        "sha256": "ef36c7b2db63c6968db8b2d1917bc1fd3be0e81efec8da2869ff3152256fedd8"
+        "asset": "apiwiz-0.2.0-aarch64-apple-darwin.tar.gz",
+        "sha256": "99ddb2a5a89d00ba1e3c6bc702ce34c81f1c62140a458a5bfa92251fee690011"
       },
       "macos-x64": {
-        "asset": "apiwiz-0.1.2-x86_64-apple-darwin.tar.gz",
-        "sha256": "158acebc66ba1f7b5f49e5c05838763a5631ab51a5b3c5376a5c92a95c7d779f"
+        "asset": "apiwiz-0.2.0-x86_64-apple-darwin.tar.gz",
+        "sha256": "680bbc6961aa09e4198466db51823c464bf7758928f8be9da228073a0667659f"
       }
     }
   },
   "BenchWiz": {
-    "version": "0.1.0",
+    "version": "0.2.0",
     "command": "benchwiz",
     "files": {
       "windows-x64": {
-        "asset": "benchwiz-0.1.0-x86_64-pc-windows-msvc.zip",
-        "sha256": "848462abd7a5eb4e10d620f05f5d31215489568fe3fb22bdaca282f133bf7cb3"
+        "asset": "benchwiz-0.2.0-x86_64-pc-windows-msvc.zip",
+        "sha256": "4f0c06ebffda935b1fd9d6c353565d5afdb623c73108d8206011be66b1d70015"
       },
       "linux-x64": {
-        "asset": "benchwiz-0.1.0-x86_64-unknown-linux-gnu.tar.gz",
-        "sha256": "46da71bfb82e9f481afb776f395c4b643c9b79cb3f4ff8b08a28031c2e88d3c4"
+        "asset": "benchwiz-0.2.0-x86_64-unknown-linux-gnu.tar.gz",
+        "sha256": "c37f115f79fbf7402e3bc9f0e7d8bfa9c595486719bfac5a5d6ba4beab57cd1d"
       },
       "macos-arm64": {
-        "asset": "benchwiz-0.1.0-aarch64-apple-darwin.tar.gz",
-        "sha256": "a15bfd7c711b942f3ddba0170c7078b370ccdf2c69d28142ce735c83e348ac04"
+        "asset": "benchwiz-0.2.0-aarch64-apple-darwin.tar.gz",
+        "sha256": "bfdc68362dcecce6d55badc30e22016f5d0db6af8a53e65aeda6672234c5441c"
       },
       "macos-x64": {
-        "asset": "benchwiz-0.1.0-x86_64-apple-darwin.tar.gz",
-        "sha256": "e2b5cb3305ea2428815b1fb62bab35a3449113dc7cf75ff43843463e17714dc7"
+        "asset": "benchwiz-0.2.0-x86_64-apple-darwin.tar.gz",
+        "sha256": "cb8b6bd30f0432cab0cd1e207601ee964488675b86b8270dcafc7c554409a19c"
       }
     }
   },
   "CopyWiz": {
-    "version": "0.4.0",
+    "version": "0.5.0",
     "command": "copywiz",
     "files": {
       "windows-x64": {
         "asset": "copywiz-windows-x64.zip",
-        "sha256": "cc33100c480411681c2e77b1e3aba7508b37edc1d5b1af9e654fbd06ddb45200"
+        "sha256": "2b4cfe375a15ef78ecc1e59205a3963e3f21fb2c4fd7730cb665861eae8c983a"
       },
       "linux-x64": {
         "asset": "copywiz-linux-x64.tar.gz",
-        "sha256": "e1b5a17eee4b771662db1689a6eccf63a2278d6fe8af0d1b59e973e44b47a8ca"
+        "sha256": "01ba0ea277a79fe96cc499955d1d7c2d277c0a07cbb68a3e5dda2f3d66ee008b"
       },
       "macos-arm64": {
         "asset": "copywiz-macos-apple-silicon.tar.gz",
-        "sha256": "c3955dff9c9de88196df63505a7bea0316aea0ac3477d25e3b2626074e309257"
+        "sha256": "c06c94bfdef90c04d74a14d3704dacee34815bfe4cf1b92b8f9a95b7479dadf4"
       },
       "macos-x64": {
         "asset": "copywiz-macos-intel.tar.gz",
-        "sha256": "7eb4f1fecdceb9cb005999fa9d1a3249826cd21f98cfb08710db0d67b31a2dad"
+        "sha256": "bf6e5eb95b46c498ca9b320d9338cbf242ba2ce54e66f863193ae4704fa9c7ee"
       }
     }
   },
   "DiskWiz": {
-    "version": "0.1.2",
+    "version": "0.2.0",
     "command": "diskwiz",
     "files": {
       "windows-x64": {
-        "asset": "diskwiz-0.1.2-x86_64-pc-windows-msvc.zip",
-        "sha256": "991af9fc710ff06b7ae99fd0dd812a1298b1274694d5135c8cfe446ebb0c9fa8"
+        "asset": "diskwiz-0.2.0-x86_64-pc-windows-msvc.zip",
+        "sha256": "90f9849a8700e9ea65f730ed4bf59847af83bb51bc745abd2865b276418cfdca"
       },
       "linux-x64": {
-        "asset": "diskwiz-0.1.2-x86_64-unknown-linux-gnu.tar.gz",
-        "sha256": "6ef8bb607821ea5d49e7e07f3f0d87e2f6f126df9424b74807066eac739f6554"
+        "asset": "diskwiz-0.2.0-x86_64-unknown-linux-gnu.tar.gz",
+        "sha256": "a8637fa0cca157a641989340d1e0ef7b2a9bb22fcd958a9ced6c34854fbce09e"
       },
       "macos-arm64": {
-        "asset": "diskwiz-0.1.2-aarch64-apple-darwin.tar.gz",
-        "sha256": "ddf355b8ca5e5009667b05bbb502a1c034591d28d1a39dbc06c6d28a602104d3"
+        "asset": "diskwiz-0.2.0-aarch64-apple-darwin.tar.gz",
+        "sha256": "aa7ffa4ad2b42e890ebb86b51787960ed08d937c6fbbc328c8d5bfb81c1008d4"
       },
       "macos-x64": {
-        "asset": "diskwiz-0.1.2-x86_64-apple-darwin.tar.gz",
-        "sha256": "79c59dccddb893c8c965db2b1e9654d7ebcb102c888d641edc8864ef9693ed3c"
+        "asset": "diskwiz-0.2.0-x86_64-apple-darwin.tar.gz",
+        "sha256": "4248a69695ba231256f62c870ff55b60bb35a211921e45668c43948daeffaa90"
       }
     }
   },
   "GrepWiz": {
-    "version": "0.1.0",
+    "version": "0.2.0",
     "command": "grepwiz",
     "files": {
       "windows-x64": {
-        "asset": "grepwiz-0.1.0-x86_64-pc-windows-msvc.zip",
-        "sha256": "0f9fe4f7f89ec07b374b3bdd9cdc0207ad09154a8a08abe2467e8a0e61a02b37"
+        "asset": "grepwiz-0.2.0-x86_64-pc-windows-msvc.zip",
+        "sha256": "90d1d657152e196636786374677cad835a3af20da155c1b40f8c6258d8949c4d"
       },
       "linux-x64": {
-        "asset": "grepwiz-0.1.0-x86_64-unknown-linux-gnu.tar.gz",
-        "sha256": "3f332d9e0e0782785ac8f29c691ade8e00251516bb0ad1ddefb40ab11cc28416"
+        "asset": "grepwiz-0.2.0-x86_64-unknown-linux-gnu.tar.gz",
+        "sha256": "68f8e1e89581b75e382ffd12a9e638ed746f2999a7abd783787e4b038187bc18"
       },
       "macos-arm64": {
-        "asset": "grepwiz-0.1.0-aarch64-apple-darwin.tar.gz",
-        "sha256": "00af89b8e17adb84b5207c237067110ed15b4c3f874c7e10592a6a40a5d662fa"
+        "asset": "grepwiz-0.2.0-aarch64-apple-darwin.tar.gz",
+        "sha256": "f467a044ea721debc4004edf264f300f189443d5a01caa4819f0b8f865155b5b"
       },
       "macos-x64": {
-        "asset": "grepwiz-0.1.0-x86_64-apple-darwin.tar.gz",
-        "sha256": "b20e227b9bc8af73d2d242eb12aa563608812446cd1d2408d793d2c4825eb9d6"
+        "asset": "grepwiz-0.2.0-x86_64-apple-darwin.tar.gz",
+        "sha256": "28f20b876c88ef69326f2b8579461be5c5ff1f9227d9cd6b3fae90563f657da2"
       }
     }
   },
   "HashWiz": {
-    "version": "0.1.0",
+    "version": "0.2.0",
     "command": "hashwiz",
     "files": {
       "windows-x64": {
-        "asset": "hashwiz-0.1.0-x86_64-pc-windows-msvc.zip",
-        "sha256": "35a0e5b86c433f242b8bcf2afa262b2d297283e715c247227c63d538a4a4bed6"
+        "asset": "hashwiz-0.2.0-x86_64-pc-windows-msvc.zip",
+        "sha256": "618e75ad316a5c6eb49fec574aba16a0139e31429177d5904d916d480842fb4f"
       },
       "linux-x64": {
-        "asset": "hashwiz-0.1.0-x86_64-unknown-linux-gnu.tar.gz",
-        "sha256": "ee24f216f98e9cca6868423e511be41dbfacb785f55847e1c716b6b177d05d07"
+        "asset": "hashwiz-0.2.0-x86_64-unknown-linux-gnu.tar.gz",
+        "sha256": "eec4a2e7c5aa7621ef9f0b769b1c0176f8a2736781f071c0cd76c5fcdfd71cd3"
       },
       "macos-arm64": {
-        "asset": "hashwiz-0.1.0-aarch64-apple-darwin.tar.gz",
-        "sha256": "753f639257502308c1ba2173f2ad2a0417c7465623f93d96a72f1ee3188a5bb9"
+        "asset": "hashwiz-0.2.0-aarch64-apple-darwin.tar.gz",
+        "sha256": "251cbd75d3e4ebedc02baad11274d2969f751ec0a0a69ded8fa59ce14fb66963"
       },
       "macos-x64": {
-        "asset": "hashwiz-0.1.0-x86_64-apple-darwin.tar.gz",
-        "sha256": "951a8ac267a8cfb67bdaf2aa064c425cc40bf1409cd4214956d0bba593aa8349"
+        "asset": "hashwiz-0.2.0-x86_64-apple-darwin.tar.gz",
+        "sha256": "0b2114ccc5da7852359a69fbbe12ddd3adc88cf314cb58f46f0e56b851fcd7e8"
       }
     }
   },
   "SearchWiz": {
-    "version": "0.4.2",
+    "version": "0.4.4",
     "command": "searchwiz-cli",
     "files": {
       "windows-x64": {
         "asset": "searchwiz-windows-x64-portable.zip",
-        "sha256": "3d2363116157bbda92e60e9c3cc55bffc3770118f11264498a4ffc22ea575284"
+        "sha256": "5cd26b4dbc205843b72c3c5e32fd0fe08fcc973cfd4934bcf6723717e238d3d2"
       },
       "linux-x64": {
         "asset": "searchwiz-linux-x64.tar.gz",
-        "sha256": "7dc03e3083dc64e410aa0ed06d0ac4d530e429154457d0f82dafbad35dd09d9d"
+        "sha256": "dec5563f65a2291ab6fa81497b06fbffb4abdb79545724d7897f3993a3783b77"
       },
       "macos-arm64": {
         "asset": "searchwiz-macos-apple-silicon.tar.gz",
-        "sha256": "dc03df3331c919a568d8e0d56954948287a663293d97de2cbee7bfc8411e63c6"
+        "sha256": "b2f34ba21278c29e8d162890fad839282adbd6f85b25b0f6b965cddf943ee921"
       },
       "macos-x64": {
         "asset": "searchwiz-macos-intel.tar.gz",
-        "sha256": "29f23cb0959554e62d59cb40cb0b08a6ee5f182c0d26ea438fe6f8c547c360e8"
+        "sha256": "db636c40b7ab5bbbf7c38d6669cd86b1824a188942bad81d5d9b979c2ebc62e5"
       }
     }
   },
   "SpaceWiz": {
-    "version": "0.6.2",
+    "version": "0.6.4",
     "command": "spacewiz-scan",
     "files": {
       "windows-x64": {
         "asset": "spacewiz-x86_64-pc-windows-msvc.zip",
-        "sha256": "87f35d51cffc4725844730d38bb3ed0ed411f33c533c47d6a9a59e283350850c"
+        "sha256": "eacf527e65f9eb10c9c0b0a50458b6cfe313d23777c4f2da4dc03663b61ebbe6"
       },
       "linux-x64": {
         "asset": "spacewiz-x86_64-unknown-linux-gnu.tar.gz",
-        "sha256": "3901cc48ff554b1908fe1cf472fa8ec834bec24cc07590f228f4b95ca243e8fd"
+        "sha256": "48198e8dc520a9315c6cc5ca642425ff7981f491e9a868f4dd7d6e40fd0a100d"
       },
       "macos-arm64": {
         "asset": "spacewiz-aarch64-apple-darwin.tar.gz",
-        "sha256": "964af21703c5e15b9e5a3770c5dd437fbc7054daf6b015584288c6a815eb15cf"
+        "sha256": "7e384184322ed76aa7f2fb17c06989d211215de184159df36b28c29bfd8eee1d"
       },
       "macos-x64": {
         "asset": "spacewiz-x86_64-apple-darwin.tar.gz",
-        "sha256": "d10cc7f8213ddf837255d77da60cbb46db9cc9a3a352862fa3ce8c1e231c9604"
+        "sha256": "422e093f6598f243a6c1a033713b5b88241b7bf59da5d7ecd452a7503078995e"
       }
     }
   },
   "StartWiz": {
-    "version": "0.2.0",
+    "version": "0.2.14",
     "command": "startwiz",
     "files": {
       "windows-x64": {
         "asset": "startwiz-windows-x64.exe",
-        "sha256": "e85f0b0ee029b0ef00eec26417eb2acb991c2087a5dc78928a735c8b43847b44"
+        "sha256": "e6a834c33744024bd68ab957fa5ee5fafe39ff97b34174525b52b66c7a904df5"
       },
       "linux-x64": {
         "asset": "startwiz-linux-x64",
-        "sha256": "b8202c1c00e8b6cb1d2b2c47b41aa5e70675986c44c7b697cb51f4e2ae15114b"
+        "sha256": "e682e15f20d7f44fbb6dcab29ad824e2c9f67793b4bc2bf8c38dc20f30112735"
       },
       "macos-arm64": {
         "asset": "startwiz-macos-arm64",
-        "sha256": "66ae680c89fa38646e8511f7e088cf753e8630ff6f22cbad11366a698e2d5480"
+        "sha256": "76d307cb9058a4c612c67e5e434a30cf41741498c80d30b3e975501a13dcc468"
       },
       "macos-x64": {
         "asset": "startwiz-macos-x64",
-        "sha256": "0d6b95701dc1b84509dad5c163416f9713686af63a2f9cd845717efafd300691"
+        "sha256": "ae7dc7d9a99cb31209c90a9beb546554798b739e702799246b293f2bbabb34e9"
       }
     }
   },
   "WatchWiz": {
-    "version": "0.1.0",
+    "version": "0.2.0",
     "command": "watchwiz",
     "files": {
       "windows-x64": {
-        "asset": "watchwiz-0.1.0-x86_64-pc-windows-msvc.zip",
-        "sha256": "d341f797df8dffadc253e18db89fd3d44435bc6c7a5449447c7907225e4412f4"
+        "asset": "watchwiz-0.2.0-x86_64-pc-windows-msvc.zip",
+        "sha256": "d8c708c4ab359d1624bb48b55af2491254d519d87da4080322fca102b48d5083"
       },
       "linux-x64": {
-        "asset": "watchwiz-0.1.0-x86_64-unknown-linux-gnu.tar.gz",
-        "sha256": "f94511ed519b8b0f3c84ad86880debbb5ca631b9dc601715de32f003c95de725"
+        "asset": "watchwiz-0.2.0-x86_64-unknown-linux-gnu.tar.gz",
+        "sha256": "265e0c6d207f45be0301c88e475ab51d2f03912a81a337d37f9e038c9363c1ef"
       },
       "macos-arm64": {
-        "asset": "watchwiz-0.1.0-aarch64-apple-darwin.tar.gz",
-        "sha256": "127a0c59d5c8fdaa8366d3a62ef5b48c0ce59b552cfeae65f567479f1ac30dda"
+        "asset": "watchwiz-0.2.0-aarch64-apple-darwin.tar.gz",
+        "sha256": "9adfcce60d1de7529384028c6724fa331c4cc658d50bea9bde927b9f8f750673"
       },
       "macos-x64": {
-        "asset": "watchwiz-0.1.0-x86_64-apple-darwin.tar.gz",
-        "sha256": "772cd3186368df0232ee2dadd94ec18a1e7e15d1d0b05ff51fa8bc91b99dd0f2"
+        "asset": "watchwiz-0.2.0-x86_64-apple-darwin.tar.gz",
+        "sha256": "d543561b007a34410df380c736e55d64dd6e923cbadcb5e600b8b46052e77949"
       }
     }
   },
   "ZipWiz": {
-    "version": "0.3.5",
+    "version": "0.3.7",
     "command": "zwz",
     "files": {
       "windows-x64": {
         "asset": "zipwiz-windows-x64-cli.zip",
-        "sha256": "2c4a4841c7f1314185ee1516723025c0bfb27a1ddf2f389108a5889c94f8f6c5"
+        "sha256": "1c7adf97a7f1b909128e6a5533eba8588929d20786b30396eb2967b7e45dea6a"
       },
       "linux-x64": {
         "asset": "zipwiz-linux-x64-cli.tar.gz",
-        "sha256": "8296eb838e74c07c5009395adc614ee81101fb5829ef8e07e1aad2db3fa7b662"
+        "sha256": "53fcf422f5da44a240ab9dabda635ee152d88c9601c7b0e292433df3e18ffa8b"
       },
       "macos-arm64": {
         "asset": "zipwiz-macos-apple-silicon-cli.tar.gz",
-        "sha256": "2b7a91c49da9fe8612e6c3c1de438f6f27bbc463d28f41e175385acf8e629ac5"
+        "sha256": "b072d3c65406a75ec82a840c76c2434758b8b9239829c40c45859c800da3f75b"
       },
       "macos-x64": {
         "asset": "zipwiz-macos-intel-cli.tar.gz",
-        "sha256": "ee1b67470b90646296875c4084241bad187e774889bbca2c2f78f17062d43a9b"
+        "sha256": "193ad6096cf504f5fa3ee978fbb9ed7065b0ea1edc6a6de5ff3c0ba68672ca2c"
       }
     }
   }
