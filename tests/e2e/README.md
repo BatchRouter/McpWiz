@@ -36,3 +36,9 @@ python tests/e2e/package_and_process.py /path/to/mwz /path/to/ewiz /path/to/twz 
 ```
 
 This checks package inspection, rejection of broken and out-of-scope paths, and simulated process activity with and without permission.
+
+## Codex discovery
+
+After [registering McpWiz](../../docs/clients.md#codex) with the default read-only permissions, run `python tests/e2e/codex_discovery.py` from the repository root in the Python environment above. The check uses the installed Codex CLI and its current configuration. It starts a fresh local app server, requests the catalog for `mcpwiz` and verifies the names and input schemas. It fails if any opt-in tool is visible. It does not change settings, start a chat, request a model response or call a Wiz backend.
+
+This check uses the experimental app-server protocol tested with Codex CLI 0.172.0. Use the stdio tests above to verify real backend calls independently of Codex.
