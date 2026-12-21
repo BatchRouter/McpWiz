@@ -252,17 +252,63 @@ async fn discovery_calls_tools_without_initialization_or_installed_backends() {
     assert_eq!(projects["taskwiz"]["operations"], json!([]));
     assert_eq!(projects["taskwiz"]["guide_only"], false);
     assert_eq!(projects["corewiz"]["guide_only"], true);
+    let mut releases = 0;
+    let mut targets = 0;
+    let mut published = 0;
+    let mut previews = 0;
+    let mut files = std::collections::BTreeSet::new();
     for (id, project) in projects {
         let response = wire
             .call("wiz_guide", json!({"project":project["name"]}))
             .await;
         assert_eq!(&response["result"]["structuredContent"], project);
+        assert!(project.get("installers").is_none());
+        let response = wire
+            .call(
+                "wiz_guide",
+                json!({"project":id, "include_installers":true}),
+            )
+            .await;
+        let catalog = &response["result"]["structuredContent"]["installers"];
+        assert_eq!(catalog["snapshot"], "2026-12-21");
+        let packages = catalog["packages"].as_array().unwrap();
+        assert!(!packages.is_empty());
+        for package in packages {
+            let name = project["name"].as_str().unwrap();
+            let version = package["release"].as_str().unwrap();
+            let file = format!("{name}-{version}-Setup.ewz");
+            assert_eq!(package["file"], file);
+            assert!(files.insert(file));
+            assert_eq!(
+                package["source_release"],
+                format!("https://github.com/BatchRouter/{name}/releases/tag/{version}")
+            );
+            let digest = package["sha256"].as_str().unwrap();
+            assert!(digest.len() == 64 && digest.bytes().all(|b| b.is_ascii_hexdigit()));
+            assert!(package["bytes"].as_u64().unwrap() > 0);
+            let setup = name == "StartWiz" && matches!(version, "v0.2.11" | "v0.2.13" | "v0.2.14");
+            assert_eq!(package["published_setup"], setup);
+            assert_eq!(package["kind"] == "Setup", setup);
+            published += usize::from(setup);
+            previews += usize::from(package["channel"] == "Preview");
+            releases += 1;
+            targets += package["targets"].as_array().unwrap().len();
+        }
         assert_eq!(
             project["guide"],
             format!("https://batchrouter.github.io/DocWiz/{id}/")
         );
     }
+    assert_eq!((releases, targets, published, previews), (136, 479, 3, 25));
     for (tool, args) in [
+        (
+            "wiz_guide",
+            json!({"project":"ExeWiz","include_installers":"yes"}),
+        ),
+        (
+            "wiz_guide",
+            json!({"project":"ExeWiz","include_installers":true,"install":true}),
+        ),
         ("startwiz_plan", json!({"tools":["--version"]})),
         ("startwiz_plan", json!({"tools":["ExeWiz"]})),
         ("wiz_guide", json!({"project":"unknown"})),

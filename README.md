@@ -78,6 +78,8 @@ Use `mwz --root <directory>` or the compatible `mcpwiz --root <directory>` to st
 
 In the development build, `wiz_status` lists the operations each project exposes with your current permissions. Use `exewiz_inspect` to verify a package and `exewiz_test` to extract every target in temporary storage. Neither command launches the app.
 
+For a specific version, send `{"project":"GrepWiz","include_installers":true}` to `wiz_guide` in the development build. The [installer inventory](docs/tools.md#look-up-an-ewz-installer) includes target systems, filenames, checksums and original release links. The lookup runs offline.
+
 To share process names and resource use across the computer, enable `--allow-process-list` and call `taskwiz_list`.
 
 File tools are read-only by default. Add `--allow-write` for copies and archives at new destinations or to run a temporary-file I/O benchmark. Add `--api-url` for each exact URL you want to make available to the GET tool. Windows operators can add `--allow-desktop` to open FileWiz, KeyWiz and the ShellWiz preview for ordinary desktop interaction. [Tool arguments and examples](docs/tools.md) · [Workspace, network and desktop limits](docs/design.md)

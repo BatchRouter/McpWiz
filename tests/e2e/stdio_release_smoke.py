@@ -2,6 +2,7 @@
 
 import argparse
 import asyncio
+import csv
 import hashlib
 import json
 import os
@@ -204,6 +205,25 @@ async def check_search_kinds(client, root):
     print("PASS SearchWiz file and folder filtering constrains the one-result limit")
 
 
+async def check_installer_guides(client):
+    inventory = Path(__file__).resolve().parents[2] / "docs/installers.tsv"
+    expected = {name: [] for name in PROJECTS.values()}
+    with inventory.open(encoding="utf-8") as file:
+        for row in csv.DictReader(file, delimiter="\t"):
+            expected[row["product"]].append({
+                "release": row["release"], "channel": row["channel"], "kind": row["kind"],
+                "targets": row["targets"].split(","), "file": row["file"], "bytes": int(row["bytes"]),
+                "sha256": row["sha256"], "source_release": row["source"],
+                "published_setup": row["kind"] == "Setup",
+            })
+    for name, packages in expected.items():
+        guide = await call(client, "wiz_guide", {"project": name.lower(), "include_installers": True})
+        assert guide["installers"] == {"snapshot": "2026-12-21", "packages": packages}, name
+    await rejected(client, "wiz_guide", {"project": "GrepWiz", "include_installers": "false"})
+    await rejected(client, "wiz_guide", {"project": "GrepWiz", "include_installers": True, "install": True})
+    print("PASS installer guides match every reviewed release and reject extra actions")
+
+
 async def check_read_tools(client, backends, env, root):
     # Create all input data before comparing the workspace for unintended writes.
     sync_directory = root / "sync-destination"
@@ -219,7 +239,8 @@ async def check_read_tools(client, backends, env, root):
     before = snapshot(root)
 
     guide = await call(client, "wiz_guide", {"project": "McpWiz"})
-    assert guide["name"] == "McpWiz", guide
+    assert guide["name"] == "McpWiz" and "installers" not in guide, guide
+    await check_installer_guides(client)
     assert guide["guide"] == "https://batchrouter.github.io/DocWiz/mcpwiz/", guide
     assert guide["repository"] == "https://github.com/BatchRouter/McpWiz", guide
     await rejected(client, "wiz_guide", {"project": "missing-wiz"})

@@ -7,6 +7,7 @@ mod disk;
 mod exe;
 mod grep;
 mod hash;
+mod installers;
 mod report;
 mod search;
 mod space;

@@ -17,6 +17,9 @@ pub(super) const PLAN: &str = "startwiz_plan";
 struct GuideInput {
     /// Public project name, such as HashWiz. See wiz_status for names.
     project: String,
+    /// Include the offline EWZ collection snapshot for this project. No download or installation.
+    #[serde(default)]
+    include_installers: bool,
 }
 
 #[derive(Serialize, JsonSchema)]
@@ -28,6 +31,8 @@ struct Operation {
 
 #[derive(Serialize, JsonSchema)]
 pub(crate) struct Project {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    installers: Option<super::installers::Collection>,
     /// Projects with no native operation use documentation and resource links.
     guide_only: bool,
     /// Tools advertised for this project in this session.
@@ -57,6 +62,7 @@ impl Project {
             website: format!("https://batchrouter.github.io/{name}/"),
             repository: format!("https://github.com/BatchRouter/{name}"),
             commands: None,
+            installers: None,
             guide_only: true,
             operations: Vec::new(),
             available: None,
@@ -146,17 +152,25 @@ pub(super) fn guide_tool() -> Tool {
     super::tool::<GuideInput, Project>(
         GUIDE,
         "Find a Wiz guide",
-        "Look up a Wiz project locally. Return usage guidance and official manual, website and source links.",
+        "Look up a Wiz project locally. Return usage guidance and official links. Set include_installers for versioned EWZ filenames, checksums and targets. Review candidates are distinct from published setups.",
         true,
     )
 }
 
 pub(super) fn guide(projects: &Map<String, Value>, arguments: Value) -> Result<Value, String> {
-    let GuideInput { project } = input(arguments)?;
-    projects
+    let GuideInput {
+        project,
+        include_installers,
+    } = input(arguments)?;
+    let mut guide = projects
         .get(&project.trim().to_ascii_lowercase())
         .cloned()
-        .ok_or_else(|| "Unknown project. Use wiz_status for the public Wiz names.".into())
+        .ok_or("Unknown project. Use wiz_status for the public Wiz names.")?;
+    if include_installers {
+        let name = guide["name"].as_str().ok_or("Missing project name")?;
+        guide["installers"] = output(super::installers::for_project(name)?)?;
+    }
+    Ok(guide)
 }
 
 #[derive(Deserialize, JsonSchema)]
