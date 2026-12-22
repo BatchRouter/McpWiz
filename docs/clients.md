@@ -50,9 +50,9 @@ Start a new Codex session and enter `/mcp` to check the connection. Ask “Use M
 
 ### Install the MCP Bundle
 
-Claude Desktop installs McpWiz from one file, without editing JSON. Download `mcpwiz-0.3.0.mcpb` from the [v0.3.0 release](https://github.com/BatchRouter/McpWiz/releases/tag/v0.3.0) and check it against the release's `SHA256SUMS` like the [portable archives](install.md#portable-archives).
+Claude Desktop installs McpWiz from one file, without editing JSON. Download `mcpwiz-0.4.0.mcpb` from the [v0.4.0 release](https://github.com/BatchRouter/McpWiz/releases/tag/v0.4.0) and check it against the release's `SHA256SUMS` like the [portable archives](install.md#portable-archives).
 
-1. Double-click `mcpwiz-0.3.0.mcpb`, or drag it onto **Settings** > **Extensions** in Claude Desktop.
+1. Double-click `mcpwiz-0.4.0.mcpb`, or drag it onto **Settings** > **Extensions** in Claude Desktop.
 2. Review the extension and choose **Install**.
 3. Choose your **Workspace folder**. Tool paths are relative to it.
 4. Leave **Allow new files** off for a read-only workspace. Enable it when you want Claude to add copies or archives, or run the temporary-file I/O tool.
@@ -99,7 +99,11 @@ command = '/home/sam/.local/bin/mwz'
 args = ['--root', '/home/sam/mcpwiz-demo', '--searchwiz', '/home/sam/.local/bin/srw', '--zipwiz', '/home/sam/.local/bin/zwz']
 ```
 
-Use the same argument sequence in the Claude Desktop `args` array. The overrides are `--spacewiz`, `--searchwiz`, `--copywiz`, `--zipwiz`, `--grepwiz`, `--hashwiz`, `--watchwiz`, `--benchwiz`, `--diskwiz`, `--apiwiz` and `--startwiz`. Windows desktop overrides are `--filewiz`, `--keywiz` and `--shellwiz`.
+Use the same argument sequence in the Claude Desktop `args` array. The overrides are `--exewiz`, `--taskwiz`, `--spacewiz`, `--searchwiz`, `--copywiz`, `--zipwiz`, `--grepwiz`, `--hashwiz`, `--watchwiz`, `--benchwiz`, `--diskwiz`, `--apiwiz` and `--startwiz`. Windows desktop overrides are `--filewiz`, `--keywiz` and `--shellwiz`.
+
+## Package checks and process activity
+
+Use `--exewiz` with the absolute path to `ewiz` to verify packages without opening them. The file must be inside the workspace. Process names can reveal activity across the whole computer. Select **Share process activity** or add `--allow-process-list` to enable `taskwiz_list` on a trusted connection. Set `--taskwiz` to the absolute path to `twz` if needed. No process control is exposed.
 
 ## Enable writes
 

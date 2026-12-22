@@ -10,7 +10,9 @@ use tokio::{
 const CLIENT: &str = "mcpwiz-wire-test";
 const LEGACY: [&str; 4] = ["2024-11-05", "2025-03-26", "2025-06-18", "2025-11-25"];
 const CURRENT: &str = "2026-07-28";
-const READ_TOOLS: [&str; 13] = [
+const READ_TOOLS: [&str; 15] = [
+    "exewiz_inspect",
+    "exewiz_test",
     "wiz_guide",
     "startwiz_plan",
     "grepwiz_search",
@@ -236,24 +238,85 @@ async fn discovery_calls_tools_without_initialization_or_installed_backends() {
     let content = &status["result"]["structuredContent"];
     assert_eq!(content["allow_write"], true);
     let projects = content["projects"].as_object().unwrap();
-    assert_eq!(projects.len(), 19);
+    assert_eq!(projects.len(), 20);
     assert_eq!(projects["exewiz"]["commands"], json!(["ewiz"]));
     assert_eq!(projects["mcpwiz"]["commands"], json!(["mwz", "mcpwiz"]));
-    assert_eq!(content["tools"].as_array().unwrap().len(), 17);
+    assert_eq!(content["tools"].as_array().unwrap().len(), 19);
+    assert_eq!(
+        projects["exewiz"]["operations"],
+        json!([
+            {"name":"exewiz_inspect","configured":false},
+            {"name":"exewiz_test","configured":false}
+        ])
+    );
+    assert_eq!(projects["taskwiz"]["operations"], json!([]));
+    assert_eq!(projects["taskwiz"]["guide_only"], false);
+    assert_eq!(projects["corewiz"]["guide_only"], true);
+    let mut releases = 0;
+    let mut targets = 0;
+    let mut published = 0;
+    let mut previews = 0;
+    let mut files = std::collections::BTreeSet::new();
     for (id, project) in projects {
         let response = wire
             .call("wiz_guide", json!({"project":project["name"]}))
             .await;
         assert_eq!(&response["result"]["structuredContent"], project);
+        assert!(project.get("installers").is_none());
+        let response = wire
+            .call(
+                "wiz_guide",
+                json!({"project":id, "include_installers":true}),
+            )
+            .await;
+        let catalog = &response["result"]["structuredContent"]["installers"];
+        assert_eq!(catalog["snapshot"], "2026-12-21");
+        let packages = catalog["packages"].as_array().unwrap();
+        assert!(!packages.is_empty());
+        for package in packages {
+            let name = project["name"].as_str().unwrap();
+            let version = package["release"].as_str().unwrap();
+            let file = format!("{name}-{version}-Setup.ewz");
+            assert_eq!(package["file"], file);
+            assert!(files.insert(file));
+            assert_eq!(
+                package["source_release"],
+                format!("https://github.com/BatchRouter/{name}/releases/tag/{version}")
+            );
+            let digest = package["sha256"].as_str().unwrap();
+            assert!(digest.len() == 64 && digest.bytes().all(|b| b.is_ascii_hexdigit()));
+            assert!(package["bytes"].as_u64().unwrap() > 0);
+            let setup = name == "StartWiz" && matches!(version, "v0.2.11" | "v0.2.13" | "v0.2.14");
+            assert_eq!(package["published_setup"], setup);
+            assert_eq!(package["kind"] == "Setup", setup);
+            published += usize::from(setup);
+            previews += usize::from(package["channel"] == "Preview");
+            releases += 1;
+            targets += package["targets"].as_array().unwrap().len();
+        }
         assert_eq!(
             project["guide"],
             format!("https://batchrouter.github.io/DocWiz/{id}/")
         );
     }
+    assert_eq!((releases, targets, published, previews), (136, 479, 3, 25));
     for (tool, args) in [
+        (
+            "wiz_guide",
+            json!({"project":"ExeWiz","include_installers":"yes"}),
+        ),
+        (
+            "wiz_guide",
+            json!({"project":"ExeWiz","include_installers":true,"install":true}),
+        ),
         ("startwiz_plan", json!({"tools":["--version"]})),
         ("startwiz_plan", json!({"tools":["ExeWiz"]})),
         ("wiz_guide", json!({"project":"unknown"})),
+        ("exewiz_inspect", json!({"path":"../outside.ewz"})),
+        ("exewiz_inspect", json!({"path":"."})),
+        ("exewiz_test", json!({"path":"../outside.ewz"})),
+        ("exewiz_test", json!({"path":"file.ewz","run":true})),
+        ("exewiz_inspect", json!({"path":"file.ewz","run":true})),
         ("benchwiz_read_report", json!({"path":"../report.json"})),
     ] {
         let error = wire.call(tool, args).await;
@@ -261,6 +324,7 @@ async fn discovery_calls_tools_without_initialization_or_installed_backends() {
     }
     for tool in [
         "apiwiz_get",
+        "taskwiz_list",
         "filewiz_open",
         "keywiz_open",
         "shellwiz_preview",
@@ -359,6 +423,8 @@ async fn desktop_permission_is_separate_and_rejects_external_paths_and_flags() {
         ("keywiz_open", json!({"apply":true})),
         ("shellwiz_preview", json!({"mode":"desktop"})),
     ] {
+        let project = name.split_once('_').unwrap().0;
+        assert_eq!(content["projects"][project]["operations"][0]["name"], name);
         let response = wire.call(name, args).await;
         assert_eq!(response["result"]["isError"], true, "{response}");
     }

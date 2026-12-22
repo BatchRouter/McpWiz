@@ -4,11 +4,14 @@ mod catalog;
 mod copy;
 mod desktop;
 mod disk;
+mod exe;
 mod grep;
 mod hash;
+mod installers;
 mod report;
 mod search;
 mod space;
+mod task;
 mod watch;
 mod zip;
 
@@ -32,6 +35,8 @@ use crate::runtime::Runtime;
 pub(crate) fn tools(runtime: &Runtime) -> Vec<Tool> {
     let mut tools = vec![
         catalog::guide_tool(),
+        exe::tool(),
+        exe::test_tool(),
         catalog::plan_tool(),
         grep::tool(),
         hash::tool(),
@@ -44,6 +49,9 @@ pub(crate) fn tools(runtime: &Runtime) -> Vec<Tool> {
         zip::list_tool(),
         zip::test_tool(),
     ];
+    if runtime.allow_process_list {
+        tools.push(task::tool());
+    }
     if !runtime.api_urls().is_empty() {
         tools.push(api::tool());
     }
@@ -59,12 +67,16 @@ pub(crate) fn tools(runtime: &Runtime) -> Vec<Tool> {
 
 pub(crate) async fn call(
     runtime: &Runtime,
+    projects: &serde_json::Map<String, Value>,
     name: &str,
     arguments: Value,
     cancel: CancellationToken,
 ) -> Option<Result<Value, String>> {
     Some(match name {
-        catalog::GUIDE => catalog::guide(runtime, arguments),
+        exe::TEST => exe::test(runtime, arguments, cancel).await,
+        exe::NAME => exe::inspect(runtime, arguments, cancel).await,
+        task::NAME if runtime.allow_process_list => task::list(runtime, arguments, cancel).await,
+        catalog::GUIDE => catalog::guide(projects, arguments),
         catalog::PLAN => catalog::plan(runtime, arguments, cancel).await,
         grep::NAME => grep::run(runtime, arguments, cancel).await,
         hash::NAME => hash::run(runtime, arguments, cancel).await,

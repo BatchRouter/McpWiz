@@ -4,7 +4,7 @@
 
 [McpWiz](../../README.md) / [Design and verification](../../docs/design.md) / Released backends over stdio
 
-`stdio_release_smoke.py` starts the supplied McpWiz executable and uses the official MCP Python SDK to discover, list, and call its tools. It downloads eleven pinned public Wiz CLI releases, verifies SHA-256 and the reported version, then runs the backends from a temporary directory. The test supports Windows x64, Linux x64, macOS Apple Silicon, and macOS Intel.
+`stdio_release_smoke.py` starts the supplied McpWiz executable and uses the official MCP Python SDK to discover, list, and call its tools. It downloads thirteen pinned public Wiz CLI releases, verifies SHA-256 and the reported version, then runs the backends from a temporary directory. The test supports Windows x64, Linux x64, macOS Apple Silicon, and macOS Intel.
 
 Run from the McpWiz repository with Python 3.12 or newer and network access to PyPI and GitHub Releases. The example uses the executable from [`cargo build --locked --release`](../../README.md#build-from-source). To test a public build, set `--mcpwiz` to the verified binary from a [release archive](../../docs/install.md).
 
@@ -25,3 +25,20 @@ The [release pins](release_pins.json) list the exact package names, versions and
 The fixtures contain generated files, a synthetic default SearchWiz index and a private executable search path. The default session checks scoped filename and content search, hashes, filesystem watch events, a sync preview, a virtual GPT plan, BenchWiz report reading, DocWiz guide links and StartWiz dry runs. The write-enabled session verifies byte-for-byte copies and restores, built-in ZWZ, ZIP, 7z and TAR.GZ archives, and a 1 MiB temporary-file benchmark.
 
 A directory junction on Windows or a symbolic link on macOS and Linux tests the workspace boundary. Missing CLIs, overlapping copy paths, existing destinations and out-of-scope paths return errors. Desktop launch tools and HTTP requests need separate opt-ins. The HTTP test uses a loopback fixture to verify URL matching, sanitized responses and disabled redirects. It never contacts an external API.
+
+
+## ExeWiz and TaskWiz
+
+The release smoke test runs this check automatically. To run it on its own, use the verified ExeWiz 0.5.1 kit with its Orbit.ewz fixture and TaskWiz 0.1.0. With the same Python environment, supply absolute paths to the built server and the extracted files.
+
+```sh
+python tests/e2e/package_and_process.py /path/to/mwz /path/to/ewiz /path/to/twz /path/to/Orbit.ewz
+```
+
+The test compares inspection and extraction results, checks the workspace for changed files, and rejects corrupt packages, links outside the workspace and unexpected launch flags. It also compares the operations advertised for each project with the client tool list before and after enabling simulated process snapshots.
+
+## Codex discovery
+
+After [registering McpWiz](../../docs/clients.md#codex) with the default read-only permissions, run `python tests/e2e/codex_discovery.py` from the repository root in the Python environment above. The check uses the installed Codex CLI and its current configuration. It starts a fresh local app server, requests the catalog for `mcpwiz` and verifies the names and input schemas. It fails if any opt-in tool is visible. It does not change settings, start a chat, request a model response or call a Wiz backend.
+
+This check uses the experimental app-server protocol tested with Codex CLI 0.172.0. Use the stdio tests above to verify real backend calls independently of Codex.

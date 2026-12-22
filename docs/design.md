@@ -4,7 +4,9 @@ McpWiz is a local stdio server. An MCP client starts `mwz` or `mcpwiz` as a chil
 
 ## Use the existing tools
 
-McpWiz translates typed requests into fixed CLI calls and converts their outputs into small result objects. Use the [pinned backend releases](install.md#install-the-wiz-tools) when reproducing the tool checks. The built-in guide links 19 Wiz projects to their documentation, including the ExeWiz package launcher. StartWiz supplies dry-run installation plans through its separate executable.
+McpWiz translates typed requests into fixed CLI calls and converts their outputs into small result objects. Use the [pinned backend releases](install.md#install-the-wiz-tools) when reproducing the tool checks. The built-in guide links 20 Wiz projects to their documentation, including the ExeWiz package launcher. StartWiz supplies dry-run installation plans through its separate executable.
+
+McpWiz derives project operations from the permission-filtered tool list at startup. Both discovery calls use that snapshot. Package inspection and extraction share a workspace path check. The extraction tool calls `ewiz test <path> --json` and requires a complete result for every declared target with execution disabled. Both tools omit the update channel from the response.
 
 `mwz desktop` uses the same workspace validation, permissions, executable lookup and tool list to check a local client configuration. The app copies settings for the client to use on its next start. Checking the settings leaves the workspace and client configuration files untouched.
 
