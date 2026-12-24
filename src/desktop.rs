@@ -30,7 +30,7 @@ pub(crate) fn run(root: Option<PathBuf>) -> Result<(), String> {
     eframe::run_native(
         "McpWiz",
         eframe::NativeOptions {
-            viewport: egui::ViewportBuilder::default()
+            viewport: wiz_ui::frameless(egui::ViewportBuilder::default())
                 .with_icon(window_icon()?)
                 .with_app_id("io.github.batchrouter.mcpwiz")
                 .with_inner_size([1050.0, 775.0])
@@ -519,7 +519,7 @@ impl eframe::App for Desktop {
         }
 
         ui.add_enabled_ui(self.settings.is_none(), |ui| {
-            Header::new(PRODUCT).show_inside(ui, |header| {
+            Header::new(PRODUCT).window().show_inside(ui, |header| {
                 header.leading(|ui| {
                     for (view, icon, label) in [
                         (View::Setup, Icon::Link, "Setup"),
