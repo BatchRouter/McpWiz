@@ -1,0 +1,4 @@
+--only-binary :all:
+mcp==2.3.0
+# The last release with a wheel for Intel Macs.
+cryptography==48.0.1
