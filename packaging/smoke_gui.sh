@@ -8,7 +8,8 @@ cp "$1" "$scratch/mcpwiz-desktop"
 
 export XDG_CACHE_HOME="$scratch/cache" XDG_CONFIG_HOME="$scratch/config" XDG_DATA_HOME="$scratch/data"
 export XDG_RUNTIME_DIR="$scratch/runtime" XDG_STATE_HOME="$scratch/state" LIBGL_ALWAYS_SOFTWARE=1
-env -u WAYLAND_DISPLAY -u WAYLAND_SOCKET dbus-run-session -- xvfb-run -a bash -se -- "$1" "$scratch" <<'SMOKE'
+# Without -noreset, Xvfb restarts after each xdotool call and can cut off the starting app.
+env -u WAYLAND_DISPLAY -u WAYLAND_SOCKET dbus-run-session -- xvfb-run -a -s "-screen 0 1280x920x24 -noreset -nolisten tcp" bash -se -- "$1" "$scratch" <<'SMOKE'
 check_window() (
     "$@" &
     app=$!

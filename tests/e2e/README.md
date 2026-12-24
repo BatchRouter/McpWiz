@@ -20,6 +20,8 @@ python3 -m venv /tmp/mcpwiz-e2e-client
 /tmp/mcpwiz-e2e-client/bin/python tests/e2e/stdio_release_smoke.py --mcpwiz target/release/mwz
 ```
 
+`requirements.txt` pins every Python package by hash. After changing `requirements.in`, regenerate it with the command in its header.
+
 The [release pins](release_pins.json) list the exact package names, versions and hashes. The client negotiates MCP protocol versions `2026-07-28` and `2025-11-25` in separate sessions and prints a `PASS` line for each completed check.
 
 The fixtures contain generated files, a synthetic default SearchWiz index and a private executable search path. The default session checks scoped filename and content search, hashes, filesystem watch events, a sync preview, a virtual GPT plan, BenchWiz report reading, DocWiz guide links and StartWiz dry runs. The write-enabled session verifies byte-for-byte copies and restores, built-in ZWZ, ZIP, 7z and TAR.GZ archives, and a 1 MiB temporary-file benchmark.
