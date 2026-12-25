@@ -310,6 +310,9 @@ pub(super) fn link_instead(error: io::Error, source: &Path, destination: &Path) 
         error.kind(),
         io::ErrorKind::InvalidInput | io::ErrorKind::Unsupported
     );
+    // macOS answers with this one, which has no error kind there.
+    #[cfg(unix)]
+    let unsupported = unsupported || error.raw_os_error() == Some(libc::ENOTSUP);
     if !unsupported || !source.is_file() {
         return Err(error);
     }
