@@ -1,17 +1,31 @@
-"""Exercise the executable and Unix installer from a built portable archive."""
+"""Talks to the server in a built archive. BuildWiz runs it on every system: smoke.py <archive>"""
 
-import argparse
+import hashlib
 import json
 import os
 from pathlib import Path
+import platform
 from queue import Empty, Queue
 import shutil
 import subprocess
 import sys
+import tarfile
 from tempfile import TemporaryDirectory, TemporaryFile
 from threading import Thread
+import tomllib
+import venv
 
-from release import ROOT, TARGETS, asset_name, binary_name, checked_contents, manifest_version, sha256sum
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def manifest_version():
+    return tomllib.loads((ROOT / "Cargo.toml").read_text(encoding="utf-8"))["package"]["version"]
+
+
+def sha256(path):
+    with path.open("rb") as stream:
+        return hashlib.file_digest(stream, "sha256").hexdigest()
 
 
 def run_version(binary, version):
@@ -85,80 +99,63 @@ def check_stdio(command):
             sys.stderr.write(errors.read())
 
 
-def check_unix_installer(archive, version, workspace):
-    fixtures = workspace / "fixtures"
-    fixtures.mkdir()
-    shutil.copyfile(archive, fixtures / archive.name)
-    sums = fixtures / "SHA256SUMS"
-    sums.write_text(f"{sha256sum(archive)}  {archive.name}\n", encoding="ascii")
-    tools = workspace / "tools"
+def check_default_folder(archive, version, workspace):
+    """install.sh without XDG_BIN_HOME. BuildWiz checks it with that folder, an update and a damaged file."""
+    downloads, tools = workspace / "downloads", workspace / "tools"
+    downloads.mkdir()
     tools.mkdir()
+    shutil.copyfile(archive, downloads / archive.name)
+    (downloads / "SHA256SUMS").write_text(f"{sha256(archive)}  {archive.name}\n", encoding="ascii")
     curl = tools / "curl"
     curl.write_text("""#!/bin/sh
 set -eu
 while [ "$#" -gt 2 ]; do shift; done
 case "$2" in
     "https://github.com/BatchRouter/McpWiz/releases/download/$MCPWIZ_TEST_TAG/"*)
-        cp "$MCPWIZ_TEST_FIXTURES/${2##*/}" "$1" ;;
+        cp "$MCPWIZ_TEST_FILES/${2##*/}" "$1" ;;
     *) exit 2 ;;
 esac
 """, encoding="ascii")
     curl.chmod(0o755)
-    destination = workspace / "custom bin"
     env = dict(os.environ, HOME=str(workspace), PATH=str(tools) + os.pathsep + os.environ["PATH"],
-               MCPWIZ_TEST_FIXTURES=str(fixtures), MCPWIZ_TEST_TAG=f"v{version}")
-    installer = ["sh", ROOT / "install.sh", f"v{version}"]
-
+               MCPWIZ_TEST_FILES=str(downloads), MCPWIZ_TEST_TAG=f"v{version}")
     env.pop("XDG_BIN_HOME", None)
-    subprocess.run(installer, env=env, check=True, timeout=30)
+    subprocess.run(["sh", ROOT / "install.sh", f"v{version}"], env=env, check=True, timeout=30)
     for name in ("mwz", "mcpwiz"):
-        run_version(workspace / ".local/bin" / name, version)
+        installed = workspace / ".local/bin" / name
+        run_version(installed, version)
+        check_stdio([installed, "--root", workspace])
 
-    env["XDG_BIN_HOME"] = str(destination)
-    subprocess.run(installer, env=env, check=True, timeout=30)
-    subprocess.run(installer, env=env, check=True, timeout=30)
-    installed = {path: path.read_bytes() for path in (destination / "mwz", destination / "mcpwiz")}
-    for path in installed:
-        run_version(path, version)
-        check_stdio([path, "--root", workspace])
 
-    sums.write_text(f"{'0' * 64}  {archive.name}\n", encoding="ascii")
-    result = subprocess.run(installer, env=env, capture_output=True, text=True, timeout=30)
-    if result.returncode == 0 or "Checksum mismatch" not in result.stderr:
-        raise ValueError("Installer accepted an archive with a mismatched checksum")
-    if set(destination.iterdir()) != installed.keys() or any(
-        path.read_bytes() != body for path, body in installed.items()
-    ):
-        raise ValueError("Installer modified the installed commands when checksum verification failed")
+def check_backends(binary, workspace):
+    """The official MCP client calls the released Wiz tools through this server."""
+    place = workspace / "client"
+    venv.create(place, with_pip=True)
+    python = place / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
+    subprocess.run([python, "-m", "pip", "install", "-q", "-r", ROOT / "tests/e2e/requirements.txt"], check=True, timeout=240)
+    subprocess.run([python, "-B", ROOT / "tests/e2e/stdio_release_smoke.py", "--mcpwiz", binary], cwd=ROOT, check=True, timeout=300)
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--target", required=True, choices=TARGETS)
-    parser.add_argument("--archive", required=True, type=Path)
-    parser.add_argument("--real-backends", action="store_true", help="Run the official MCP client's integration test")
-    args = parser.parse_args()
-    version = manifest_version()
-    if args.archive.name != asset_name(version, args.target):
-        parser.error("The archive filename must match the Cargo version and target")
-    contents = checked_contents(args.archive, args.target)
-    with TemporaryDirectory(prefix="mcpwiz-package-") as temp_dir:
+    archive, version = Path(sys.argv[1]).resolve(), manifest_version()
+    with TemporaryDirectory(prefix="mcpwiz-package-", ignore_cleanup_errors=True) as temp_dir:
         workspace = Path(temp_dir).resolve()
-        for name, body in contents.items():
-            (workspace / name).write_bytes(body)
+        shutil.unpack_archive(archive, workspace, **({"filter": "data"} if tarfile.is_tarfile(archive) else {}))
         root = workspace / "approved root"
         root.mkdir()
         for name in ("mcpwiz", "mwz"):
-            binary = workspace / binary_name(args.target, name)
-            binary.chmod(0o755)
+            binary = workspace / (name + ".exe" * (os.name == "nt"))
             run_version(binary, version)
             check_help(binary)
             check_stdio([binary, "--root", root])
+        if sys.platform == "linux":
+            window = Path(os.environ["BUILDWIZ"], "linux/window.sh")
+            subprocess.run(["bash", window, "^McpWiz$", binary, "desktop", "--root", root], check=True, timeout=120)
         if os.name != "nt":
-            check_unix_installer(args.archive, version, workspace)
-        if args.real_backends:
-            harness = ROOT / "tests/e2e/stdio_release_smoke.py"
-            subprocess.run([sys.executable, harness, "--mcpwiz", binary], cwd=ROOT, check=True, timeout=600)
+            check_default_folder(archive, version, workspace)
+        # Some of the Wiz tools have no release for Windows and Linux on ARM.
+        if sys.platform == "darwin" or platform.machine() in ("x86_64", "AMD64"):
+            check_backends(binary, workspace)
 
 
 if __name__ == "__main__":

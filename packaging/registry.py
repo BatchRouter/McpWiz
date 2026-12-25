@@ -8,8 +8,8 @@ from urllib.error import HTTPError
 from urllib.parse import quote
 from urllib.request import Request, urlopen
 
-from publish import release_view, remote_assets
-from release import REGISTRY_ENTRY, bundle_name, check_metadata_versions, manifest_version, sha256sum
+from publish import public_files
+from smoke import ROOT, manifest_version, sha256
 
 
 REGISTRY = "https://registry.modelcontextprotocol.io"
@@ -33,14 +33,13 @@ def package_files(server):
 def stamp(bundle, output):
     """Write server.json with the digest of the bundle that the public release serves."""
     version = manifest_version()
-    check_metadata_versions(version)
-    if bundle.name != bundle_name(version):
-        raise ValueError(f"Expected {bundle_name(version)}, got {bundle.name}")
-    digest = sha256sum(bundle)
-    public = remote_assets(release_view(f"v{version}"), version).get(bundle.name)
+    if bundle.name != f"mcpwiz-{version}.mcpb":
+        raise ValueError(f"Expected mcpwiz-{version}.mcpb, got {bundle.name}")
+    digest = sha256(bundle)
+    public = public_files(version).get(bundle.name)
     if public != f"sha256:{digest}":
         raise ValueError(f"The public release serves {public}, not the checked bundle sha256:{digest}")
-    entry = json.loads(REGISTRY_ENTRY.read_text(encoding="utf-8"))
+    entry = json.loads((ROOT / "server.json").read_text(encoding="utf-8"))
     (package,) = entry["packages"]
     package["fileSha256"] = digest
     output.write_text(json.dumps(entry, indent=2) + "\n", encoding="utf-8")

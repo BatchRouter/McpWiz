@@ -57,11 +57,15 @@ main() {
         exit 1
     fi
 
-    tar -xzf "$scratch/$archive" -C "$scratch" mcpwiz
-    if [ "$("$scratch/mcpwiz" --version)" != "mcpwiz $version" ]; then
-        printf 'The downloaded executable did not report mcpwiz %s.\n' "$version" >&2
-        exit 1
-    fi
+    tar -xzf "$scratch/$archive" -C "$scratch"
+    for command in mwz mcpwiz; do
+        if [ -f "$scratch/$command" ] && [ "$("$scratch/$command" --version)" != "$command $version" ]; then
+            printf 'The downloaded executable did not report %s %s.\n' "$command" "$version" >&2
+            exit 1
+        fi
+    done
+    # Before 0.3.0 there was only mcpwiz.
+    if [ ! -f "$scratch/mwz" ]; then cp "$scratch/mcpwiz" "$scratch/mwz"; fi
     mkdir -p "$bin_dir"
     staged=$(mktemp -d "$bin_dir/.mcpwiz.XXXXXXXX")
     for command in mwz mcpwiz; do
@@ -69,7 +73,7 @@ main() {
             printf 'The installation destination %s is a directory.\n' "$bin_dir/$command" >&2
             exit 1
         fi
-        cp "$scratch/mcpwiz" "$staged/$command"
+        cp "$scratch/$command" "$staged/$command"
         chmod 755 "$staged/$command"
     done
     mv -f "$staged/mcpwiz" "$bin_dir/mcpwiz"
