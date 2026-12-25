@@ -3,7 +3,7 @@
   "manifest_version": "0.3",
   "name": "mcpwiz",
   "display_name": "McpWiz",
-  "version": "0.4.1",
+  "version": "0.5.0",
   "description": "Search files and contents, hash and watch files, plan changes and inspect archives with the local Wiz suite.",
   "long_description": "McpWiz connects your MCP client to the Wiz command-line tools inside one workspace folder. Search names and text, inspect archives, compare folders, hash files, watch changes and preview disk layouts or installs. Use wiz_guide to find project instructions and installer digests. With ExeWiz installed, check a package and its target files without launching it. Turn on **Allow new files** to copy with CopyWiz and to create or extract archives. This also enables temporary I/O measurements with BenchWiz. Desktop and HTTP access require separate manual configuration.\n\nInstall each Wiz tool you plan to use from the [StartWiz catalog](https://batchrouter.github.io/StartWiz/). Ask the client to run `wiz_status` to see which tools McpWiz found. On Windows ARM64 the bundle runs the x64 build under emulation. The native ARM64 ZIP is on the release page.",
   "author": {

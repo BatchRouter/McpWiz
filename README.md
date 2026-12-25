@@ -4,29 +4,40 @@
 
 ## Install
 
-**[Download the universal installer for McpWiz (.ewz)](https://github.com/BatchRouter/McpWiz/releases/download/v0.4.1/McpWiz-Setup.ewz)**
+**[Download the universal installer for McpWiz (.ewz)](https://github.com/BatchRouter/McpWiz/releases/download/v0.5.0/McpWiz-Setup.ewz)**
 
-Windows x64 and ARM64 · macOS Intel and Apple Silicon · Linux x64 and ARM64.
+Windows, macOS and Linux, on x64 and ARM64.
 
-Open the file with [ExeWiz](https://batchrouter.github.io/ExeWiz/). Choose Install to add McpWiz desktop setup. For an MCP client that starts the server from your PATH, install the standalone command below. [Installer SHA-256 checksums](https://github.com/BatchRouter/McpWiz/releases/download/v0.4.1/SHA256SUMS)
+Open the file with [ExeWiz](https://batchrouter.github.io/ExeWiz/). Choose Install to add McpWiz desktop setup. For an MCP client that starts the server from your PATH, install the standalone command below. [Installer SHA-256 checksums](https://github.com/BatchRouter/McpWiz/releases/download/v0.5.0/SHA256SUMS)
 
-These instructions cover 0.4.1. If that version is still in review, use the [latest public downloads](https://github.com/BatchRouter/McpWiz/releases/latest) or the [0.3.0 setup instructions](https://github.com/BatchRouter/McpWiz/blob/v0.3.0/docs/install.md).
+These instructions cover 0.5.0. If that version is not out yet, use the [latest public downloads](https://github.com/BatchRouter/McpWiz/releases/latest).
 
+| System | Installer | Without installing |
+| --- | --- | --- |
+| Every system, with [ExeWiz](https://github.com/BatchRouter/ExeWiz) | [McpWiz-Setup.ewz](https://github.com/BatchRouter/McpWiz/releases/download/v0.5.0/McpWiz-Setup.ewz) |  |
+| Windows x64 | [Setup](https://github.com/BatchRouter/McpWiz/releases/download/v0.5.0/mcpwiz-windows-x64-setup.exe) | [ZIP](https://github.com/BatchRouter/McpWiz/releases/download/v0.5.0/mcpwiz-0.5.0-x86_64-pc-windows-msvc.zip) |
+| Windows ARM64 | [Setup](https://github.com/BatchRouter/McpWiz/releases/download/v0.5.0/mcpwiz-windows-arm64-setup.exe) | [ZIP](https://github.com/BatchRouter/McpWiz/releases/download/v0.5.0/mcpwiz-0.5.0-aarch64-pc-windows-msvc.zip) |
+| macOS 11 or later | [Disk image](https://github.com/BatchRouter/McpWiz/releases/download/v0.5.0/mcpwiz-macos-universal.dmg), [Package](https://github.com/BatchRouter/McpWiz/releases/download/v0.5.0/mcpwiz-macos-universal.pkg) | [Apple silicon](https://github.com/BatchRouter/McpWiz/releases/download/v0.5.0/mcpwiz-0.5.0-aarch64-apple-darwin.tar.gz), [Intel](https://github.com/BatchRouter/McpWiz/releases/download/v0.5.0/mcpwiz-0.5.0-x86_64-apple-darwin.tar.gz) |
+| Linux x64 | [DEB](https://github.com/BatchRouter/McpWiz/releases/download/v0.5.0/mcpwiz-linux-x64.deb), [RPM](https://github.com/BatchRouter/McpWiz/releases/download/v0.5.0/mcpwiz-linux-x64.rpm) | [AppImage](https://github.com/BatchRouter/McpWiz/releases/download/v0.5.0/mcpwiz-linux-x64.AppImage), [tar.gz](https://github.com/BatchRouter/McpWiz/releases/download/v0.5.0/mcpwiz-0.5.0-x86_64-unknown-linux-gnu.tar.gz) |
+| Linux ARM64 | [DEB](https://github.com/BatchRouter/McpWiz/releases/download/v0.5.0/mcpwiz-linux-arm64.deb), [RPM](https://github.com/BatchRouter/McpWiz/releases/download/v0.5.0/mcpwiz-linux-arm64.rpm) | [AppImage](https://github.com/BatchRouter/McpWiz/releases/download/v0.5.0/mcpwiz-linux-arm64.AppImage), [tar.gz](https://github.com/BatchRouter/McpWiz/releases/download/v0.5.0/mcpwiz-0.5.0-aarch64-unknown-linux-gnu.tar.gz) |
+| AI clients that open MCP bundles | [mcpwiz-0.5.0.mcpb](https://github.com/BatchRouter/McpWiz/releases/download/v0.5.0/mcpwiz-0.5.0.mcpb) |  |
+
+The setup, DEB, RPM and macOS package put `mwz` and `mcpwiz` on your PATH and add McpWiz to the app menu. The programs are not signed by Microsoft or Apple, so your system can warn when you open one.
 
 ---
 
-**Windows x64 and ARM64.** Run this in PowerShell with [Scoop](https://scoop.sh/) installed. McpWiz installs `mwz.exe` and the compatibility command `mcpwiz.exe`.
+**Windows, in a terminal.** Run this in PowerShell with [Scoop](https://scoop.sh/) installed. McpWiz installs `mwz.exe` and the compatibility command `mcpwiz.exe`.
 
 ```powershell
 scoop install https://raw.githubusercontent.com/BatchRouter/StartWiz/main/bucket/mcpwiz.json
 ```
 
-The release also provides portable Windows ZIPs. [Download and verify the Windows archives](docs/install.md#windows) The Windows executables are unsigned, so SmartScreen may show a prompt when you run a downloaded file.
+Without Scoop, [install.ps1](https://github.com/BatchRouter/McpWiz/releases/download/v0.5.0/install.ps1) checks the ZIP and installs it for your account. [Install and verify on Windows](docs/install.md#windows)
 
-**macOS 12+ on Apple Silicon or Intel and Linux x64 and ARM64 with glibc 2.35+.** Run the installer from a POSIX shell with curl, tar and either `shasum` or `sha256sum`. It selects the native build and verifies its package checksum. [Installer checksum instructions](docs/install.md#verify-the-installer)
+**macOS 11+ and Linux with glibc 2.35+, in a terminal.** Run the installer from a POSIX shell with curl, tar and either `shasum` or `sha256sum`. It selects the native build and verifies its package checksum. [Installer checksum instructions](docs/install.md#verify-the-installer)
 
 ```sh
-installer=$(curl -q -fsSL --proto '=https' --proto-redir '=https' https://github.com/BatchRouter/McpWiz/releases/download/v0.4.1/install.sh) && [ -n "$installer" ] && sh -c "$installer" sh v0.4.1
+installer=$(curl -q -fsSL --proto '=https' --proto-redir '=https' https://github.com/BatchRouter/McpWiz/releases/download/v0.5.0/install.sh) && [ -n "$installer" ] && sh -c "$installer" sh v0.5.0
 ```
 
 Run `mwz --version` to check the installation. If the shell cannot find it on macOS or Linux, run `"${XDG_BIN_HOME:-$HOME/.local/bin}/mwz" --version` and add that bin directory to your PATH before the quick start.
@@ -62,7 +73,7 @@ codex mcp add mcpwiz -- (Get-Command mwz).Source --root $demo
 codex mcp list
 ```
 
-**Claude Desktop.** Download `mcpwiz-0.4.1.mcpb` from the [release](https://github.com/BatchRouter/McpWiz/releases/tag/v0.4.1), double-click it and choose your workspace folder. [Install the MCP Bundle](docs/clients.md#install-the-mcp-bundle)
+**Claude Desktop.** Download `mcpwiz-0.5.0.mcpb` from the [release](https://github.com/BatchRouter/McpWiz/releases/tag/v0.5.0), double-click it and choose your workspace folder. [Install the MCP Bundle](docs/clients.md#install-the-mcp-bundle)
 
 Open a new Codex session and enter `/mcp` to check the connection. Ask “Use McpWiz to find filenames containing `meeting-notes` in the workspace.” The result includes `notes/meeting-notes.txt` as a workspace-relative path. You can also ask McpWiz which Wiz project matches a task and where to find its documentation. [Claude Desktop, manual configuration and troubleshooting](docs/clients.md)
 
@@ -80,7 +91,7 @@ Open a new Codex session and enter `/mcp` to check the connection. Ask “Use Mc
 
 Use `mwz --root <directory>` or the compatible `mcpwiz --root <directory>` to start the same local stdio server. McpWiz passes validated paths to the installed Wiz executables and returns results through the client. Use `wiz_status` to see which executables it found. `wiz_guide` covers 20 Wiz projects, including ExeWiz and its `ewiz` command, and works without installing each backend. `startwiz_plan` runs the StartWiz CLI in dry-run mode so installing tools stays a separate choice in your terminal.
 
-In 0.4.1, `wiz_status` lists the operations each project exposes with your current permissions. Use `exewiz_inspect` to verify a package and `exewiz_test` to extract every target in temporary storage. Neither command launches the app.
+`wiz_status` lists the operations each project exposes with your current permissions. Use `exewiz_inspect` to verify a package and `exewiz_test` to extract every target in temporary storage. Neither command launches the app.
 
 For a specific version, send `{"project":"GrepWiz","include_installers":true}` to `wiz_guide`. The [installer inventory](docs/tools.md#look-up-an-ewz-installer) includes target systems, filenames, checksums and original release links. The lookup runs offline.
 
@@ -96,7 +107,7 @@ The published McpWiz evidence covers functional checks. For transfer speed and c
 
 ## Build from source
 
-Use Rust and Cargo 1.92 or newer. Install the native linker for your target through the MSVC C++ build tools on Windows, Xcode Command Line Tools on macOS, or your distribution's C toolchain on Linux. On Linux, install the OpenGL, X11, Wayland and xkbcommon development libraries. The [native build workflow](.github/workflows/native-release.yml) lists the Ubuntu packages. From a checkout run the release build and the test suite.
+Use Rust and Cargo 1.92 or newer. Install the native linker for your target through the MSVC C++ build tools on Windows, Xcode Command Line Tools on macOS, or your distribution's C toolchain on Linux. On Linux, install the OpenGL, X11, Wayland and xkbcommon development libraries. [BuildWiz](https://github.com/BatchRouter/BuildWiz/blob/main/scripts/app.py) lists the Ubuntu packages as `LINUX_BUILD`. From a checkout run the release build and the test suite.
 
 ```sh
 git clone https://github.com/BatchRouter/McpWiz
@@ -108,7 +119,7 @@ cargo test --locked --all-targets
 To build and install the tagged release in one command, run this in PowerShell or a POSIX shell.
 
 ```sh
-cargo install --locked --git https://github.com/BatchRouter/McpWiz --tag v0.4.1 mcpwiz
+cargo install --locked --git https://github.com/BatchRouter/McpWiz --tag v0.5.0 mcpwiz
 ```
 
 The build produces `mwz` and `mcpwiz` under `target/release`, with the `.exe` extension on Windows. Use `cargo build --locked --release --no-default-features` for a stdio-only build. The website is static HTML under `site/`. To preview it with Python 3, run `python -m http.server 8000 --directory site` (or `python3` on macOS and Linux) and open `http://localhost:8000`.
@@ -124,4 +135,4 @@ Use StartWiz to install the backend tools and DocWiz to compare what each does. 
 <!-- MCP Registry ownership marker -->
 mcp-name: io.github.BatchRouter/mcpwiz
 
-McpWiz is licensed under Apache-2.0. Each release package includes `THIRD_PARTY_NOTICES.md` and `RUST-COPYRIGHT.html`. [License](LICENSE)
+McpWiz is licensed under Apache-2.0. Each release package includes `THIRD-PARTY-NOTICES.txt` and `RUST-COPYRIGHT.html`. [License](LICENSE)

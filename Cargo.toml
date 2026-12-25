@@ -1,6 +1,6 @@
 [package]
 name = "mcpwiz"
-version = "0.4.1"
+version = "0.5.0"
 edition = "2024"
 rust-version = "1.92"
 default-run = "mwz"
@@ -9,6 +9,11 @@ license = "Apache-2.0"
 repository = "https://github.com/BatchRouter/McpWiz"
 homepage = "https://batchrouter.github.io/McpWiz/"
 categories = ["command-line-utilities", "filesystem"]
+
+[[bin]]
+name = "mcpwiz-desktop"
+path = "src/bin/mcpwiz-desktop.rs"
+required-features = ["desktop"]
 
 [features]
 default = ["desktop"]

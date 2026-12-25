@@ -32,7 +32,7 @@ pub(crate) fn run(root: Option<PathBuf>) -> Result<(), String> {
         eframe::NativeOptions {
             viewport: wiz_ui::frameless(egui::ViewportBuilder::default())
                 .with_icon(window_icon()?)
-                .with_app_id("io.github.batchrouter.mcpwiz")
+                .with_app_id("com.batchrouter.McpWiz")
                 .with_inner_size([1050.0, 775.0])
                 .with_min_inner_size([550.0, 460.0]),
             ..Default::default()
