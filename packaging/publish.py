@@ -36,7 +36,7 @@ def release_view(tag):
 def remote_assets(release, version):
     if release is None or release["tagName"] != f"v{version}" or release["isPrerelease"]:
         raise ValueError("GitHub returned an unexpected release")
-    names = asset_names(version)
+    names = asset_names(version) | {"McpWiz-Setup.ewz"}
     assets = {}
     for asset in release["assets"]:
         name, digest = asset["name"], asset["digest"]
@@ -49,7 +49,7 @@ def remote_assets(release, version):
 
 def publish(dist, version):
     tag = f"v{version}"
-    expected_names = asset_names(version)
+    expected_names = asset_names(version) | {"McpWiz-Setup.ewz"}
     entries = list(dist.iterdir())
     if {path.name for path in entries} != expected_names or any(
         path.is_symlink() or not path.is_file() for path in entries
@@ -149,7 +149,9 @@ def main():
         print("false")
         return
     digests = remote_assets(release, version)
-    if digests.keys() != asset_names(version):
+    # The existing 0.3.0 release predates per-product EWZ installers.
+    required = asset_names(version)
+    if digests.keys() != required | {"McpWiz-Setup.ewz"} and not (version == "0.3.0" and digests.keys() == required):
         raise ValueError("Published release is missing expected downloads")
     if args.digests_out:
         args.digests_out.write_text(json.dumps(digests), encoding="utf-8")

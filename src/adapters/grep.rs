@@ -1,20 +1,23 @@
 use std::ffi::OsString;
+use std::io;
 use std::path::Path;
 
 use rmcp::model::Tool;
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
+use tokio::io::{AsyncBufReadExt, AsyncRead, AsyncReadExt, BufReader};
 use tokio_util::sync::CancellationToken;
 
 use crate::runtime::{Backend, Runtime};
 
-use super::{backend_json, input, output, read_tree, workspace_path};
+use super::{input, output, workspace_path};
 
 pub(crate) const NAME: &str = "grepwiz_search";
 const MAX_LIMIT: u16 = 100;
 const MAX_PATTERN_CHARS: usize = 1024;
 const MAX_TEXT_CHARS: usize = 2048;
+const MAX_RECORD_BYTES: usize = 16 * 1024 * 1024;
 
 #[derive(Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
@@ -65,6 +68,8 @@ struct GrepResult {
     path: String,
     /// True if the search stopped after reaching the requested limit.
     limit_reached: bool,
+    /// Matches left out: the line is over 16 MiB, or the path fails the workspace checks.
+    skipped_matches: usize,
     matches: Vec<GrepMatch>,
 }
 
@@ -106,7 +111,8 @@ pub(crate) async fn run(
             "limit must be an integer from 1 through {MAX_LIMIT}"
         ));
     }
-    let source = read_tree(runtime, path, &cancel).await?;
+    // GrepWiz does not follow links, and each result path is checked below.
+    let source = runtime.read_path(&path)?;
     let path = workspace_path(runtime, &source)?;
     let mut args: Vec<OsString> = vec![
         "--json".into(),
@@ -121,14 +127,80 @@ pub(crate) async fn run(
     }
     args.extend(["--".into(), pattern.into(), source.clone().into_os_string()]);
 
-    let found = runtime.run(Backend::Grep, &args, cancel).await?;
-    let mut matches = Vec::new();
-    for line in found
-        .stdout
-        .split(|byte| *byte == b'\n')
-        .filter(|line| !line.is_empty())
+    let found = runtime
+        .run_with(Backend::Grep, &args, cancel, read_records)
+        .await?;
+    let (matches, skipped) = checked_matches(runtime, &source, found.stdout.records)?;
+    let skipped = skipped + found.stdout.oversized;
+    let count = matches.len() + skipped;
+    if count > usize::from(limit)
+        || !matches!((found.status.code(), count), (Some(0), 1..) | (Some(1), 0))
     {
-        match backend_json::<BackendRecord>("GrepWiz", line)? {
+        return Err("GrepWiz returned an unexpected search result".to_owned());
+    }
+    output(GrepResult {
+        path,
+        limit_reached: count == usize::from(limit),
+        skipped_matches: skipped,
+        matches,
+    })
+}
+
+#[derive(Default)]
+struct Found {
+    records: Vec<BackendRecord>,
+    oversized: usize,
+}
+
+/// Cut each line down as it is read, so that long lines do not fill the memory.
+async fn read_records(pipe: impl AsyncRead + Unpin) -> io::Result<Found> {
+    let mut pipe = BufReader::new(pipe);
+    let mut found = Found::default();
+    let mut line = Vec::new();
+    let mut oversized = false;
+    loop {
+        line.clear();
+        let read = (&mut pipe)
+            .take(MAX_RECORD_BYTES as u64)
+            .read_until(b'\n', &mut line)
+            .await?;
+        if read == 0 {
+            return Ok(found);
+        }
+        if read == MAX_RECORD_BYTES && !line.ends_with(b"\n") {
+            oversized = true;
+            continue;
+        }
+        if std::mem::take(&mut oversized) {
+            found.oversized += 1;
+            continue;
+        }
+        let mut record: BackendRecord = serde_json::from_slice(&line)
+            .map_err(|error| io::Error::other(format!("unexpected JSON: {error}")))?;
+        if let BackendRecord::Match { text, .. } = &mut record
+            // One character more than is returned shows that the line was cut.
+            && let Some((end, _)) = text.char_indices().nth(MAX_TEXT_CHARS + 1)
+        {
+            text.truncate(end);
+            text.shrink_to_fit();
+        }
+        // A valid result has at most MAX_LIMIT records. One more is enough to reject it.
+        if found.records.len() <= usize::from(MAX_LIMIT) {
+            found.records.push(record);
+        }
+    }
+}
+
+/// Returns the matches in regular workspace files and the number of the others.
+fn checked_matches(
+    runtime: &Runtime,
+    source: &Path,
+    records: Vec<BackendRecord>,
+) -> Result<(Vec<GrepMatch>, usize), String> {
+    let mut matches = Vec::new();
+    let mut skipped = 0;
+    for record in records {
+        match record {
             BackendRecord::Match {
                 path,
                 path_bytes_base64,
@@ -141,15 +213,15 @@ pub(crate) async fn run(
                     );
                 }
                 let absolute = Path::new(&path);
-                if !absolute.starts_with(&source) {
+                if !absolute.starts_with(source) {
                     return Err("GrepWiz returned a path outside the search path".to_owned());
                 }
                 let relative = workspace_path(runtime, absolute)?;
-                if runtime.read_path(&relative)? != absolute || !absolute.is_file() {
-                    return Err(
-                        "GrepWiz returned a matching file that changed during the search"
-                            .to_owned(),
-                    );
+                if runtime.read_path(&relative).ok().as_deref() != Some(absolute)
+                    || !absolute.is_file()
+                {
+                    skipped += 1;
+                    continue;
                 }
                 let end = text
                     .char_indices()
@@ -174,15 +246,61 @@ pub(crate) async fn run(
             }
         }
     }
-    let count = matches.len();
-    if count > usize::from(limit)
-        || !matches!((found.status.code(), count), (Some(0), 1..) | (Some(1), 0))
-    {
-        return Err("GrepWiz returned an unexpected search result".to_owned());
+    Ok((matches, skipped))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::runtime::Backends;
+    use std::time::Duration;
+
+    #[cfg(unix)]
+    fn runtime(root: &Path) -> Runtime {
+        Runtime::new(root, false, Backends::default(), Duration::from_secs(1), 10).unwrap()
     }
-    output(GrepResult {
-        path,
-        limit_reached: count == usize::from(limit),
-        matches,
-    })
+
+    fn record(path: &Path, text: &str) -> Vec<u8> {
+        let record = serde_json::json!({
+            "type": "match", "path": path, "line_number": 1, "text": text,
+        });
+        format!("{record}\n").into_bytes()
+    }
+
+    #[tokio::test]
+    async fn a_very_long_line_is_cut_and_does_not_hide_other_matches() {
+        let mut bytes = record(Path::new("long"), &"x".repeat(3 * 1024 * 1024));
+        bytes.extend(record(Path::new("huge"), &"x".repeat(MAX_RECORD_BYTES)));
+        bytes.extend(record(Path::new("short"), "needle"));
+        let found = read_records(bytes.as_slice()).await.unwrap();
+        assert_eq!(found.oversized, 1);
+        assert!(matches!(
+            found.records.as_slice(),
+            [BackendRecord::Match { text: long, .. }, BackendRecord::Match { text: short, .. }]
+                if long.len() == MAX_TEXT_CHARS + 1 && short == "needle"
+        ));
+    }
+
+    #[cfg(unix)]
+    #[tokio::test]
+    async fn a_link_in_the_folder_does_not_stop_the_search() {
+        let workspace = tempfile::tempdir().unwrap();
+        let runtime = runtime(workspace.path());
+        let root = runtime.root();
+        std::fs::write(root.join("file.txt"), b"needle").unwrap();
+        std::os::unix::fs::symlink("file.txt", root.join("link.txt")).unwrap();
+
+        // Whether GrepWiz is installed or not, the link is no reason to refuse the folder.
+        let arguments = serde_json::json!({ "pattern": "needle" });
+        let result = run(&runtime, arguments, CancellationToken::new()).await;
+        assert!(!result.is_err_and(|error| error.contains("Links")));
+
+        let mut bytes = record(&root.join("link.txt"), "needle");
+        bytes.extend(record(&root.join("file.txt"), "needle"));
+        let found = read_records(bytes.as_slice()).await.unwrap();
+        let (matches, skipped) = checked_matches(&runtime, root, found.records).unwrap();
+        assert_eq!(skipped, 1);
+        assert_eq!(matches.len(), 1);
+        assert_eq!(matches[0].path, "file.txt");
+    }
 }

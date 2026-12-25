@@ -10,7 +10,9 @@ use tokio::{
 const CLIENT: &str = "mcpwiz-wire-test";
 const LEGACY: [&str; 4] = ["2024-11-05", "2025-03-26", "2025-06-18", "2025-11-25"];
 const CURRENT: &str = "2026-07-28";
-const READ_TOOLS: [&str; 13] = [
+const READ_TOOLS: [&str; 15] = [
+    "exewiz_inspect",
+    "exewiz_test",
     "wiz_guide",
     "startwiz_plan",
     "grepwiz_search",
@@ -236,24 +238,85 @@ async fn discovery_calls_tools_without_initialization_or_installed_backends() {
     let content = &status["result"]["structuredContent"];
     assert_eq!(content["allow_write"], true);
     let projects = content["projects"].as_object().unwrap();
-    assert_eq!(projects.len(), 19);
+    assert_eq!(projects.len(), 20);
     assert_eq!(projects["exewiz"]["commands"], json!(["ewiz"]));
     assert_eq!(projects["mcpwiz"]["commands"], json!(["mwz", "mcpwiz"]));
-    assert_eq!(content["tools"].as_array().unwrap().len(), 17);
+    assert_eq!(content["tools"].as_array().unwrap().len(), 19);
+    assert_eq!(
+        projects["exewiz"]["operations"],
+        json!([
+            {"name":"exewiz_inspect","configured":false},
+            {"name":"exewiz_test","configured":false}
+        ])
+    );
+    assert_eq!(projects["taskwiz"]["operations"], json!([]));
+    assert_eq!(projects["taskwiz"]["guide_only"], false);
+    assert_eq!(projects["corewiz"]["guide_only"], true);
+    let mut releases = 0;
+    let mut targets = 0;
+    let mut published = 0;
+    let mut previews = 0;
+    let mut files = std::collections::BTreeSet::new();
     for (id, project) in projects {
         let response = wire
             .call("wiz_guide", json!({"project":project["name"]}))
             .await;
         assert_eq!(&response["result"]["structuredContent"], project);
+        assert!(project.get("installers").is_none());
+        let response = wire
+            .call(
+                "wiz_guide",
+                json!({"project":id, "include_installers":true}),
+            )
+            .await;
+        let catalog = &response["result"]["structuredContent"]["installers"];
+        assert_eq!(catalog["snapshot"], "2026-12-21");
+        let packages = catalog["packages"].as_array().unwrap();
+        assert!(!packages.is_empty());
+        for package in packages {
+            let name = project["name"].as_str().unwrap();
+            let version = package["release"].as_str().unwrap();
+            let file = format!("{name}-{version}-Setup.ewz");
+            assert_eq!(package["file"], file);
+            assert!(files.insert(file));
+            assert_eq!(
+                package["source_release"],
+                format!("https://github.com/BatchRouter/{name}/releases/tag/{version}")
+            );
+            let digest = package["sha256"].as_str().unwrap();
+            assert!(digest.len() == 64 && digest.bytes().all(|b| b.is_ascii_hexdigit()));
+            assert!(package["bytes"].as_u64().unwrap() > 0);
+            let setup = name == "StartWiz" && matches!(version, "v0.2.11" | "v0.2.13" | "v0.2.14");
+            assert_eq!(package["published_setup"], setup);
+            assert_eq!(package["kind"] == "Setup", setup);
+            published += usize::from(setup);
+            previews += usize::from(package["channel"] == "Preview");
+            releases += 1;
+            targets += package["targets"].as_array().unwrap().len();
+        }
         assert_eq!(
             project["guide"],
             format!("https://batchrouter.github.io/DocWiz/{id}/")
         );
     }
+    assert_eq!((releases, targets, published, previews), (136, 479, 3, 25));
     for (tool, args) in [
+        (
+            "wiz_guide",
+            json!({"project":"ExeWiz","include_installers":"yes"}),
+        ),
+        (
+            "wiz_guide",
+            json!({"project":"ExeWiz","include_installers":true,"install":true}),
+        ),
         ("startwiz_plan", json!({"tools":["--version"]})),
         ("startwiz_plan", json!({"tools":["ExeWiz"]})),
         ("wiz_guide", json!({"project":"unknown"})),
+        ("exewiz_inspect", json!({"path":"../outside.ewz"})),
+        ("exewiz_inspect", json!({"path":"."})),
+        ("exewiz_test", json!({"path":"../outside.ewz"})),
+        ("exewiz_test", json!({"path":"file.ewz","run":true})),
+        ("exewiz_inspect", json!({"path":"file.ewz","run":true})),
         ("benchwiz_read_report", json!({"path":"../report.json"})),
     ] {
         let error = wire.call(tool, args).await;
@@ -261,6 +324,7 @@ async fn discovery_calls_tools_without_initialization_or_installed_backends() {
     }
     for tool in [
         "apiwiz_get",
+        "taskwiz_list",
         "filewiz_open",
         "keywiz_open",
         "shellwiz_preview",
@@ -359,8 +423,95 @@ async fn desktop_permission_is_separate_and_rejects_external_paths_and_flags() {
         ("keywiz_open", json!({"apply":true})),
         ("shellwiz_preview", json!({"mode":"desktop"})),
     ] {
+        let project = name.split_once('_').unwrap().0;
+        assert_eq!(content["projects"][project]["operations"][0]["name"], name);
         let response = wire.call(name, args).await;
         assert_eq!(response["result"]["isError"], true, "{response}");
     }
     wire.finish().await;
+}
+
+#[cfg(unix)]
+#[tokio::test]
+async fn a_termination_signal_ends_the_backend_and_removes_the_staged_output() {
+    use std::os::unix::fs::PermissionsExt;
+
+    let folder = tempfile::tempdir().unwrap();
+    let workspace = folder.path().join("workspace");
+    fs::create_dir(&workspace).unwrap();
+    fs::write(workspace.join("input.txt"), b"fixture").unwrap();
+    let started = folder.path().join("started");
+    let backend = folder.path().join("zwz");
+    fs::write(
+        &backend,
+        format!(
+            "#!/bin/sh\necho $$ > '{0}.tmp'\n/bin/mv '{0}.tmp' '{0}'\nexec /bin/sleep 30\n",
+            started.display()
+        ),
+    )
+    .unwrap();
+    fs::set_permissions(&backend, fs::Permissions::from_mode(0o700)).unwrap();
+
+    let flag = format!("--zipwiz={}", backend.display());
+    let mut command = Command::new(env!("CARGO_BIN_EXE_mcpwiz"));
+    command
+        .arg("--root")
+        .arg(&workspace)
+        .args(["--allow-write", &flag])
+        .stdin(Stdio::piped())
+        .stdout(Stdio::null())
+        .kill_on_drop(true);
+    let mut server = command.spawn().unwrap();
+    let mut input = server.stdin.take().unwrap();
+    let request = json!({
+        "jsonrpc": "2.0",
+        "id": 1,
+        "method": "tools/call",
+        "params": {
+            "name": "zipwiz_create",
+            "arguments": { "inputs": ["input.txt"], "archive": "out.zip" },
+            "_meta": {
+                "io.modelcontextprotocol/protocolVersion": CURRENT,
+                "io.modelcontextprotocol/clientInfo": { "name": CLIENT, "version": "1.0.0" },
+                "io.modelcontextprotocol/clientCapabilities": {},
+            },
+        },
+    });
+    input
+        .write_all(format!("{request}\n").as_bytes())
+        .await
+        .unwrap();
+
+    timeout(Duration::from_secs(8), async {
+        while !started.exists() {
+            tokio::time::sleep(Duration::from_millis(20)).await;
+        }
+    })
+    .await
+    .expect("the backend should start");
+    let child: i32 = fs::read_to_string(&started)
+        .unwrap()
+        .trim()
+        .parse()
+        .unwrap();
+    // SAFETY: the server is a child of this test that has not been waited for.
+    unsafe { libc::kill(server.id().unwrap() as i32, libc::SIGTERM) };
+    let status = timeout(Duration::from_secs(8), server.wait())
+        .await
+        .expect("the server should stop")
+        .unwrap();
+    assert!(status.success());
+    timeout(Duration::from_secs(8), async {
+        // SAFETY: signal 0 only asks whether the process exists.
+        while unsafe { libc::kill(child, 0) } == 0 {
+            tokio::time::sleep(Duration::from_millis(20)).await;
+        }
+    })
+    .await
+    .expect("the backend should be gone");
+    let entries: Vec<_> = fs::read_dir(&workspace)
+        .unwrap()
+        .map(|entry| entry.unwrap().file_name())
+        .collect();
+    assert_eq!(entries, ["input.txt"]);
 }

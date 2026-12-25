@@ -17,10 +17,26 @@ pub(super) const PLAN: &str = "startwiz_plan";
 struct GuideInput {
     /// Public project name, such as HashWiz. See wiz_status for names.
     project: String,
+    /// Include the offline EWZ collection snapshot for this project. No download or installation.
+    #[serde(default)]
+    include_installers: bool,
+}
+
+#[derive(Serialize, JsonSchema)]
+struct Operation {
+    name: String,
+    /// True if the operation is built in or its executable was found at startup.
+    configured: bool,
 }
 
 #[derive(Serialize, JsonSchema)]
 pub(crate) struct Project {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    installers: Option<super::installers::Collection>,
+    /// Projects with no native operation use documentation and resource links.
+    guide_only: bool,
+    /// Tools advertised for this project in this session.
+    operations: Vec<Operation>,
     pub(crate) name: &'static str,
     pub(crate) summary: &'static str,
     pub(crate) guide: String,
@@ -46,6 +62,9 @@ impl Project {
             website: format!("https://batchrouter.github.io/{name}/"),
             repository: format!("https://github.com/BatchRouter/{name}"),
             commands: None,
+            installers: None,
+            guide_only: true,
+            operations: Vec::new(),
             available: None,
             research: None,
         }
@@ -55,6 +74,8 @@ impl Project {
 pub(crate) fn catalog(executables: &Executables) -> impl Iterator<Item = Project> + '_ {
     let binaries = Backend::ALL.iter().map(|&backend| {
         let summary = match backend {
+            Backend::Exe => "Inspect .ewz or .ewiz metadata with exewiz_inspect. Use exewiz_test to check extraction of all targets without launching the app.",
+            Backend::Task => "Use taskwiz_list with --allow-process-list to read a bounded process snapshot.",
             Backend::Space => "Measure a workspace folder with spacewiz_scan.",
             Backend::Search => "Find names with searchwiz_search. Use grepwiz_search for file contents.",
             Backend::Copy => "Compare folders with copywiz_sync_preview. Use copywiz_copy with --allow-write to create a new destination.",
@@ -85,11 +106,6 @@ pub(crate) fn catalog(executables: &Executables) -> impl Iterator<Item = Project
         "Run mwz desktop for setup or start the local stdio server with mwz --root.",
     );
     mcp.commands = Some(&["mwz", "mcpwiz"]);
-    let mut exe = Project::new(
-        "ExeWiz",
-        "Open .ewz installers and build or run portable packages with ewiz.",
-    );
-    exe.commands = Some(&["ewiz"]);
     binaries.chain([
         core,
         Project::new(
@@ -101,13 +117,34 @@ pub(crate) fn catalog(executables: &Executables) -> impl Iterator<Item = Project
             "Search installation steps, examples and troubleshooting for the whole suite.",
         ),
         mcp,
-        exe,
     ])
 }
 
-pub(crate) fn projects(runtime: &Runtime) -> Map<String, Value> {
+pub(crate) fn projects(runtime: &Runtime, tools: &[Tool]) -> Map<String, Value> {
+    // Derive the per-project view from the same permission-filtered list as tools/list.
     catalog(runtime.executables())
-        .map(|p| (p.name.to_ascii_lowercase(), json!(p)))
+        .map(|mut p| {
+            let id = p.name.to_ascii_lowercase();
+            p.guide_only = p.commands.is_none();
+            let prefix = if id == "mcpwiz" { "wiz" } else { id.as_str() };
+            for tool in tools {
+                if tool
+                    .name
+                    .split_once('_')
+                    .is_some_and(|(owner, _)| owner == prefix)
+                {
+                    p.operations.push(Operation {
+                        name: tool.name.to_string(),
+                        configured: matches!(
+                            tool.name.as_ref(),
+                            super::report::NAME | super::copy::PREVIEW
+                        ) || id == "mcpwiz"
+                            || p.available == Some(true),
+                    });
+                }
+            }
+            (id, json!(p))
+        })
         .collect()
 }
 
@@ -115,17 +152,25 @@ pub(super) fn guide_tool() -> Tool {
     super::tool::<GuideInput, Project>(
         GUIDE,
         "Find a Wiz guide",
-        "Look up a Wiz project locally. Return usage guidance and official manual, website and source links.",
+        "Look up a Wiz project locally. Return usage guidance and official links. Set include_installers for versioned EWZ filenames, checksums and targets. Review candidates are distinct from published setups.",
         true,
     )
 }
 
-pub(super) fn guide(runtime: &Runtime, arguments: Value) -> Result<Value, String> {
-    let GuideInput { project } = input(arguments)?;
-    let entry = catalog(runtime.executables())
-        .find(|p| p.name.eq_ignore_ascii_case(project.trim()))
+pub(super) fn guide(projects: &Map<String, Value>, arguments: Value) -> Result<Value, String> {
+    let GuideInput {
+        project,
+        include_installers,
+    } = input(arguments)?;
+    let mut guide = projects
+        .get(&project.trim().to_ascii_lowercase())
+        .cloned()
         .ok_or("Unknown project. Use wiz_status for the public Wiz names.")?;
-    output(entry)
+    if include_installers {
+        let name = guide["name"].as_str().ok_or("Missing project name")?;
+        guide["installers"] = output(super::installers::for_project(name)?)?;
+    }
+    Ok(guide)
 }
 
 #[derive(Deserialize, JsonSchema)]
@@ -165,7 +210,7 @@ pub(super) async fn plan(
         let project = Backend::ALL
             .iter()
             .copied()
-            .filter(|&backend| backend != Backend::Start)
+            .filter(|&backend| !matches!(backend, Backend::Start | Backend::Task | Backend::Exe))
             .map(Backend::name)
             .chain(["McpWiz"])
             .find(|product| product.eq_ignore_ascii_case(&name))

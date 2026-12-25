@@ -4,7 +4,9 @@ McpWiz is a local stdio server. An MCP client starts `mwz` or `mcpwiz` as a chil
 
 ## Use the existing tools
 
-McpWiz translates typed requests into fixed CLI calls and converts their outputs into small result objects. Use the [pinned backend releases](install.md#install-the-wiz-tools) when reproducing the tool checks. The built-in guide links 19 Wiz projects to their documentation, including the ExeWiz package launcher. StartWiz supplies dry-run installation plans through its separate executable.
+McpWiz translates typed requests into fixed CLI calls and converts their outputs into small result objects. Use the [pinned backend releases](install.md#install-the-wiz-tools) when reproducing the tool checks. The built-in guide links 20 Wiz projects to their documentation, including the ExeWiz package launcher. StartWiz supplies dry-run installation plans through its separate executable.
+
+McpWiz derives project operations from the permission-filtered tool list at startup. Both discovery calls use that snapshot. Package inspection and extraction share a workspace path check. The extraction tool calls `ewiz test <path> --json` and requires a complete result for every declared target with execution disabled. Both tools omit the update channel from the response.
 
 `mwz desktop` uses the same workspace validation, permissions, executable lookup and tool list to check a local client configuration. The app copies settings for the client to use on its next start. Checking the settings leaves the workspace and client configuration files untouched.
 
@@ -12,7 +14,7 @@ The [MCP Rust SDK](https://github.com/modelcontextprotocol/rust-sdk) handles tra
 
 ## Workspace and execution model
 
-- Each process uses one existing workspace directory. Tool input paths use that root as their base. Direct path validation rejects links, Windows reparse points, special files and paths on other Unix devices. Copy and archive creation check recursive input trees before forwarding them. Scan and search rely on the native traversal rules, with skipped entries reported or omitted from results.
+- Each process uses one existing workspace directory. Tool input paths use that root as their base. Direct path validation rejects links, Windows reparse points, special files and paths on other Unix devices. Copy and archive creation check recursive input trees before forwarding them. Scan, search and watch rely on the native traversal rules, with skipped entries reported or omitted from results.
 - McpWiz resolves native executable paths when starting. It uses absolute PATH entries or trusted explicit executable overrides. It passes arguments directly to the chosen executable and uses a private working directory and an isolated process environment. Search uses its own temporary index for each call. McpWiz disables external ZipWiz archive helpers.
 - With writes enabled, copy, create and extract first write into a staging directory beside the destination. McpWiz publishes the result at a new path only after the backend reports success. The publish operation refuses to replace an existing path.
 - BenchWiz can read an existing report. With writes enabled it can also measure I/O in a private temporary directory. DiskWiz receives an edit plan for a hypothetical blank image and reports the projected geometry.

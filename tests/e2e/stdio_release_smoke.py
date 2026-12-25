@@ -2,12 +2,14 @@
 
 import argparse
 import asyncio
+import csv
 import hashlib
 import json
 import os
 import platform
 import shutil
 import subprocess
+import sys
 import tarfile
 import tempfile
 import threading
@@ -29,7 +31,7 @@ PROJECTS = {
     for name in (
         "ApiWiz", "BenchWiz", "CopyWiz", "CoreWiz", "DesignWiz", "DiskWiz", "DocWiz", "ExeWiz",
         "FileWiz", "GrepWiz", "HashWiz", "KeyWiz", "McpWiz", "SearchWiz", "ShellWiz",
-        "SpaceWiz", "StartWiz", "WatchWiz", "ZipWiz",
+        "SpaceWiz", "StartWiz", "TaskWiz", "WatchWiz", "ZipWiz",
     )
 }
 TARGETS = {
@@ -39,6 +41,8 @@ TARGETS = {
     ("Darwin", "x86_64"): "macos-x64",
 }
 READ_TOOLS = {
+    "exewiz_inspect",
+    "exewiz_test",
     "wiz_status", "wiz_guide", "startwiz_plan", "spacewiz_scan", "searchwiz_search",
     "zipwiz_list", "zipwiz_test", "copywiz_sync_preview", "grepwiz_search", "hashwiz_hash",
     "watchwiz_watch", "diskwiz_plan", "benchwiz_read_report",
@@ -152,12 +156,27 @@ async def rejected(client, name, arguments, *, hidden=False, reason=None):
             assert reason in result.content[0].text, (name, result.content)
 
 
+def check_operations(status, tools):
+    """The discovery view must map every enabled tool to exactly one project."""
+    found = []
+    for key, project in status["projects"].items():
+        assert project["guide_only"] is (key in {"corewiz", "designwiz", "docwiz"}), key
+        for operation in project["operations"]:
+            name = operation["name"]
+            assert name.split("_", 1)[0] == ("wiz" if key == "mcpwiz" else key), name
+            builtin = key == "mcpwiz" or name in {"benchwiz_read_report", "copywiz_sync_preview"}
+            assert operation["configured"] is (builtin or project["available"]), name
+            found.append(name)
+    assert sorted(found) == sorted(tools) == sorted(status["tools"]), found
+
+
 async def check_status(client, *, write, available):
     status = await call(client, "wiz_status", {})
     assert status["allow_write"] is write, status
     assert status["allow_desktop"] is False, status
     assert status["allowed_api_endpoints"] == 0, status
     assert set(status["tools"]) == READ_TOOLS | (WRITE_TOOLS if write else set()), status
+    check_operations(status, await tool_names(client))
     projects = status["projects"]
     assert set(projects) == PROJECTS.keys(), status
     for key, project in PROJECTS.items():
@@ -186,6 +205,25 @@ async def check_search_kinds(client, root):
     print("PASS SearchWiz file and folder filtering constrains the one-result limit")
 
 
+async def check_installer_guides(client):
+    inventory = Path(__file__).resolve().parents[2] / "docs/installers.tsv"
+    expected = {name: [] for name in PROJECTS.values()}
+    with inventory.open(encoding="utf-8") as file:
+        for row in csv.DictReader(file, delimiter="\t"):
+            expected[row["product"]].append({
+                "release": row["release"], "channel": row["channel"], "kind": row["kind"],
+                "targets": row["targets"].split(","), "file": row["file"], "bytes": int(row["bytes"]),
+                "sha256": row["sha256"], "source_release": row["source"],
+                "published_setup": row["kind"] == "Setup",
+            })
+    for name, packages in expected.items():
+        guide = await call(client, "wiz_guide", {"project": name.lower(), "include_installers": True})
+        assert guide["installers"] == {"snapshot": "2026-12-21", "packages": packages}, name
+    await rejected(client, "wiz_guide", {"project": "GrepWiz", "include_installers": "false"})
+    await rejected(client, "wiz_guide", {"project": "GrepWiz", "include_installers": True, "install": True})
+    print("PASS installer guides match every reviewed release and reject extra actions")
+
+
 async def check_read_tools(client, backends, env, root):
     # Create all input data before comparing the workspace for unintended writes.
     sync_directory = root / "sync-destination"
@@ -201,7 +239,8 @@ async def check_read_tools(client, backends, env, root):
     before = snapshot(root)
 
     guide = await call(client, "wiz_guide", {"project": "McpWiz"})
-    assert guide["name"] == "McpWiz", guide
+    assert guide["name"] == "McpWiz" and "installers" not in guide, guide
+    await check_installer_guides(client)
     assert guide["guide"] == "https://batchrouter.github.io/DocWiz/mcpwiz/", guide
     assert guide["repository"] == "https://github.com/BatchRouter/McpWiz", guide
     await rejected(client, "wiz_guide", {"project": "missing-wiz"})
@@ -310,6 +349,7 @@ async def check_http(binary, backends, env, empty_path, root):
                 overrides={"apiwiz": backends["apiwiz"]}, api_urls=allowed,
             ) as client:
                 assert await tool_names(client) == READ_TOOLS | {"apiwiz_get"}
+                check_operations(await call(client, "wiz_status", {}), await tool_names(client))
                 actual = await call(client, "apiwiz_get", {"url": allowed[0]})
                 assert actual["status"] == 200 and actual["body"] == body.decode(), actual
                 assert actual["body_bytes"] == len(body) and not actual["truncated"], actual
@@ -373,7 +413,10 @@ async def exercise(binary, backends, env, empty_path, root, outside, default_sta
         for path in (str(outside), "../outside", "fixtures/outside-link"):
             await rejected(client, "spacewiz_scan", {"path": path})
             await rejected(client, "searchwiz_search", {**query, "path": path})
-        await rejected(client, "grepwiz_search", {"pattern": "synthetic", "path": "fixtures"})
+        # A link in the folder does not stop the search, and the file behind it stays out.
+        found = await call(client, "grepwiz_search", {"pattern": "synthetic", "path": "fixtures"})
+        assert [match["path"] for match in found["matches"]] == ["fixtures/nested/résumé β.txt"], found
+        await rejected(client, "grepwiz_search", {"pattern": "synthetic", "path": "fixtures/outside-link"})
         await rejected(client, "hashwiz_hash", {"paths": ["fixtures/outside-link/mcpwiz-check-outside.bin"]})
         assert not (root / "blocked.zwz").exists()
     if os.name == "nt":
@@ -462,6 +505,10 @@ async def exercise(binary, backends, env, empty_path, root, outside, default_sta
     async with connect(binary, root, env, empty_path, write=True) as client:
         assert await tool_names(client) == READ_TOOLS | WRITE_TOOLS
         await check_status(client, write=True, available=False)
+        await call(client, "copywiz_sync_preview", {"source": "fixtures/nested", "destination": "sync-destination"})
+        shutil.copyfile(backends["exewiz"].parent / "Orbit.ewz", root / "example.ewz")
+        for tool in ("exewiz_inspect", "exewiz_test"):
+            await rejected(client, tool, {"path": "example.ewz"}, reason="ExeWiz executable unavailable")
         await rejected(client, "spacewiz_scan", {"path": "fixtures"}, reason="SpaceWiz executable unavailable")
         await rejected(client, "searchwiz_search", {"query": "mcpwiz-check"}, reason="SearchWiz executable unavailable")
         await rejected(
@@ -521,6 +568,11 @@ def main():
         backends = install_releases(installs, TARGETS[target], env)
         print(f"Testing {cli(binary, '--version', env=env)} with MCP Python SDK {version('mcp')}", flush=True)
         asyncio.run(exercise(binary, backends, env, empty_path, root, outside, default_state))
+        subprocess.run(
+            [sys.executable, "-B", Path(__file__).with_name("package_and_process.py"),
+             binary, backends["exewiz"], backends["taskwiz"], backends["exewiz"].parent / "Orbit.ewz"],
+            check=True, timeout=120,
+        )
 
 
 if __name__ == "__main__":

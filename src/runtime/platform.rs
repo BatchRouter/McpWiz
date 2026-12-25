@@ -1,4 +1,9 @@
-use std::{ffi::OsStr, fs::Metadata, io, path::Path};
+use std::{
+    ffi::OsStr,
+    fs::{self, Metadata},
+    io,
+    path::Path,
+};
 
 use tokio::process::{Child, Command};
 
@@ -293,6 +298,26 @@ pub(super) fn prepare(command: &mut Command, scratch: &Path) {
     imp::prepare(command, scratch);
 }
 
-pub(super) fn rename_no_replace(source: &Path, destination: &Path) -> io::Result<()> {
+pub(crate) fn rename_no_replace(source: &Path, destination: &Path) -> io::Result<()> {
     imp::rename_no_replace(source, destination)
+        .or_else(|error| link_instead(error, source, destination))
+}
+
+/// Some filesystems (NFS, CIFS, FUSE, older ZFS) cannot rename without replacing.
+/// A hard link also refuses an existing target, but only works for files.
+pub(super) fn link_instead(error: io::Error, source: &Path, destination: &Path) -> io::Result<()> {
+    let unsupported = matches!(
+        error.kind(),
+        io::ErrorKind::InvalidInput | io::ErrorKind::Unsupported
+    );
+    // macOS answers with this one. Rust 1.92 has no error kind for it there.
+    #[cfg(unix)]
+    let unsupported = unsupported || error.raw_os_error() == Some(libc::ENOTSUP);
+    if !unsupported || !source.is_file() {
+        return Err(error);
+    }
+    fs::hard_link(source, destination)?;
+    // This name is in the staging folder, which is removed anyway.
+    let _ = fs::remove_file(source);
+    Ok(())
 }

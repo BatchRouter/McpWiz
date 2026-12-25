@@ -2,16 +2,36 @@
 
 The client discovers tools and their JSON schemas through MCP `tools/list`. Install the corresponding [Wiz executables](install.md#install-the-wiz-tools) for the tools you plan to call. The [client settings](clients.md) control which write, HTTP and desktop tools appear.
 
+## Find an operation
+
+In McpWiz 0.4.0, `wiz_status.projects` and `wiz_guide` include the same `operations` list for each project. Match the tool name to its schema in `tools/list`. An operation with `configured: true` runs inside McpWiz or has an executable at startup. The first call can still fail if the executable changes or the backend version is incompatible.
+
+CoreWiz, DesignWiz and DocWiz have `guide_only: true`. For other projects an empty list means the current platform or permissions hide their operations. For example, TaskWiz requires `--allow-process-list`. McpWiz can read saved BenchWiz reports and preview CopyWiz syncs even when those executables are missing.
+
+## Look up an EWZ installer
+
+In McpWiz 0.4.0, call `wiz_guide` with `{"project":"SearchWiz","include_installers":true}`. The optional `installers` result contains the snapshot date and that project's `packages`. Leave the option out for the usual guide. The server reads this inventory from its binary. The lookup works offline, requires no installed backend and makes no changes.
+
+The [21 December 2026 inventory](installers.tsv) comes from the [CoreWiz collection builder](https://github.com/BatchRouter/CoreWiz/tree/b9b13f230340112d6d13930b71ea4bb2deb8dd27/scripts/ewz). It covers 136 releases across 20 projects. It records reviewed files independently of what's installed on the current machine.
+
+1. Select the requested release and check its channel and target. `App` contains that version's program. `Pages` opens offline resources. `Setup` launches a StartWiz picker that may download software.
+2. Use `file` as the basename within the collection. `source_release` points to the original release. Only the three rows with `published_setup: true` identify original setup attachments. Other files are review candidates.
+3. If the file is in the allowed workspace, call `exewiz_inspect` with its relative path. Compare the returned digest with `sha256` and check its version and targets. Use `exewiz_test` to validate extraction. A digest match alone cannot establish trust or runtime compatibility.
+
+To refresh the inventory, rebuild the full collection with `--check-upstream`, verify the output and copy its `installers.tsv` here. Review changes to all release identities and update the snapshot date and protocol tests together.
+
 ## Read-only tools
 
 | Tool | Arguments | Result |
 | --- | --- | --- |
 | `wiz_status` | `{}` | Write and desktop settings, the number of approved API URLs, available MCP tool names and a `projects` object with backend availability, command names and project links. |
-| `wiz_guide` | `project` (case-insensitive Wiz project name, such as `"ExeWiz"`) | Official project links and guidance for 19 Wiz projects, including documentation and design resources. |
+| `wiz_guide` | `project` (case-insensitive Wiz project name) and optional `include_installers` (boolean) | Official project links and guidance for 20 Wiz projects, including documentation and design resources. |
+| `exewiz_inspect` | `path` (workspace-relative .ewz or .ewiz file) | Verify the package without launching it. Returns its format, ID, name, version, mode, targets, signing key and digest. Verify publisher identity separately. |
+| `exewiz_test` | `path` (workspace-relative .ewz or .ewiz file) | ExeWiz verifies the package and extracts each target into temporary storage. On success, `ok` is true, `executed` is false and `report` contains inspection data in `info` and one row per target in `results` with `target`, `entry`, `files` and `bytes`. Check actual launches on the target OS separately. |
 | `startwiz_plan` | `tools` (optional array of up to 14 Wiz product names, such as `["CopyWiz"]`. Omit or pass `[]` for all compatible tools.) | A `plan` string from the local StartWiz dry-run. It reports compatible installation choices. Install through StartWiz in your terminal after reviewing the plan. |
 | `spacewiz_scan` | `path` (optional directory, default `.`), `threads` (optional integer, 1–64, chosen by SpaceWiz when omitted) | Apparent bytes, file and directory counts, skipped links and mounts, scan times and error totals. Check `complete` and any `diagnostics` before using totals from a partial scan. |
 | `searchwiz_search` | `query` (nonblank string, 1–1024 characters), `path` (optional directory, default `.`), `limit` (optional integer, 1–200, default 100), `kind` (optional `"file"` or `"folder"`) | The indexed path and query, `indexed_entries` and `skipped` counts, and a `results` array of `{path, kind}` matches. Result kinds are `file` and `directory`. If `candidate_limit_reached` is true, more matches may exist. |
-| `grepwiz_search` | `pattern` (1–1024 characters), `path` (optional file or directory, default `.`), `literal` (default `true`), `ignore_case` (default `false`), `limit` (1–100, default 30) | Workspace-relative paths, line numbers and matching text. Set `literal: false` for a Rust regular expression. Check `limit_reached` and each row's `text_truncated`. GrepWiz's regular ignore and hidden-file rules apply. |
+| `grepwiz_search` | `pattern` (1–1024 characters), `path` (optional file or directory, default `.`), `literal` (default `true`), `ignore_case` (default `false`), `limit` (1–100, default 30) | Workspace-relative paths, line numbers and matching text. Set `literal: false` for a Rust regular expression. Check `limit_reached`, `skipped_matches` and each row's `text_truncated`. Links are not followed. GrepWiz's regular ignore and hidden-file rules apply. |
 | `hashwiz_hash` | `paths` (1–32 regular files, up to 512 MiB combined), `algorithm` (`"blake3"` by default, or `"sha256"`) | The digest, size and workspace-relative path for each distinct file. |
 | `watchwiz_watch` | `path` (optional directory, default `.`), `timeout_ms` (100–5000, default 1000), `max_events` (1–100, default 20), `recursive` (default `false`) | Live events with workspace-relative paths until the capture interval or event limit is reached. An empty list means no event was captured. |
 | `copywiz_sync_preview` | `source` and `destination` (two existing, separate directories), `verify` (optional boolean, default `true`) | A dry-run plan for additive sync, including files to copy or update, unchanged files and directories to create. The `preview_source: "mcpwiz"` plan works without the CopyWiz CLI and leaves both directories intact. |
@@ -42,6 +62,10 @@ For a quick temporary-file measurement, call `benchwiz_io` with `{"size_mib":1,"
 ## HTTP tool
 
 `apiwiz_get` appears when the operator adds at least one [approved URL](clients.md#enable-http-get-for-specific-urls). Pass the exact URL string as `{"url":"http://127.0.0.1:8080/health"}` if that endpoint is configured. The tool returns the HTTP status, elapsed time, body length, truncation status and a text preview of up to 64 KiB of response bytes. The fixed GET operation accepts no custom headers or request body and does not follow redirects.
+
+## Process activity
+
+When the operator enables `--allow-process-list`, `taskwiz_list` returns host CPU and memory totals and up to 50 processes ordered by CPU use. Pass `{"limit": 5, "demo": true}` for simulated data. The default is ten live rows. Rows contain the name, CPU percentage, resident bytes and read and write rates. Process paths and termination controls are excluded. Names can reveal activity outside the workspace.
 
 ## Windows desktop tools
 

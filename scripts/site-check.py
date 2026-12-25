@@ -53,7 +53,7 @@ def check_release_references(html):
     tags = set(re.findall(re.escape(prefix) + r"(?:download|tag)/(v[0-9.]+)", html))
     if tags != {f"v{version}"}:
         raise ValueError(f"Expected website links pinned to v{version}, found {sorted(tags)}")
-    for filename in (f"mcpwiz-{version}.mcpb", "install.sh", "SHA256SUMS"):
+    for filename in (f"mcpwiz-{version}.mcpb", "install.sh", "SHA256SUMS", "McpWiz-Setup.ewz"):
         if f'{prefix}download/v{version}/{filename}"' not in html:
             raise ValueError(f"Missing public release link for {filename}")
 

@@ -3,9 +3,9 @@
   "manifest_version": "0.3",
   "name": "mcpwiz",
   "display_name": "McpWiz",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Search files and contents, hash and watch files, plan changes and inspect archives with the local Wiz suite.",
-  "long_description": "McpWiz connects your MCP client to the Wiz command-line tools inside one workspace folder. Search names and text, inspect archives, compare folders, hash files, watch changes and preview disk layouts or installs. Use wiz_guide to find instructions for every project. Turn on **Allow new files** to copy with CopyWiz and to create or extract archives. This also enables temporary I/O measurements with BenchWiz. Desktop and HTTP access require separate manual configuration.\n\nInstall each Wiz tool you plan to use from the [StartWiz catalog](https://batchrouter.github.io/StartWiz/). Ask the client to run `wiz_status` to see which tools McpWiz found. On Windows ARM64 the bundle runs the x64 build under emulation. The native ARM64 ZIP is on the release page.",
+  "long_description": "McpWiz connects your MCP client to the Wiz command-line tools inside one workspace folder. Search names and text, inspect archives, compare folders, hash files, watch changes and preview disk layouts or installs. Use wiz_guide to find project instructions and installer digests. With ExeWiz installed, check a package and its target files without launching it. Turn on **Allow new files** to copy with CopyWiz and to create or extract archives. This also enables temporary I/O measurements with BenchWiz. Desktop and HTTP access require separate manual configuration.\n\nInstall each Wiz tool you plan to use from the [StartWiz catalog](https://batchrouter.github.io/StartWiz/). Ask the client to run `wiz_status` to see which tools McpWiz found. On Windows ARM64 the bundle runs the x64 build under emulation. The native ARM64 ZIP is on the release page.",
   "author": {
     "name": "BatchRouter",
     "url": "https://batchrouter.com"
@@ -35,8 +35,10 @@
     }
   },
   "tools": [
+    {"name": "exewiz_test", "description": "Check extraction of all EWZ targets without running the app."},
+    {"name": "exewiz_inspect", "description": "Verify a workspace EWZ package without launching it."},
     {"name": "wiz_status", "description": "List all Wiz projects, detected commands and enabled operations."},
-    {"name": "wiz_guide", "description": "Find official guides, usage advice and source links across the Wiz suite."},
+    {"name": "wiz_guide", "description": "Find guides, available operations and optional installer checksums for Wiz projects."},
     {"name": "startwiz_plan", "description": "Preview compatible tools with the standalone StartWiz picker without installing."},
     {"name": "grepwiz_search", "description": "Find matching lines within workspace files."},
     {"name": "hashwiz_hash", "description": "Hash explicit workspace files with SHA-256 or BLAKE3."},

@@ -62,6 +62,10 @@ struct Cli {
     /// Allow Windows app windows for the user, outside the server's workspace controls.
     #[arg(long)]
     allow_desktop: bool,
+
+    /// Allow TaskWiz to list process names and resource use outside the workspace.
+    #[arg(long)]
+    allow_process_list: bool,
 }
 
 const DEFAULT_TIMEOUT_SECONDS: u64 = 60;
@@ -82,13 +86,15 @@ pub fn main_entry() -> ExitCode {
     let executable = args.next().unwrap_or_default();
     let path = Path::new(&executable);
     let name = match path.file_stem() {
-        Some(stem) if stem.eq_ignore_ascii_case("mwz") => "mwz",
+        Some(stem) if stem.eq_ignore_ascii_case("mwz") || stem.eq_ignore_ascii_case("ewz-cli") => {
+            "mwz"
+        }
         _ => "mcpwiz",
     };
     let result = if desktop_launcher(path, args.next().is_some()) {
         launch_desktop(None)
     } else {
-        let mut command = Cli::command().name(name);
+        let mut command = Cli::command().name(name).bin_name(name);
         let matches = command.clone().get_matches();
         let cli = Cli::from_arg_matches(&matches)
             .unwrap_or_else(|error| error.format(&mut command).exit());
@@ -145,13 +151,14 @@ fn run(cli: Cli) -> Result<(), String> {
         Duration::from_secs(cli.timeout_seconds),
         cli.max_tree_entries,
     )?;
+    workspace.allow_process_list = cli.allow_process_list;
     workspace.set_permissions(cli.api_urls, cli.allow_desktop);
     let executor = tokio::runtime::Builder::new_multi_thread()
         .worker_threads(2)
         .enable_all()
         .build()
         .map_err(|error| error.to_string())?;
-    let result = executor.block_on(async {
+    let serve = async {
         let (reader, writer) = rmcp::transport::stdio_pipes();
         let transport = AsyncRwTransport::new(reader, writer).with_max_line_length(64 * 1024);
         McpWiz::new(workspace)
@@ -162,10 +169,43 @@ fn run(cli: Cli) -> Result<(), String> {
             .await
             .map_err(|error| error.to_string())?;
         Ok(())
+    };
+    let result = executor.block_on(async {
+        tokio::select! {
+            biased;
+            () = stop_signal() => Ok(()),
+            result = serve => result,
+        }
     });
+    // This also ends a call that a signal interrupted, with its backend and staging folder.
     // On Windows and macOS Tokio may still have a thread blocked in stdin.
     executor.shutdown_timeout(Duration::from_secs(2));
     result
+}
+
+/// Waits for a signal whose default action would kill McpWiz before it can clean up.
+#[cfg(unix)]
+async fn stop_signal() {
+    use tokio::signal::unix::{SignalKind, signal};
+
+    let (Ok(mut interrupt), Ok(mut terminate), Ok(mut hangup)) = (
+        signal(SignalKind::interrupt()),
+        signal(SignalKind::terminate()),
+        signal(SignalKind::hangup()),
+    ) else {
+        return std::future::pending().await;
+    };
+    tokio::select! {
+        _ = interrupt.recv() => (),
+        _ = terminate.recv() => (),
+        _ = hangup.recv() => (),
+    }
+}
+
+/// On Windows the job object ends the backends.
+#[cfg(not(unix))]
+async fn stop_signal() {
+    std::future::pending().await
 }
 
 #[cfg(test)]

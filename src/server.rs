@@ -23,6 +23,7 @@ struct StatusArguments {}
 pub(crate) struct McpWiz {
     runtime: Runtime,
     tools: Vec<Tool>,
+    projects: serde_json::Map<String, Value>,
     active_call: Semaphore,
 }
 
@@ -31,13 +32,14 @@ impl McpWiz {
         let mut tools = vec![
             Tool::new(
                 STATUS,
-                "Check which Wiz CLIs McpWiz can launch and find official installation, catalog, and research links.",
+                "Find each project’s enabled operations, executable availability, permissions and official guides.",
                 schema_for_type::<StatusArguments>(),
             )
             .with_annotations(ToolAnnotations::new().read_only(true).open_world(false)),
         ];
         tools.extend(adapters::tools(&runtime));
         Self {
+            projects: adapters::projects(&runtime, &tools),
             runtime,
             tools,
             active_call: Semaphore::new(1),
@@ -45,13 +47,13 @@ impl McpWiz {
     }
 
     fn status(&self) -> CallToolResult {
-        let projects = adapters::projects(&self.runtime);
         CallToolResult::structured(json!({
             "allow_write": self.runtime.allow_write(),
+            "allow_process_list": self.runtime.allow_process_list,
             "allow_desktop": self.runtime.allow_desktop(),
             "allowed_api_endpoints": self.runtime.api_urls().len(),
             "tools": self.tool_names().collect::<Vec<_>>(),
-            "projects": projects,
+            "projects": self.projects,
         }))
     }
 
@@ -115,7 +117,7 @@ impl ServerHandler for McpWiz {
             .into());
         };
         let arguments = Value::Object(request.arguments.unwrap_or_default());
-        match adapters::call(&self.runtime, name, arguments, context.ct).await {
+        match adapters::call(&self.runtime, &self.projects, name, arguments, context.ct).await {
             Some(Ok(value)) => Ok(CallToolResult::structured(value).into()),
             Some(Err(message)) => {
                 Ok(CallToolResult::error(vec![ContentBlock::text(message)]).into())

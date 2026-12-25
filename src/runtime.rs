@@ -2,6 +2,8 @@ mod platform;
 #[cfg(test)]
 mod tests;
 
+pub(crate) use platform::rename_no_replace;
+
 use std::{
     env,
     ffi::OsString,
@@ -15,7 +17,7 @@ use std::{
 
 use tokio::{
     io::{AsyncRead, AsyncReadExt},
-    process::Command,
+    process::{ChildStdout, Command},
     sync::Mutex,
 };
 use tokio_util::sync::CancellationToken;
@@ -53,6 +55,8 @@ macro_rules! backends {
 }
 
 backends! {
+    Exe, exewiz, "ExeWiz", ["ewiz"];
+    Task, taskwiz, "TaskWiz", ["twz", "taskwiz"];
     Space, spacewiz, "SpaceWiz", ["spacewiz-scan", "swz"];
     Search, searchwiz, "SearchWiz", ["searchwiz-cli", "srw"];
     Copy, copywiz, "CopyWiz", ["copywiz", "cwz"];
@@ -114,13 +118,14 @@ pub(crate) struct Runtime {
     executables: Executables,
     api_urls: Vec<String>,
     allow_desktop: bool,
+    pub(crate) allow_process_list: bool,
     write_lock: Arc<Mutex<()>>,
     timeout: Duration,
     max_tree_entries: u32,
 }
 
-pub(crate) struct RunOutput {
-    pub(crate) stdout: Vec<u8>,
+pub(crate) struct RunOutput<T = Vec<u8>> {
+    pub(crate) stdout: T,
     pub(crate) stderr: Vec<u8>,
     pub(crate) status: ExitStatus,
 }
@@ -149,6 +154,7 @@ impl Runtime {
             executables,
             api_urls: Vec::new(),
             allow_desktop: false,
+            allow_process_list: false,
             write_lock: Arc::new(Mutex::new(())),
             timeout,
             max_tree_entries,
@@ -324,6 +330,18 @@ impl Runtime {
         args: &[OsString],
         cancel: CancellationToken,
     ) -> Result<RunOutput, String> {
+        let read = |stdout| read_limited(stdout, "stdout");
+        self.run_with(backend, args, cancel, read).await
+    }
+
+    /// Run a backend whose output `read_stdout` has to reduce as it arrives.
+    pub(crate) async fn run_with<T, F: Future<Output = io::Result<T>>>(
+        &self,
+        backend: Backend,
+        args: &[OsString],
+        cancel: CancellationToken,
+        read_stdout: impl FnOnce(ChildStdout) -> F,
+    ) -> Result<RunOutput<T>, String> {
         let executable = self.executable(backend)?;
         if cancel.is_cancelled() {
             return Err(String::from("Tool call cancelled."));
@@ -354,7 +372,7 @@ impl Runtime {
         let collect = async {
             tokio::try_join!(
                 child.wait(),
-                read_limited(stdout, "stdout"),
+                read_stdout(stdout),
                 read_limited(stderr, "stderr"),
             )
         };
