@@ -1,0 +1,32 @@
+# What BuildWiz needs to know about McpWiz. All settings:
+# https://github.com/BatchRouter/BuildWiz#settings
+name = "McpWiz"
+id = "com.batchrouter.McpWiz"
+publisher = "BatchRouter <hello@batchrouter.com>"
+publisher-url = "https://batchrouter.com"
+git-libraries = ["BatchRouter/CoreWiz"]
+commands = ["mwz"]
+window = "mcpwiz-desktop"
+# StartWiz, Scoop and the install scripts know the archives by these names.
+archives = "mcpwiz-{version}-{target}"
+mcpb = "packaging/mcpb"
+summary = "Connect AI clients to the Wiz tools"
+description = """
+McpWiz is a local MCP server. It lets an AI client search files, compare
+folders and read archives in one folder that you choose. Its window shows
+which Wiz tools it found and makes the settings for your client."""
+
+[linux]
+categories = "Development;Utility;"
+section = "utils"
+
+[windows]
+# Never change it: an update finds the installed copy by this id.
+id = "248D3E3E-D98B-4A54-B0A0-9CF02AD2162F"
+
+[test]
+desktop-command = "mwz desktop"
+install = [
+    "cargo test --locked --release --target {target}",
+    "python3 -B packaging/smoke.py {archive}",
+]

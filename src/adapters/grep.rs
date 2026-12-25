@@ -252,12 +252,11 @@ fn checked_matches(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::runtime::Backends;
-    use std::time::Duration;
 
     #[cfg(unix)]
     fn runtime(root: &Path) -> Runtime {
-        Runtime::new(root, false, Backends::default(), Duration::from_secs(1), 10).unwrap()
+        let limit = std::time::Duration::from_secs(1);
+        Runtime::new(root, false, crate::runtime::Backends::default(), limit, 10).unwrap()
     }
 
     fn record(path: &Path, text: &str) -> Vec<u8> {
