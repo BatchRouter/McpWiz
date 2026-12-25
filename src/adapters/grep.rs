@@ -255,6 +255,7 @@ mod tests {
     use crate::runtime::Backends;
     use std::time::Duration;
 
+    #[cfg(unix)]
     fn runtime(root: &Path) -> Runtime {
         Runtime::new(root, false, Backends::default(), Duration::from_secs(1), 10).unwrap()
     }

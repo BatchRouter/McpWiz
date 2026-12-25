@@ -93,7 +93,10 @@ fn paths_stay_under_the_selected_root_and_output_must_be_new() {
 fn a_file_is_linked_where_rename_without_replace_is_unsupported() {
     let folder = tempfile::tempdir().unwrap();
     let (source, destination) = (folder.path().join("staged"), folder.path().join("new"));
+    #[cfg(not(unix))]
     let unsupported = || io::Error::from(io::ErrorKind::InvalidInput);
+    #[cfg(unix)]
+    let unsupported = || io::Error::from_raw_os_error(libc::ENOTSUP);
     fs::write(&source, b"staged").unwrap();
     fs::write(&destination, b"original").unwrap();
     assert!(platform::link_instead(unsupported(), &source, &destination).is_err());
