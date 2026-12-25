@@ -4,13 +4,13 @@
 
 ## Install
 
-**[Download the universal installer for McpWiz (.ewz)](https://github.com/BatchRouter/McpWiz/releases/download/v0.4.0/McpWiz-Setup.ewz)**
+**[Download the universal installer for McpWiz (.ewz)](https://github.com/BatchRouter/McpWiz/releases/download/v0.4.1/McpWiz-Setup.ewz)**
 
 Windows x64 and ARM64 · macOS Intel and Apple Silicon · Linux x64 and ARM64.
 
-Open the file with [ExeWiz](https://batchrouter.github.io/ExeWiz/). Choose Install to add McpWiz desktop setup. For an MCP client that starts the server from your PATH, install the standalone command below. [Installer SHA-256 checksums](https://github.com/BatchRouter/McpWiz/releases/download/v0.4.0/SHA256SUMS)
+Open the file with [ExeWiz](https://batchrouter.github.io/ExeWiz/). Choose Install to add McpWiz desktop setup. For an MCP client that starts the server from your PATH, install the standalone command below. [Installer SHA-256 checksums](https://github.com/BatchRouter/McpWiz/releases/download/v0.4.1/SHA256SUMS)
 
-These instructions cover 0.4.0. If that version is still in review, use the [latest public downloads](https://github.com/BatchRouter/McpWiz/releases/latest) or the [0.3.0 setup instructions](https://github.com/BatchRouter/McpWiz/blob/v0.3.0/docs/install.md).
+These instructions cover 0.4.1. If that version is still in review, use the [latest public downloads](https://github.com/BatchRouter/McpWiz/releases/latest) or the [0.3.0 setup instructions](https://github.com/BatchRouter/McpWiz/blob/v0.3.0/docs/install.md).
 
 
 ---
@@ -26,7 +26,7 @@ The release also provides portable Windows ZIPs. [Download and verify the Window
 **macOS 12+ on Apple Silicon or Intel and Linux x64 and ARM64 with glibc 2.35+.** Run the installer from a POSIX shell with curl, tar and either `shasum` or `sha256sum`. It selects the native build and verifies its package checksum. [Installer checksum instructions](docs/install.md#verify-the-installer)
 
 ```sh
-installer=$(curl -q -fsSL --proto '=https' --proto-redir '=https' https://github.com/BatchRouter/McpWiz/releases/download/v0.4.0/install.sh) && [ -n "$installer" ] && sh -c "$installer" sh v0.4.0
+installer=$(curl -q -fsSL --proto '=https' --proto-redir '=https' https://github.com/BatchRouter/McpWiz/releases/download/v0.4.1/install.sh) && [ -n "$installer" ] && sh -c "$installer" sh v0.4.1
 ```
 
 Run `mwz --version` to check the installation. If the shell cannot find it on macOS or Linux, run `"${XDG_BIN_HOME:-$HOME/.local/bin}/mwz" --version` and add that bin directory to your PATH before the quick start.
@@ -62,7 +62,7 @@ codex mcp add mcpwiz -- (Get-Command mwz).Source --root $demo
 codex mcp list
 ```
 
-**Claude Desktop.** Download `mcpwiz-0.4.0.mcpb` from the [release](https://github.com/BatchRouter/McpWiz/releases/tag/v0.4.0), double-click it and choose your workspace folder. [Install the MCP Bundle](docs/clients.md#install-the-mcp-bundle)
+**Claude Desktop.** Download `mcpwiz-0.4.1.mcpb` from the [release](https://github.com/BatchRouter/McpWiz/releases/tag/v0.4.1), double-click it and choose your workspace folder. [Install the MCP Bundle](docs/clients.md#install-the-mcp-bundle)
 
 Open a new Codex session and enter `/mcp` to check the connection. Ask “Use McpWiz to find filenames containing `meeting-notes` in the workspace.” The result includes `notes/meeting-notes.txt` as a workspace-relative path. You can also ask McpWiz which Wiz project matches a task and where to find its documentation. [Claude Desktop, manual configuration and troubleshooting](docs/clients.md)
 
@@ -80,7 +80,7 @@ Open a new Codex session and enter `/mcp` to check the connection. Ask “Use Mc
 
 Use `mwz --root <directory>` or the compatible `mcpwiz --root <directory>` to start the same local stdio server. McpWiz passes validated paths to the installed Wiz executables and returns results through the client. Use `wiz_status` to see which executables it found. `wiz_guide` covers 20 Wiz projects, including ExeWiz and its `ewiz` command, and works without installing each backend. `startwiz_plan` runs the StartWiz CLI in dry-run mode so installing tools stays a separate choice in your terminal.
 
-In 0.4.0, `wiz_status` lists the operations each project exposes with your current permissions. Use `exewiz_inspect` to verify a package and `exewiz_test` to extract every target in temporary storage. Neither command launches the app.
+In 0.4.1, `wiz_status` lists the operations each project exposes with your current permissions. Use `exewiz_inspect` to verify a package and `exewiz_test` to extract every target in temporary storage. Neither command launches the app.
 
 For a specific version, send `{"project":"GrepWiz","include_installers":true}` to `wiz_guide`. The [installer inventory](docs/tools.md#look-up-an-ewz-installer) includes target systems, filenames, checksums and original release links. The lookup runs offline.
 
@@ -108,7 +108,7 @@ cargo test --locked --all-targets
 To build and install the tagged release in one command, run this in PowerShell or a POSIX shell.
 
 ```sh
-cargo install --locked --git https://github.com/BatchRouter/McpWiz --tag v0.4.0 mcpwiz
+cargo install --locked --git https://github.com/BatchRouter/McpWiz --tag v0.4.1 mcpwiz
 ```
 
 The build produces `mwz` and `mcpwiz` under `target/release`, with the `.exe` extension on Windows. Use `cargo build --locked --release --no-default-features` for a stdio-only build. The website is static HTML under `site/`. To preview it with Python 3, run `python -m http.server 8000 --directory site` (or `python3` on macOS and Linux) and open `http://localhost:8000`.
