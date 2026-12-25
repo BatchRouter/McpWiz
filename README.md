@@ -113,6 +113,8 @@ cargo install --locked --git https://github.com/BatchRouter/McpWiz --tag v0.4.0 
 
 The build produces `mwz` and `mcpwiz` under `target/release`, with the `.exe` extension on Windows. Use `cargo build --locked --release --no-default-features` for a stdio-only build. The website is static HTML under `site/`. To preview it with Python 3, run `python -m http.server 8000 --directory site` (or `python3` on macOS and Linux) and open `http://localhost:8000`.
 
+To see changes in the window while you write them, use [live mode](https://github.com/BatchRouter/CoreWiz/blob/dev/AI/instructions/live.md) from CoreWiz.
+
 ## The Wiz family
 
 Use StartWiz to install the backend tools and DocWiz to compare what each does. CoreWiz publishes shared code and research. [StartWiz](https://batchrouter.github.io/StartWiz/) · [DocWiz](https://batchrouter.github.io/DocWiz/) · [CoreWiz](https://batchrouter.github.io/CoreWiz/) · [Made by BatchRouter](https://batchrouter.com/)
