@@ -413,7 +413,10 @@ async def exercise(binary, backends, env, empty_path, root, outside, default_sta
         for path in (str(outside), "../outside", "fixtures/outside-link"):
             await rejected(client, "spacewiz_scan", {"path": path})
             await rejected(client, "searchwiz_search", {**query, "path": path})
-        await rejected(client, "grepwiz_search", {"pattern": "synthetic", "path": "fixtures"})
+        # A link in the folder does not stop the search, and the file behind it stays out.
+        found = await call(client, "grepwiz_search", {"pattern": "synthetic", "path": "fixtures"})
+        assert [match["path"] for match in found["matches"]] == ["fixtures/nested/résumé β.txt"], found
+        await rejected(client, "grepwiz_search", {"pattern": "synthetic", "path": "fixtures/outside-link"})
         await rejected(client, "hashwiz_hash", {"paths": ["fixtures/outside-link/mcpwiz-check-outside.bin"]})
         assert not (root / "blocked.zwz").exists()
     if os.name == "nt":

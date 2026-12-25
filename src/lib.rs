@@ -158,7 +158,7 @@ fn run(cli: Cli) -> Result<(), String> {
         .enable_all()
         .build()
         .map_err(|error| error.to_string())?;
-    let result = executor.block_on(async {
+    let serve = async {
         let (reader, writer) = rmcp::transport::stdio_pipes();
         let transport = AsyncRwTransport::new(reader, writer).with_max_line_length(64 * 1024);
         McpWiz::new(workspace)
@@ -169,10 +169,43 @@ fn run(cli: Cli) -> Result<(), String> {
             .await
             .map_err(|error| error.to_string())?;
         Ok(())
+    };
+    let result = executor.block_on(async {
+        tokio::select! {
+            biased;
+            () = stop_signal() => Ok(()),
+            result = serve => result,
+        }
     });
+    // This also ends a call that a signal interrupted, with its backend and staging folder.
     // On Windows and macOS Tokio may still have a thread blocked in stdin.
     executor.shutdown_timeout(Duration::from_secs(2));
     result
+}
+
+/// Waits for a signal whose default action would kill McpWiz before it can clean up.
+#[cfg(unix)]
+async fn stop_signal() {
+    use tokio::signal::unix::{SignalKind, signal};
+
+    let (Ok(mut interrupt), Ok(mut terminate), Ok(mut hangup)) = (
+        signal(SignalKind::interrupt()),
+        signal(SignalKind::terminate()),
+        signal(SignalKind::hangup()),
+    ) else {
+        return std::future::pending().await;
+    };
+    tokio::select! {
+        _ = interrupt.recv() => (),
+        _ = terminate.recv() => (),
+        _ = hangup.recv() => (),
+    }
+}
+
+/// On Windows the job object ends the backends.
+#[cfg(not(unix))]
+async fn stop_signal() {
+    std::future::pending().await
 }
 
 #[cfg(test)]
