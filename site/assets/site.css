@@ -46,7 +46,7 @@ pre { margin: 0; }
 [hidden] { display: none !important; }
 
 .shell {
-  width: min(var(--wiz-width, 76rem), calc(100% - 2 * var(--wiz-gutter, clamp(1.125rem, 3.8vw, 3.5rem))));
+  width: calc(min(100%, var(--wiz-width, 76rem)) - 2 * var(--wiz-gutter, clamp(1.125rem, 3.8vw, 3.5rem)));
   margin-inline: auto;
 }
 
@@ -59,18 +59,6 @@ pre { margin: 0; }
   white-space: nowrap;
 }
 
-.product-nav {
-  display: flex;
-  flex-wrap: wrap;
-  gap: .1rem 1.3rem;
-  padding-block: .55rem;
-  border-bottom: 1px solid var(--line);
-  font-size: .9rem;
-}
-
-.product-nav a { display: flex; align-items: center; min-height: 2.15rem; color: var(--muted); }
-.product-nav a:hover { color: var(--text); }
-
 .hero {
   display: grid;
   grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
@@ -80,11 +68,10 @@ pre { margin: 0; }
 }
 
 .hero h1 {
-  font-size: clamp(2.6rem, 5.6vw, 5.05rem);
-  letter-spacing: -.055em;
+  font-size: var(--wiz-h1, clamp(2.4rem, 5.3vw, 4.5rem));
+  letter-spacing: var(--wiz-h1-spacing, -.055em);
+  font-weight: 680;
 }
-
-.hero h1 em { display: block; color: var(--accent); font-style: normal; }
 
 .intro {
   max-width: 39ch;
@@ -110,9 +97,8 @@ pre { margin: 0; }
   display: inline-flex;
   align-items: center;
   gap: .9rem;
-  padding: .65rem .9rem;
+  padding-block: .6rem;
   border: 1px solid transparent;
-  border-radius: .4rem;
   text-decoration: none;
 }
 
@@ -211,8 +197,9 @@ figcaption { margin-top: .9rem; color: var(--muted); font-size: .8rem; }
 .section-head { margin-bottom: 1.8rem; }
 
 h2 {
-  font-size: clamp(2rem, 4vw, 3.15rem);
-  letter-spacing: -.045em;
+  font-size: var(--wiz-h2, clamp(1.75rem, 3.25vw, 2.65rem));
+  letter-spacing: var(--wiz-h2-spacing, -.045em);
+  font-weight: 680;
 }
 
 h3 { font-size: clamp(1.13rem, 2vw, 1.45rem); letter-spacing: -.025em; }
@@ -275,6 +262,7 @@ h4 { font-size: .88rem; line-height: 1.3; }
 .panel p { margin-top: .65rem; color: var(--muted); }
 .panel .quiet { font-size: .88rem; }
 #scoop-install { margin-bottom: 1.15rem; }
+.panel h4 { font-size: 1rem; }
 
 .command-head {
   display: flex;
@@ -307,21 +295,18 @@ h4 { font-size: .88rem; line-height: 1.3; }
   white-space: pre-wrap;
 }
 
-.download-list, .related {
+.related {
   display: flex;
   flex-wrap: wrap;
   font-size: .9rem;
 }
 
-.download-list { gap: .35rem .85rem; padding-left: 0; margin: .8rem 0 1.15rem; list-style: none; }
-.download-list a { display: inline-block; padding-block: .25rem; }
 .related { gap: .55rem 1.1rem; margin-top: 1.25rem; }
 .first-call { margin-top: 1.65rem; }
 .first-call > p { max-width: 63ch; margin-bottom: .68rem; }
 
 @media (max-width: 54rem) {
   .hero { grid-template-columns: minmax(0, 1fr); align-items: start; }
-  .hero h1 { font-size: clamp(2.6rem, 8vw, 4.85rem); }
   .example { max-width: 34rem; }
 }
 
@@ -397,3 +382,22 @@ h4 { font-size: .88rem; line-height: 1.3; }
   text-decoration: underline;
   text-underline-offset: .18em;
 }
+
+/* Install section */
+.download-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.download-card pre, .panel pre { margin: .6rem 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.install-after { margin-top: 1rem; }
+.files-title { margin-top: 1.6rem; font-size: 1.15rem; }
+.file-list { display: flex; flex-wrap: wrap; gap: .35rem 1.35rem; margin: .7rem 0 0; padding: 0; list-style: none; font-size: .92rem; }
+.file-list a { display: inline-block; padding-block: .25rem; }
+.file-note { margin-top: .6rem; color: var(--muted); font-size: .88rem; }
+
+/* Goes well with */
+.goes-list { display: grid; gap: .7rem; margin: 1.1rem 0 0; padding: 0; list-style: none; }
+.goes-list a { font-weight: 680; color: var(--goes-accent); }
+.goes-list p { margin: .15rem 0 0; color: var(--goes-muted); }
+.goes-with { --goes-accent: var(--accent); --goes-muted: var(--muted); }
+
+/* Sizes every Wiz site shares */
+.button, .ewz-panel .ewz-download { min-height: var(--wiz-button-height, 2.75rem); border-radius: var(--wiz-button-radius, .45rem); font-weight: 680; padding-inline: .95rem; padding-block: .4rem; }
+.panel p + .command-head, .panel pre + .command-head, .panel div + .command-head { margin-top: .9rem; }
