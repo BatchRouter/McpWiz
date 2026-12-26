@@ -4,7 +4,7 @@ name = "McpWiz"
 id = "com.batchrouter.McpWiz"
 publisher = "BatchRouter <hello@batchrouter.com>"
 publisher-url = "https://batchrouter.com"
-git-libraries = ["BatchRouter/CoreWiz"]
+git-libraries = ["BatchRouter/DesignWiz"]
 commands = ["mwz"]
 window = "mcpwiz-desktop"
 # StartWiz, Scoop and the install scripts know the archives by these names.
@@ -23,6 +23,9 @@ section = "utils"
 [windows]
 # Never change it: an update finds the installed copy by this id.
 id = "248D3E3E-D98B-4A54-B0A0-9CF02AD2162F"
+
+[install]
+oldest = "0.3.0"
 
 [test]
 desktop-command = "mwz desktop"
