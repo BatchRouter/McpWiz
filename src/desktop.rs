@@ -27,7 +27,7 @@ const STARTWIZ: &str = "https://batchrouter.github.io/StartWiz/#terminal";
 pub(crate) fn run(root: Option<PathBuf>) -> Result<(), String> {
     let exe = env::current_exe().map_err(|error| format!("Find the McpWiz executable: {error}"))?;
     let mut app = Desktop::new(exe, root);
-    eframe::run_native(
+    wiz_ui::start::run(
         "McpWiz",
         eframe::NativeOptions {
             viewport: wiz_ui::frameless(egui::ViewportBuilder::default())
@@ -43,7 +43,6 @@ pub(crate) fn run(root: Option<PathBuf>) -> Result<(), String> {
             Ok(Box::new(app))
         }),
     )
-    .map_err(|error| error.to_string())
 }
 
 fn window_icon() -> Result<egui::IconData, String> {
