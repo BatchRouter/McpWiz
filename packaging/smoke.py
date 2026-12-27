@@ -120,7 +120,7 @@ esac
     env = dict(os.environ, HOME=str(workspace), PATH=str(tools) + os.pathsep + os.environ["PATH"],
                MCPWIZ_TEST_FILES=str(downloads), MCPWIZ_TEST_TAG=f"v{version}")
     env.pop("XDG_BIN_HOME", None)
-    subprocess.run(["sh", ROOT / "install.sh", f"v{version}"], env=env, check=True, timeout=30)
+    subprocess.run(["sh", os.environ["APP_INSTALL_SH"], f"v{version}"], env=env, check=True, timeout=30)
     for name in ("mwz", "mcpwiz"):
         installed = workspace / ".local/bin" / name
         run_version(installed, version)

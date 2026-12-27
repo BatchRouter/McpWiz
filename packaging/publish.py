@@ -1,7 +1,6 @@
-"""Asks what is public already, for the website: ready says whether this version has a release, and
-stage-scoop shows the Scoop command when StartWiz has the same version."""
+"""Asks what is public already, for the website: whether this version has a release, and whether
+StartWiz has the same version, which shows the Scoop command."""
 
-import argparse
 from http.client import HTTPException
 import json
 from pathlib import Path
@@ -73,28 +72,3 @@ def stage_scoop(index, version, digests):
         print("Verified the public Scoop manifest for both Windows architectures.")
     else:
         print("Scoop manifest differs from the release. Keeping the portable install available.", file=sys.stderr)
-
-
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    commands = parser.add_subparsers(dest="command", required=True)
-    ready = commands.add_parser("ready")
-    ready.add_argument("--digests-out", type=Path)
-    stage_scoop_command = commands.add_parser("stage-scoop")
-    stage_scoop_command.add_argument("index", type=Path)
-    stage_scoop_command.add_argument("digests", type=Path)
-    args = parser.parse_args()
-    version = manifest_version()
-    if args.command == "stage-scoop":
-        stage_scoop(args.index, version, json.loads(args.digests.read_text(encoding="utf-8")))
-        return
-    digests = public_files(version)
-    if not digests:
-        print(f"McpWiz v{version} is awaiting publication.", file=sys.stderr)
-    elif args.digests_out:
-        args.digests_out.write_text(json.dumps(digests), encoding="utf-8")
-    print("true" if digests else "false")
-
-
-if __name__ == "__main__":
-    main()

@@ -1,54 +1,22 @@
-"""Check local website links and McpWiz's version-pinned release references."""
+"""What McpWiz's website needs beyond BuildWiz's checks of every website.
 
-import argparse
-from html.parser import HTMLParser
+pages.yml names this as its `check:`. BuildWiz runs it on the built website in SITE. A run that
+publishes waits for the public release, and then shows the Scoop command when Scoop has it too.
+"""
+
+import os
 from pathlib import Path
 import re
-import tomllib
-from urllib.parse import unquote, urlsplit
+import sys
 
 
-REPOSITORY = Path(__file__).resolve().parents[1]
-
-
-class Links(HTMLParser):
-    def __init__(self):
-        super().__init__()
-        self.urls = []
-
-    def handle_starttag(self, tag, attrs):
-        self.urls.extend(value for key, value in attrs if key in {"href", "src"} and value)
-
-
-def check_site(root):
-    index = root / "index.html"
-    if not index.is_file() or index.stat().st_size == 0:
-        raise ValueError(f"Missing website entry point: {index}")
-    check_release_references(index.read_text(encoding="utf-8"))
-    for path in sorted(root.rglob("*")):
-        relative = path.relative_to(root)
-        if path.is_symlink() or any(part.startswith(".") for part in relative.parts):
-            raise ValueError(f"Unexpected hidden or linked website entry: {relative}")
-        if not path.is_file() or path.suffix.lower() != ".html":
-            continue
-        links = Links()
-        links.feed(path.read_text(encoding="utf-8"))
-        for href in links.urls:
-            url = urlsplit(href)
-            if url.scheme or url.netloc or not url.path:
-                continue
-            ref = unquote(url.path)
-            destination = root / ref.removeprefix("/McpWiz/") if ref.startswith("/McpWiz/") else path.parent / ref
-            destination = destination.resolve()
-            if destination.is_dir():
-                destination /= "index.html"
-            if not destination.is_relative_to(root) or not destination.is_file():
-                raise ValueError(f"Missing local target in {relative}: {href}")
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "packaging"))
+from publish import SCOOP_HIDDEN, public_files, stage_scoop
+from smoke import manifest_version
 
 
 def check_release_references(html):
-    with (REPOSITORY / "Cargo.toml").open("rb") as manifest:
-        version = tomllib.load(manifest)["package"]["version"]
+    version = manifest_version()
     prefix = "https://github.com/BatchRouter/McpWiz/releases/"
     tags = set(re.findall(re.escape(prefix) + r"(?:download|tag)/(v[0-9.]+)", html))
     if tags != {f"v{version}"}:
@@ -58,8 +26,28 @@ def check_release_references(html):
             raise ValueError(f"Missing public release link for {filename}")
 
 
+def main():
+    site = Path(os.environ["SITE"])
+    for path in sorted(site.rglob("*")):
+        relative = path.relative_to(site)
+        if any(part.startswith(".") for part in relative.parts):
+            raise ValueError(f"Unexpected hidden website entry: {relative}")
+    index = site / "index.html"
+    html = index.read_text(encoding="utf-8")
+    check_release_references(html)
+    if html.count(SCOOP_HIDDEN) != 1:
+        raise ValueError("The homepage must contain one hidden Scoop install section")
+    if os.environ.get("PUBLISH") != "true":
+        return
+    version = manifest_version()
+    own = os.environ.get("GITHUB_REPOSITORY") == "BatchRouter/McpWiz"
+    digests = public_files(version) if own else {}
+    if digests:
+        stage_scoop(index, version, digests)
+    else:
+        print(f"McpWiz v{version} is awaiting publication.", file=sys.stderr)
+        Path(os.environ["HOLD"]).touch()
+
+
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("root", type=Path)
-    args = parser.parse_args()
-    check_site(args.root.resolve())
+    main()
