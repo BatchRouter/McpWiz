@@ -7,3 +7,5 @@ Develop from `dev`, review the change through a pull request, and promote the te
 Keep tool schemas, executable arguments, and client configuration examples in agreement. Reserve stdout for MCP traffic when serving. Exercise changes with a real MCP client and the public backend versions they support. Use a disposable workspace and generated files for verification. Check read-only and write-enabled behavior, missing backends and paths outside the workspace.
 
 Publish only approved public Wiz material and licensed dependencies. Use the BatchRouter name and homepage for publisher attribution.
+
+Before you change a window, start [live mode](https://github.com/BatchRouter/CoreWiz/blob/dev/AI/instructions/live.md), so that the person can see each change on the screen.

@@ -99,6 +99,8 @@ pub(super) fn open(runtime: &Runtime, name: &str, arguments: Value) -> Result<Va
     if backend == Backend::Shell {
         command.arg("--preview");
     }
+    #[cfg(windows)]
+    keep_stdio_private();
     let _window = command
         .spawn()
         .map_err(|error| format!("Cannot open {}: {error}", backend.name()))?;
@@ -106,4 +108,21 @@ pub(super) fn open(runtime: &Runtime, name: &str, arguments: Value) -> Result<Va
         application: backend.name(),
         launched: true,
     })
+}
+
+// Windows gives a new process every inheritable handle, whatever its own streams are.
+// An app holding the MCP pipes would keep the client waiting for them to close.
+#[cfg(windows)]
+fn keep_stdio_private() {
+    use std::os::windows::io::AsRawHandle;
+    use windows_sys::Win32::Foundation::{HANDLE_FLAG_INHERIT, SetHandleInformation};
+
+    for handle in [
+        std::io::stdin().as_raw_handle(),
+        std::io::stdout().as_raw_handle(),
+        std::io::stderr().as_raw_handle(),
+    ] {
+        // SAFETY: only a flag changes. A missing stream makes the call fail and nothing else.
+        unsafe { SetHandleInformation(handle, HANDLE_FLAG_INHERIT, 0) };
+    }
 }

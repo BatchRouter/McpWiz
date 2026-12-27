@@ -407,6 +407,9 @@ pub(super) async fn copy(
     let relative_source = workspace_path(runtime, &source)?;
     let relative_destination = workspace_path(runtime, &target)?;
     let stage = StagedOutput::new(&target)?;
+    if source.is_dir() {
+        stage.require_folder_publication()?;
+    }
     let mut args: Vec<OsString> = vec!["copy".into(), "--json".into()];
     if verify {
         args.push("--verify".into());

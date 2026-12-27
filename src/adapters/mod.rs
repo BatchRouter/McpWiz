@@ -222,6 +222,20 @@ impl StagedOutput {
         })
     }
 
+    /// A folder has no hard link fallback, so find out before the backend does the work.
+    fn require_folder_publication(&self) -> Result<(), String> {
+        let staging = self.path.parent().expect("a staged path has a parent");
+        let (probe, renamed) = (staging.join("probe"), staging.join("probed"));
+        std::fs::create_dir(&probe)
+            .and_then(|()| crate::runtime::rename_no_replace(&probe, &renamed))
+            .and_then(|()| std::fs::remove_dir(&renamed))
+            .map_err(|error| {
+                format!(
+                    "This filesystem cannot publish a new folder safely. Choose a destination on a local disk. ({error})"
+                )
+            })
+    }
+
     fn publish(
         &self,
         runtime: &Runtime,

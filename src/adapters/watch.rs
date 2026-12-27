@@ -9,7 +9,7 @@ use tokio_util::sync::CancellationToken;
 
 use crate::runtime::{Backend, Runtime};
 
-use super::{backend_json, input, output, read_tree, require_directory, workspace_path};
+use super::{backend_json, input, output, require_directory, workspace_path};
 
 pub(crate) const NAME: &str = "watchwiz_watch";
 const MIN_TIMEOUT_MS: u16 = 100;
@@ -108,11 +108,8 @@ pub(crate) async fn run(
             "max_events must be an integer from 1 through {MAX_EVENTS}"
         ));
     }
-    let source = if recursive {
-        read_tree(runtime, path, &cancel).await?
-    } else {
-        runtime.read_path(&path)?
-    };
+    // WatchWiz does not follow links, so a recursive watch needs no check of the whole tree.
+    let source = runtime.read_path(&path)?;
     require_directory(&source)?;
     let relative = workspace_path(runtime, &source)?;
     // WatchWiz canonicalizes its watch root before reporting paths.

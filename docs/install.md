@@ -1,10 +1,10 @@
 # Install McpWiz
 
-McpWiz runs on Windows, macOS and Linux on x64 and ARM64. Install it on the machine that runs your MCP client. Install the Wiz backend binaries you plan to use on the same machine. [v0.4.0 downloads and SHA-256 manifest](https://github.com/BatchRouter/McpWiz/releases/tag/v0.4.0) · [StartWiz catalog](https://batchrouter.github.io/StartWiz/)
+McpWiz runs on Windows, macOS and Linux on x64 and ARM64. Install it on the machine that runs your MCP client. Install the Wiz backend binaries you plan to use on the same machine. [v0.5.0 downloads and SHA-256 manifest](https://github.com/BatchRouter/McpWiz/releases/tag/v0.5.0) · [StartWiz catalog](https://batchrouter.github.io/StartWiz/)
 
 ## Universal installer
 
-Download [McpWiz-Setup.ewz](https://github.com/BatchRouter/McpWiz/releases/download/v0.4.0/McpWiz-Setup.ewz) and [SHA256SUMS](https://github.com/BatchRouter/McpWiz/releases/download/v0.4.0/SHA256SUMS) from the same release. Compare the SHA-256 of the file with its entry in the checksum list. Open it with [ExeWiz](https://batchrouter.github.io/ExeWiz/), review its details and choose Install. The new menu entry opens desktop setup. Install the backend commands separately.
+Download [McpWiz-Setup.ewz](https://github.com/BatchRouter/McpWiz/releases/download/v0.5.0/McpWiz-Setup.ewz) and [SHA256SUMS](https://github.com/BatchRouter/McpWiz/releases/download/v0.5.0/SHA256SUMS) from the same release. Compare the SHA-256 of the file with its entry in the checksum list. Open it with [ExeWiz](https://batchrouter.github.io/ExeWiz/), review its details and choose Install. The new menu entry opens desktop setup. Install the backend commands separately.
 
 To inspect the package from a terminal without starting it, run `ewiz inspect McpWiz-Setup.ewz` and `ewiz test McpWiz-Setup.ewz`. Use `ewiz install McpWiz-Setup.ewz` to keep a managed copy. ExeWiz 0.5.1 supports these commands.
 
@@ -12,10 +12,18 @@ With a development version of ExeWiz that offers `ewiz exec`, you can run `ewiz 
 
 ## Windows
 
-Download the ZIP for your Windows architecture and the release's `SHA256SUMS`. In PowerShell, run these commands from the download directory. Choose the ARM64 filename if you use Windows on ARM.
+Run the [setup for x64](https://github.com/BatchRouter/McpWiz/releases/download/v0.5.0/mcpwiz-windows-x64-setup.exe) or the [setup for ARM64](https://github.com/BatchRouter/McpWiz/releases/download/v0.5.0/mcpwiz-windows-arm64-setup.exe). It installs for your account, adds McpWiz to the Start menu and puts `mwz` and `mcpwiz` on your PATH. It is not signed, so SmartScreen may show a prompt.
+
+[install.ps1](https://github.com/BatchRouter/McpWiz/releases/download/v0.5.0/install.ps1) installs only the commands and a Start menu entry, in `%LOCALAPPDATA%\McpWiz`. It checks the ZIP against `SHA256SUMS` first.
 
 ```powershell
-$archive = 'mcpwiz-0.4.0-x86_64-pc-windows-msvc.zip'
+& ([scriptblock]::Create((irm https://github.com/BatchRouter/McpWiz/releases/download/v0.5.0/install.ps1))) v0.5.0
+```
+
+To do that by hand, download the ZIP for your Windows architecture and the release's `SHA256SUMS`. In PowerShell, run these commands from the download directory. Choose the ARM64 filename if you use Windows on ARM.
+
+```powershell
+$archive = 'mcpwiz-0.5.0-x86_64-pc-windows-msvc.zip'
 $pattern = '^([0-9A-Fa-f]{64})[ \t]+\*?' + [regex]::Escape($archive) + '$'
 $record = Select-String -LiteralPath 'SHA256SUMS' -Pattern $pattern
 if (!$record -or @($record).Count -ne 1 -or (Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash -ne $record.Matches[0].Groups[1].Value) {
@@ -30,10 +38,12 @@ Use the full path in your MCP client configuration. Add `%LOCALAPPDATA%\McpWiz` 
 
 ## macOS and Linux
 
-Use a POSIX-compatible shell, curl, tar and either `shasum` or `sha256sum`. The installer selects the native archive for your platform and compares it with the release checksum. The Linux archives target glibc 2.35 or later. The macOS packages target macOS 12 or later.
+Open the [disk image](https://github.com/BatchRouter/McpWiz/releases/download/v0.5.0/mcpwiz-macos-universal.dmg) on a Mac and drag McpWiz to Applications, or run the [package](https://github.com/BatchRouter/McpWiz/releases/download/v0.5.0/mcpwiz-macos-universal.pkg) to get `mwz` and `mcpwiz` on your PATH too. On Linux, install the DEB or RPM from the [downloads](../README.md#install) with your package manager.
+
+To install only the commands for your account, use a POSIX-compatible shell, curl, tar and either `shasum` or `sha256sum`. The installer selects the native archive for your platform and compares it with the release checksum. The Linux archives target glibc 2.35 or later. The macOS packages target macOS 11 or later.
 
 ```sh
-installer=$(curl -q -fsSL --proto '=https' --proto-redir '=https' https://github.com/BatchRouter/McpWiz/releases/download/v0.4.0/install.sh) && [ -n "$installer" ] && sh -c "$installer" sh v0.4.0
+installer=$(curl -q -fsSL --proto '=https' --proto-redir '=https' https://github.com/BatchRouter/McpWiz/releases/download/v0.5.0/install.sh) && [ -n "$installer" ] && sh -c "$installer" sh v0.5.0
 "${XDG_BIN_HOME:-$HOME/.local/bin}/mwz" --version
 "${XDG_BIN_HOME:-$HOME/.local/bin}/mwz" desktop
 ```
@@ -52,7 +62,7 @@ test -s installer.sha256 &&
    else
      shasum -a 256 -c installer.sha256
    fi) &&
-  sh ./install.sh v0.4.0
+  sh ./install.sh v0.5.0
 ```
 
 ### Portable archives
@@ -61,20 +71,20 @@ Choose the matching archive in the tagged release. Use the same checksum procedu
 
 | Platform | x64 | ARM64 |
 | --- | --- | --- |
-| Windows | `mcpwiz-0.4.0-x86_64-pc-windows-msvc.zip` | `mcpwiz-0.4.0-aarch64-pc-windows-msvc.zip` |
-| macOS | `mcpwiz-0.4.0-x86_64-apple-darwin.tar.gz` | `mcpwiz-0.4.0-aarch64-apple-darwin.tar.gz` |
-| Linux | `mcpwiz-0.4.0-x86_64-unknown-linux-gnu.tar.gz` | `mcpwiz-0.4.0-aarch64-unknown-linux-gnu.tar.gz` |
+| Windows | `mcpwiz-0.5.0-x86_64-pc-windows-msvc.zip` | `mcpwiz-0.5.0-aarch64-pc-windows-msvc.zip` |
+| macOS | `mcpwiz-0.5.0-x86_64-apple-darwin.tar.gz` | `mcpwiz-0.5.0-aarch64-apple-darwin.tar.gz` |
+| Linux | `mcpwiz-0.5.0-x86_64-unknown-linux-gnu.tar.gz` | `mcpwiz-0.5.0-aarch64-unknown-linux-gnu.tar.gz` |
 
 ### MCP Bundle
 
-`mcpwiz-0.4.0.mcpb` packages McpWiz for Claude Desktop and other clients that install MCP Bundles. It contains the Windows x64, macOS and Linux builds. The release's `SHA256SUMS` lists it too. [Install the bundle in Claude Desktop](clients.md#install-the-mcp-bundle)
+`mcpwiz-0.5.0.mcpb` packages McpWiz for Claude Desktop and other clients that install MCP Bundles. It contains the Windows x64, macOS and Linux builds. The release's `SHA256SUMS` lists it too. [Install the bundle in Claude Desktop](clients.md#install-the-mcp-bundle)
 
 ## Install with Cargo
 
 Use stable Rust and the native build tools described in [Build from source](../README.md#build-from-source).
 
 ```sh
-cargo install --locked --git https://github.com/BatchRouter/McpWiz --tag v0.4.0 mcpwiz
+cargo install --locked --git https://github.com/BatchRouter/McpWiz --tag v0.5.0 mcpwiz
 mwz --version
 ```
 

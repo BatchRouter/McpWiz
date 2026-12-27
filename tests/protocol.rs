@@ -430,3 +430,88 @@ async fn desktop_permission_is_separate_and_rejects_external_paths_and_flags() {
     }
     wire.finish().await;
 }
+
+#[cfg(unix)]
+#[tokio::test]
+async fn a_termination_signal_ends_the_backend_and_removes_the_staged_output() {
+    use std::os::unix::fs::PermissionsExt;
+
+    let folder = tempfile::tempdir().unwrap();
+    let workspace = folder.path().join("workspace");
+    fs::create_dir(&workspace).unwrap();
+    fs::write(workspace.join("input.txt"), b"fixture").unwrap();
+    let started = folder.path().join("started");
+    let backend = folder.path().join("zwz");
+    fs::write(
+        &backend,
+        format!(
+            "#!/bin/sh\necho $$ > '{0}.tmp'\n/bin/mv '{0}.tmp' '{0}'\nexec /bin/sleep 30\n",
+            started.display()
+        ),
+    )
+    .unwrap();
+    fs::set_permissions(&backend, fs::Permissions::from_mode(0o700)).unwrap();
+
+    let flag = format!("--zipwiz={}", backend.display());
+    let mut command = Command::new(env!("CARGO_BIN_EXE_mcpwiz"));
+    command
+        .arg("--root")
+        .arg(&workspace)
+        .args(["--allow-write", &flag])
+        .stdin(Stdio::piped())
+        .stdout(Stdio::null())
+        .kill_on_drop(true);
+    let mut server = command.spawn().unwrap();
+    let mut input = server.stdin.take().unwrap();
+    let request = json!({
+        "jsonrpc": "2.0",
+        "id": 1,
+        "method": "tools/call",
+        "params": {
+            "name": "zipwiz_create",
+            "arguments": { "inputs": ["input.txt"], "archive": "out.zip" },
+            "_meta": {
+                "io.modelcontextprotocol/protocolVersion": CURRENT,
+                "io.modelcontextprotocol/clientInfo": { "name": CLIENT, "version": "1.0.0" },
+                "io.modelcontextprotocol/clientCapabilities": {},
+            },
+        },
+    });
+    input
+        .write_all(format!("{request}\n").as_bytes())
+        .await
+        .unwrap();
+
+    timeout(Duration::from_secs(8), async {
+        while !started.exists() {
+            tokio::time::sleep(Duration::from_millis(20)).await;
+        }
+    })
+    .await
+    .expect("the backend should start");
+    let child: i32 = fs::read_to_string(&started)
+        .unwrap()
+        .trim()
+        .parse()
+        .unwrap();
+    // SAFETY: the server is a child of this test that has not been waited for.
+    unsafe { libc::kill(server.id().unwrap() as i32, libc::SIGTERM) };
+    let status = timeout(Duration::from_secs(8), server.wait())
+        .await
+        .expect("the server should stop")
+        .unwrap();
+    assert!(status.success());
+    timeout(Duration::from_secs(8), async {
+        // SAFETY: signal 0 only asks whether the process exists.
+        while unsafe { libc::kill(child, 0) } == 0 {
+            tokio::time::sleep(Duration::from_millis(20)).await;
+        }
+    })
+    .await
+    .expect("the backend should be gone");
+    let entries: Vec<_> = fs::read_dir(&workspace)
+        .unwrap()
+        .map(|entry| entry.unwrap().file_name())
+        .collect();
+    assert_eq!(entries, ["input.txt"]);
+}

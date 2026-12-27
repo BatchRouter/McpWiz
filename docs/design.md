@@ -14,7 +14,7 @@ The [MCP Rust SDK](https://github.com/modelcontextprotocol/rust-sdk) handles tra
 
 ## Workspace and execution model
 
-- Each process uses one existing workspace directory. Tool input paths use that root as their base. Direct path validation rejects links, Windows reparse points, special files and paths on other Unix devices. Copy and archive creation check recursive input trees before forwarding them. Scan and search rely on the native traversal rules, with skipped entries reported or omitted from results.
+- Each process uses one existing workspace directory. Tool input paths use that root as their base. Direct path validation rejects links, Windows reparse points, special files and paths on other Unix devices. Copy and archive creation check recursive input trees before forwarding them. Scan, search and watch rely on the native traversal rules, with skipped entries reported or omitted from results.
 - McpWiz resolves native executable paths when starting. It uses absolute PATH entries or trusted explicit executable overrides. It passes arguments directly to the chosen executable and uses a private working directory and an isolated process environment. Search uses its own temporary index for each call. McpWiz disables external ZipWiz archive helpers.
 - With writes enabled, copy, create and extract first write into a staging directory beside the destination. McpWiz publishes the result at a new path only after the backend reports success. The publish operation refuses to replace an existing path.
 - BenchWiz can read an existing report. With writes enabled it can also measure I/O in a private temporary directory. DiskWiz receives an edit plan for a hypothetical blank image and reports the projected geometry.

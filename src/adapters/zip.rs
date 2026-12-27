@@ -236,6 +236,7 @@ pub(super) async fn extract(
     let relative_archive = workspace_path(runtime, &path)?;
     let relative_destination = workspace_path(runtime, &target)?;
     let stage = StagedOutput::new(&target)?;
+    stage.require_folder_publication()?;
     confirm(
         run(
             runtime,

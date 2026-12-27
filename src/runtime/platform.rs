@@ -5,10 +5,7 @@ use tokio::process::{Child, Command};
 #[cfg(unix)]
 mod imp {
     use super::*;
-    use std::{
-        ffi::CString,
-        os::unix::{ffi::OsStrExt, fs::MetadataExt},
-    };
+    use std::os::unix::fs::MetadataExt;
 
     pub(super) fn windows_path_part(_: &OsStr) -> bool {
         true
@@ -55,37 +52,6 @@ mod imp {
             }
         }
     }
-
-    pub(super) fn rename_no_replace(source: &Path, destination: &Path) -> io::Result<()> {
-        let source = CString::new(source.as_os_str().as_bytes())?;
-        let destination = CString::new(destination.as_os_str().as_bytes())?;
-        // SAFETY: both paths are live, NUL-terminated strings. NOREPLACE and EXCL fail
-        // if the destination appeared after it was checked in McpWiz.
-        #[cfg(target_os = "linux")]
-        let status = unsafe {
-            libc::syscall(
-                libc::SYS_renameat2,
-                libc::AT_FDCWD,
-                source.as_ptr(),
-                libc::AT_FDCWD,
-                destination.as_ptr(),
-                libc::RENAME_NOREPLACE,
-            ) as libc::c_int
-        };
-        #[cfg(target_os = "macos")]
-        let status =
-            unsafe { libc::renamex_np(source.as_ptr(), destination.as_ptr(), libc::RENAME_EXCL) };
-        #[cfg(not(any(target_os = "linux", target_os = "macos")))]
-        return Err(io::Error::new(
-            io::ErrorKind::Unsupported,
-            "Atomic publication is unavailable on this platform",
-        ));
-        #[cfg(any(target_os = "linux", target_os = "macos"))]
-        if status != 0 {
-            return Err(io::Error::last_os_error());
-        }
-        Ok(())
-    }
 }
 
 #[cfg(windows)]
@@ -94,7 +60,6 @@ mod imp {
     use std::{
         env, mem,
         os::windows::{
-            ffi::OsStrExt,
             fs::MetadataExt,
             io::{AsRawHandle, FromRawHandle, OwnedHandle},
         },
@@ -102,7 +67,7 @@ mod imp {
     };
     use windows_sys::Win32::{
         Foundation::{HANDLE, INVALID_HANDLE_VALUE},
-        Storage::FileSystem::{FILE_ATTRIBUTE_REPARSE_POINT, MoveFileExW},
+        Storage::FileSystem::FILE_ATTRIBUTE_REPARSE_POINT,
         System::{
             Diagnostics::ToolHelp::{
                 CreateToolhelp32Snapshot, TH32CS_SNAPTHREAD, THREADENTRY32, Thread32First,
@@ -254,20 +219,11 @@ mod imp {
         // SAFETY: caller provides a successful, newly allocated Windows handle.
         Ok(unsafe { OwnedHandle::from_raw_handle(handle) })
     }
-
-    pub(super) fn rename_no_replace(source: &Path, destination: &Path) -> io::Result<()> {
-        let source: Vec<u16> = source.as_os_str().encode_wide().chain([0]).collect();
-        let destination: Vec<u16> = destination.as_os_str().encode_wide().chain([0]).collect();
-        // SAFETY: both paths are live, NUL-terminated UTF-16. Setting no flags
-        // disables overwrite and cross-volume copy.
-        if unsafe { MoveFileExW(source.as_ptr(), destination.as_ptr(), 0) } == 0 {
-            return Err(io::Error::last_os_error());
-        }
-        Ok(())
-    }
 }
 
 pub(crate) use imp::ProcessTree;
+/// Publishes a finished file or folder without replacing anything.
+pub(crate) use wiz_base::save::rename_new as rename_no_replace;
 
 pub(super) fn normal_path_part(part: &OsStr) -> bool {
     imp::windows_path_part(part)
@@ -291,8 +247,4 @@ pub(super) fn can_execute(metadata: &Metadata) -> bool {
 
 pub(super) fn prepare(command: &mut Command, scratch: &Path) {
     imp::prepare(command, scratch);
-}
-
-pub(super) fn rename_no_replace(source: &Path, destination: &Path) -> io::Result<()> {
-    imp::rename_no_replace(source, destination)
 }
