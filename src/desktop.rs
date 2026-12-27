@@ -10,8 +10,8 @@ use std::{
 
 use eframe::egui::{self, Context, Ui};
 use wiz_ui::{
-    Button, Header, Icon, Product, fonts, metrics,
-    settings::{SettingsPage, SettingsState, settings_card, settings_view},
+    Button, Empty, Header, Icon, Notice, Product, SearchField, card, fonts, metrics,
+    settings::{SettingsPage, SettingsState, palette_card, settings_view},
 };
 
 use crate::{
@@ -95,7 +95,6 @@ struct Desktop {
     copied: bool,
     query: String,
     settings: Option<SettingsState>,
-    settings_error: Option<String>,
 }
 
 impl Desktop {
@@ -124,7 +123,6 @@ impl Desktop {
             copied: false,
             query: String::new(),
             settings: None,
-            settings_error: None,
         }
     }
 
@@ -188,7 +186,7 @@ impl Desktop {
 
     fn workspace(&mut self, ui: &mut Ui) {
         let previous = self.draft.clone();
-        settings_card(ui, "Workspace", None, |ui| {
+        card(ui, Some("Workspace"), |ui| {
             let label = ui.label("Root folder");
             ui.horizontal(|ui| {
                 let width = (ui.available_width() - 115.0).max(0.0);
@@ -218,7 +216,7 @@ impl Desktop {
             muted(ui, "File tools use paths relative to this folder.");
         });
         ui.add_space(metrics::CARD_PADDING);
-        settings_card(ui, "Permissions", None, |ui| {
+        card(ui, Some("Permissions"), |ui| {
             wiz_ui::checkbox(ui, &mut self.draft.allow_write, "Allow writing new files");
             muted(
                 ui,
@@ -267,7 +265,7 @@ impl Desktop {
     }
 
     fn client_config(&mut self, ui: &mut Ui) {
-        settings_card(ui, "Client configuration", None, |ui| {
+        card(ui, Some("Client configuration"), |ui| {
             ui.horizontal(|ui| {
                 let previous = self.client;
                 wiz_ui::radio_value(ui, &mut self.client, Client::Codex, "Codex");
@@ -354,7 +352,9 @@ impl Desktop {
                         },
                     );
                 }
-                Some(Err(error)) => error_text(ui, error),
+                Some(Err(error)) => {
+                    Notice::error(error).show(ui);
+                }
                 None => {}
             }
         });
@@ -377,7 +377,7 @@ impl Desktop {
             wiz_ui::activity_bar(ui);
             muted(ui, "Looking for Wiz executables on PATH…");
         } else if let Some(error) = &self.status_error {
-            error_text(ui, error);
+            Notice::error(error).show(ui);
         } else {
             let found = Backend::ALL
                 .iter()
@@ -396,7 +396,7 @@ impl Desktop {
         for &backend in Backend::ALL {
             let executable = self.executables.get(backend);
             ui.push_id(backend.id(), |ui| {
-                settings_card(ui, backend.name(), None, |ui| {
+                card(ui, Some(backend.name()), |ui| {
                     if let Some(path) = executable {
                         ui.label(fonts::weight(ui.ctx(), "Found", fonts::LABEL));
                         ui.monospace(path.display().to_string());
@@ -421,11 +421,7 @@ impl Desktop {
 
     fn guides(&mut self, ui: &mut Ui) {
         title(ui, "Wiz guides");
-        ui.add(
-            wiz_ui::text_edit(ui, &mut self.query)
-                .hint_text("Find a product or tool")
-                .desired_width(360.0),
-        );
+        ui.add(SearchField::new(&mut self.query, "Find a product or tool").width(360.0));
         ui.add_space(metrics::CARD_PADDING);
         let query = self.query.trim().to_ascii_lowercase();
         let mut projects: Vec<_> = catalog(&self.executables)
@@ -436,10 +432,10 @@ impl Desktop {
             .collect();
         projects.sort_by_key(|project| project.name);
         if projects.is_empty() {
-            muted(ui, "No guides match your search.");
+            Empty::new(Icon::Search, "No guides match your search.", "").show(ui);
         }
         for project in projects {
-            settings_card(ui, project.name, None, |ui| {
+            card(ui, Some(project.name), |ui| {
                 ui.label(project.summary);
                 ui.horizontal(|ui| {
                     ui.hyperlink_to("Open guide", project.guide);
@@ -467,38 +463,7 @@ impl Desktop {
             .default_size([535.0, 270.0])
             .show(&context, |ui| {
                 settings_view(ui, state, &typeahead, |ui, _| {
-                    settings_card(ui, "Wiz palette", None, |ui| {
-                        let current = wiz_ui::theme::selected(ui.ctx());
-                        let mut selected = current;
-                        egui::ComboBox::from_id_salt("mcpwiz-palette")
-                            .selected_text(current.map_or("Product default", Product::name))
-                            .show_ui(ui, |ui| {
-                                ui.selectable_value(&mut selected, None, "Product default");
-                                for product in Product::ALL {
-                                    ui.selectable_value(
-                                        &mut selected,
-                                        Some(product),
-                                        product.name(),
-                                    );
-                                }
-                            });
-                        if selected != current {
-                            match wiz_ui::theme::write(selected) {
-                                Ok(()) => {
-                                    wiz_ui::theme::apply(ui.ctx(), PRODUCT, selected);
-                                    self.settings_error = None;
-                                }
-                                Err(error) => {
-                                    self.settings_error =
-                                        Some(format!("Could not save your palette: {error}"))
-                                }
-                            }
-                        }
-                        muted(ui, "This palette is shared by Wiz desktop apps.");
-                        if let Some(error) = &self.settings_error {
-                            error_text(ui, error);
-                        }
-                    });
+                    palette_card(ui, PRODUCT);
                     close = ui.input_mut(|input| {
                         input.consume_key(egui::Modifiers::NONE, egui::Key::Escape)
                     });
@@ -588,10 +553,6 @@ fn title(ui: &mut Ui, text: &str) {
 
 fn muted(ui: &mut Ui, text: &str) {
     ui.colored_label(wiz_ui::palette(ui.ctx()).muted, text);
-}
-
-fn error_text(ui: &mut Ui, text: &str) {
-    ui.colored_label(ui.visuals().error_fg_color, text);
 }
 
 #[cfg(test)]
