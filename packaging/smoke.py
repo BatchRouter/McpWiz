@@ -132,7 +132,12 @@ def check_backends(binary, workspace):
     place = workspace / "client"
     venv.create(place, with_pip=True)
     python = place / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
-    subprocess.run([python, "-m", "pip", "install", "-q", "-r", ROOT / "tests/e2e/requirements.txt"], check=True, timeout=240)
+    # Intel Macs compile cryptography and its Rust dependencies from source.
+    install_timeout = 900 if sys.platform == "darwin" and platform.machine() == "x86_64" else 240
+    subprocess.run(
+        [python, "-m", "pip", "install", "-q", "-r", ROOT / "tests/e2e/requirements.txt"],
+        check=True, timeout=install_timeout,
+    )
     subprocess.run([python, "-B", ROOT / "tests/e2e/stdio_release_smoke.py", "--mcpwiz", binary], cwd=ROOT, check=True, timeout=300)
 
 

@@ -20,7 +20,9 @@ python3 -m venv /tmp/mcpwiz-e2e-client
 /tmp/mcpwiz-e2e-client/bin/python tests/e2e/stdio_release_smoke.py --mcpwiz target/release/mwz
 ```
 
-`requirements.txt` pins every Python package by hash. After changing `requirements.in`, regenerate it with the command in its header.
+On Intel Macs, install Xcode Command Line Tools, Rust and OpenSSL 3 before running the test. The MCP SDK requires `cryptography` through PyJWT. PyPI ships macOS wheels for Apple Silicon, so pip builds the pinned source archive on Intel. If you use Homebrew, set `export OPENSSL_DIR="$(brew --prefix openssl@3)"` before installing the client.
+
+`requirements.txt` pins the client dependencies by hash. When updating `cryptography`, update the Intel Mac source URL in `requirements.in` to the same release as the wheels. Regenerate the lock from this directory with the command in its header.
 
 The [release pins](release_pins.json) list the exact package names, versions and hashes. The client negotiates MCP protocol versions `2026-07-28` and `2025-11-25` in separate sessions and prints a `PASS` line for each completed check.
 
