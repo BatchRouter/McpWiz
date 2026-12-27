@@ -4,7 +4,7 @@ name = "McpWiz"
 id = "com.batchrouter.McpWiz"
 publisher = "BatchRouter <hello@batchrouter.com>"
 publisher-url = "https://batchrouter.com"
-git-libraries = ["BatchRouter/DesignWiz"]
+git-libraries = ["BatchRouter/CoreWiz", "BatchRouter/DesignWiz"]
 commands = ["mwz"]
 window = "mcpwiz-desktop"
 # StartWiz, Scoop and the install scripts know the archives by these names.
