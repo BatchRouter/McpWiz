@@ -79,6 +79,8 @@ Open a new Codex session and enter `/mcp` to check the connection. Ask “Use Mc
 
 ## Features
 
+In builds with DesignWiz 0.9 or later, settings groups have borders by default. To hide them in McpWiz and other compatible Wiz apps, turn off **Show settings borders** in [ShellWiz](https://batchrouter.github.io/ShellWiz/) under **Themes**.
+
 | Job | MCP calls |
 | --- | --- |
 | Find tool documentation or a compatible install plan | `wiz_guide`, `startwiz_plan` |
