@@ -127,8 +127,17 @@ fn output<T: Serialize>(result: T) -> Result<Value, String> {
 }
 
 fn backend_json<T: DeserializeOwned>(backend: &str, bytes: &[u8]) -> Result<T, String> {
-    serde_json::from_slice(bytes)
-        .map_err(|error| format!("{backend} returned unexpected JSON: {error}"))
+    serde_json::from_slice(bytes).map_err(|error| {
+        format!(
+            "{backend} returned unexpected JSON {}",
+            json_location(&error)
+        )
+    })
+}
+
+// A type error can include the entire offending value from a workspace file.
+fn json_location(error: &serde_json::Error) -> String {
+    format!("at line {} column {}", error.line(), error.column())
 }
 
 fn root_path() -> String {
@@ -259,6 +268,13 @@ impl StagedOutput {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn invalid_backend_json_reports_the_location_without_the_value() {
+        let message = backend_json::<u32>("Test", br#""private-value""#).unwrap_err();
+        assert!(message.contains("Test returned unexpected JSON at line 1 column "));
+        assert!(!message.contains("private-value"));
+    }
 
     #[test]
     fn staging_cannot_be_placed_in_the_source_tree() {
