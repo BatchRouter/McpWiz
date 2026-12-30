@@ -16,6 +16,8 @@ Run `mwz desktop` or open the McpWiz Start menu shortcut on Windows after instal
 
 Copy the result into the appropriate client configuration and restart the client. Merge it with your existing entries. If your client's PATH differs and a backend was missing during setup, supply its executable path using the matching [override](#backend-location).
 
+McpWiz 0.5.2 shows a border around each settings group by default. To hide it, open **Themes** in [ShellWiz](https://batchrouter.github.io/ShellWiz/) and turn off **Show settings borders**. The choice applies to other Wiz apps that use DesignWiz 0.9 or later. Your client configuration and tool permissions stay the same.
+
 ## Codex
 
 With the Codex CLI, the arguments after `--` describe the command that Codex should launch. These examples create a workspace in your home directory. Ensure your terminal can find `mwz` first. [Codex MCP configuration](https://learn.chatgpt.com/docs/extend/mcp?surface=cli#connect-codex-to-an-mcp-server)
@@ -50,9 +52,9 @@ Start a new Codex session and enter `/mcp` to check the connection. Ask “Use M
 
 ### Install the MCP Bundle
 
-Claude Desktop installs McpWiz from one file, without editing JSON. Download `mcpwiz-0.5.1.mcpb` from the [v0.5.1 release](https://github.com/BatchRouter/McpWiz/releases/tag/v0.5.1) and check it against the release's `SHA256SUMS` like the [portable archives](install.md#portable-archives).
+Claude Desktop installs McpWiz from one file, without editing JSON. Download `mcpwiz-0.5.2.mcpb` from the [v0.5.2 release](https://github.com/BatchRouter/McpWiz/releases/tag/v0.5.2) and check it against the release's `SHA256SUMS` like the [portable archives](install.md#portable-archives).
 
-1. Double-click `mcpwiz-0.5.1.mcpb`, or drag it onto **Settings** > **Extensions** in Claude Desktop.
+1. Double-click `mcpwiz-0.5.2.mcpb`, or drag it onto **Settings** > **Extensions** in Claude Desktop.
 2. Review the extension and choose **Install**.
 3. Choose your **Workspace folder**. Tool paths are relative to it.
 4. Leave **Allow new files** off for a read-only workspace. Enable it when you want Claude to add copies or archives, or run the temporary-file I/O tool.
