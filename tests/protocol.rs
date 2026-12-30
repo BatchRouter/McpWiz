@@ -175,6 +175,29 @@ impl Wire {
 }
 
 #[tokio::test]
+async fn invalid_report_diagnostics_omit_workspace_values() {
+    let workspace = tempfile::tempdir().unwrap();
+    fs::write(
+        workspace.path().join("report.json"),
+        r#"{"schema_version":"synthetic-private-value"}"#,
+    )
+    .unwrap();
+    let mut wire = Wire::launch(workspace.path(), false, false);
+    wire.init(LEGACY[3]).await;
+    let reply = wire
+        .call("benchwiz_read_report", json!({"path":"report.json"}))
+        .await;
+    assert_eq!(reply["result"]["isError"], true);
+    assert!(
+        reply
+            .to_string()
+            .contains("Invalid BenchWiz JSON report at line 1 column ")
+    );
+    assert!(!reply.to_string().contains("synthetic-private-value"));
+    wire.finish().await;
+}
+
+#[tokio::test]
 async fn legacy_initialization_lists_read_only_tools() {
     let workspace = tempfile::tempdir().unwrap();
     for version in LEGACY {

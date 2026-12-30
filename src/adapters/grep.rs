@@ -175,8 +175,9 @@ async fn read_records(pipe: impl AsyncRead + Unpin) -> io::Result<Found> {
             found.oversized += 1;
             continue;
         }
-        let mut record: BackendRecord = serde_json::from_slice(&line)
-            .map_err(|error| io::Error::other(format!("unexpected JSON: {error}")))?;
+        let mut record: BackendRecord = serde_json::from_slice(&line).map_err(|error| {
+            io::Error::other(format!("unexpected JSON {}", super::json_location(&error)))
+        })?;
         if let BackendRecord::Match { text, .. } = &mut record
             // One character more than is returned shows that the line was cut.
             && let Some((end, _)) = text.char_indices().nth(MAX_TEXT_CHARS + 1)
