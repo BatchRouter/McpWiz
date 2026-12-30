@@ -39,6 +39,20 @@ The test fixtures use ordinary files with known sizes and paths that exercise wo
 
 Those are functional checks. Timing and compression measurements for the underlying tools are published in the [CoreWiz research index](https://batchrouter.github.io/CoreWiz/#research).
 
+## Check the Linux desktop dependencies
+
+McpWiz 0.5.3 updates the Linux accessibility path through AccessKit and AT-SPI. The previous lockfile used zbus 5.19.0 and zvariant 5.15.1. The [release notes](releases/0.5.3.md) link the three RustSec reports affecting those versions.
+
+Run these checks when changing the desktop dependencies.
+
+```sh
+cargo tree --locked --target x86_64-unknown-linux-gnu -e normal,build -i zbus
+cargo tree --locked --target aarch64-unknown-linux-gnu -e normal,build -i zvariant
+cargo audit --file Cargo.lock
+```
+
+The 0.5.3 build resolves zbus 5.19.2 and zvariant 5.15.2. Check both Linux target graphs and the third-party notices in the Linux archives. The standalone zvariant, zvariant_derive and zbus_names crates have separate maintenance warnings. Review those again when upgrading the shared desktop stack. The pinned Python client under tests/e2e is a test dependency. The server and MCP bundle run without it.
+
 ## Verify the MCP Registry publication
 
 The tag workflow uses the release files already checked on the pull request when the source tree matches. Native checks accept that reuse only when the earlier workflow passed. The [registry job](../.github/workflows/build.yml) explicitly checks for a successful build and native checks on the official version tag. This allows publication when the bundle installation matrix was skipped for a tested tree. A failed gate or a cancelled run blocks publication. [GitHub Actions status functions](https://docs.github.com/en/actions/reference/workflows-and-actions/expressions#status-check-functions)
