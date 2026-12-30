@@ -86,7 +86,7 @@ pub(crate) fn catalog(executables: &Executables) -> impl Iterator<Item = Project
             Backend::Disk => "Model an image layout with diskwiz_plan. Physical disks remain untouched.",
             Backend::Bench => "Open a saved JSON report with benchwiz_read_report even without a CLI. benchwiz_io needs --allow-write and BenchWiz.",
             Backend::Api => "Use apiwiz_get on a URL configured by the operator with --api-url. No redirects.",
-            Backend::Start => "Preview installs with startwiz_plan and the standalone startwiz binary. Run the interactive installer yourself to confirm changes.",
+            Backend::Start => "Preview the bundled catalog with startwiz_plan and the legacy standalone startwiz binary. Check the StartWiz website for current downloads.",
             Backend::File => "Open a workspace directory in FileWiz on Windows with filewiz_open and --allow-desktop.",
             Backend::Key => "Open the Windows shortcut editor with keywiz_open and --allow-desktop. Changes are made by the user.",
             Backend::Shell => "Use shellwiz_preview with --allow-desktop on Windows to open a normal preview window.",
@@ -191,7 +191,7 @@ pub(super) fn plan_tool() -> Tool {
     super::tool::<PlanInput, PlanResult>(
         PLAN,
         "Preview Wiz installation",
-        "Preview compatible tool versions and installation actions with the standalone StartWiz picker. Never installs applications.",
+        "Preview compatible tool versions and installation actions with the legacy standalone StartWiz picker. Never installs applications.",
         true,
     )
 }

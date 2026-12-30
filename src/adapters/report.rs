@@ -88,8 +88,12 @@ pub(super) async fn read_report(runtime: &Runtime, arguments: Value) -> Result<V
         if bytes.len() > MAX_OUTPUT {
             return Err("The BenchWiz report exceeds the 2 MiB limit".to_owned());
         }
-        let report: Report = serde_json::from_slice(&bytes)
-            .map_err(|error| format!("Invalid BenchWiz JSON report: {error}"))?;
+        let report: Report = serde_json::from_slice(&bytes).map_err(|error| {
+            format!(
+                "Invalid BenchWiz JSON report {}",
+                super::json_location(&error)
+            )
+        })?;
         if report.schema_version != 1
             || report.repeat == 0
             || report.benchmarks.is_empty()

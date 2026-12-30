@@ -12,7 +12,7 @@ The `mcpwiz` executable name still works with the same arguments.
 
 ## Desktop setup
 
-Run `mwz desktop` or open the McpWiz Start menu shortcut on Windows after installing through StartWiz. Use **Browse** to choose a workspace. The **Backends** tab shows executable paths found on this app's PATH with links for missing tools. Use **Refresh** after an install and reopen McpWiz if the installer changed your PATH. From **Setup**, select the permissions you need, choose **Codex** or **Claude Desktop**, and generate the configuration. **Use absolute backend paths** includes the detected paths in the configuration so your client can use the same commands.
+Run `mwz desktop` to open setup. Use **Browse** to choose a workspace. The **Backends** tab shows executable paths found on this app's PATH with links for missing tools. Use **Refresh** after an install and reopen McpWiz if the installer changed your PATH. From **Setup**, select the permissions you need, choose **Codex** or **Claude Desktop**, and generate the configuration. **Use absolute backend paths** includes the detected paths in the configuration so your client can use the same commands.
 
 Copy the result into the appropriate client configuration and restart the client. Merge it with your existing entries. If your client's PATH differs and a backend was missing during setup, supply its executable path using the matching [override](#backend-location).
 
@@ -52,9 +52,9 @@ Start a new Codex session and enter `/mcp` to check the connection. Ask “Use M
 
 ### Install the MCP Bundle
 
-Claude Desktop installs McpWiz from one file, without editing JSON. Download `mcpwiz-0.5.3.mcpb` from the [v0.5.3 release](https://github.com/BatchRouter/McpWiz/releases/tag/v0.5.3) and check it against the release's `SHA256SUMS` like the [portable archives](install.md#portable-archives).
+Claude Desktop installs McpWiz from one file, without editing JSON. Download `mcpwiz-0.5.4.mcpb` from the [v0.5.4 release](https://github.com/BatchRouter/McpWiz/releases/tag/v0.5.4) and check it against the release's `SHA256SUMS` like the [portable archives](install.md#portable-archives).
 
-1. Double-click `mcpwiz-0.5.3.mcpb`, or drag it onto **Settings** > **Extensions** in Claude Desktop.
+1. Double-click `mcpwiz-0.5.4.mcpb`, or drag it onto **Settings** > **Extensions** in Claude Desktop.
 2. Review the extension and choose **Install**.
 3. Choose your **Workspace folder**. Tool paths are relative to it.
 4. Leave **Allow new files** off for a read-only workspace. Enable it when you want Claude to add copies or archives, or run the temporary-file I/O tool.
