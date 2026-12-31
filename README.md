@@ -42,7 +42,7 @@ installer=$(curl -q -fsSL --proto '=https' --proto-redir '=https' https://github
 
 Run `mwz --version` to check the installation. If the shell cannot find it on macOS or Linux, run `"${XDG_BIN_HOME:-$HOME/.local/bin}/mwz" --version` and add that bin directory to your PATH before the quick start.
 
-Install the Wiz command-line tools you plan to call. Run `storewiz --terminal` to choose tools in StoreWiz. For the first search below, install SearchWiz. [StoreWiz terminal setup](https://batchrouter.github.io/StartWiz/#terminal) · [Platform downloads, checksums and backend setup](docs/install.md)
+Install the Wiz command-line tools you plan to call, starting with SearchWiz for the example below. If StoreWiz is on your PATH, run `storewiz --terminal` to choose tools. On Windows, use the [PowerShell command for the StoreWiz terminal picker](https://github.com/BatchRouter/StoreWiz#terminal-picker) to keep the prompts in your terminal. [Platform downloads, checksums and backend setup](docs/install.md)
 
 [Website](https://batchrouter.github.io/McpWiz/) · [Downloads](https://github.com/BatchRouter/McpWiz/releases) · [Docs](https://batchrouter.github.io/DocWiz/mcpwiz/) · [Contribute](CONTRIBUTING.md)
 

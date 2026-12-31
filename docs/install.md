@@ -90,7 +90,7 @@ mwz --version
 
 ## Install the Wiz tools
 
-Install the executables you plan to use with the [StoreWiz terminal picker](https://batchrouter.github.io/StartWiz/#terminal) or the individual [download cards](https://batchrouter.github.io/StartWiz/#downloads). McpWiz launches each backend as a separate process. `wiz_guide`, `benchwiz_read_report` and `copywiz_sync_preview` work without a backend executable.
+Install the executables you plan to use with the [StoreWiz terminal picker](https://github.com/BatchRouter/StoreWiz#terminal-picker) or the individual [download cards](https://batchrouter.github.io/StartWiz/#downloads). McpWiz launches each backend as a separate process. `wiz_guide`, `benchwiz_read_report` and `copywiz_sync_preview` work without a backend executable.
 
 | Backend | Executable | Release used in the stdio tests |
 | --- | --- | --- |
@@ -110,7 +110,7 @@ Install the executables you plan to use with the [StoreWiz terminal picker](http
 
 On Windows these binaries have the `.exe` extension. On Linux and macOS, if a shell installer puts the command in `~/.local/bin`, run `export PATH="$HOME/.local/bin:$PATH"` before launching a terminal client. Verify the backend by running its executable with `--help`.
 
-GUI hosts may launch with a different PATH from your terminal. Use an absolute executable override such as `--grepwiz /home/sam/.local/bin/gwz`. For `startwiz_plan`, install or extract the standalone `startwiz` binary and use `--startwiz` if your client cannot find it. This legacy CLI plans from its bundled catalog. For current releases, check the StartWiz directory or use `storewiz --terminal`. If a CLI is bundled inside a macOS application, use the full path to its CLI binary. [Client examples](clients.md#backend-location)
+GUI hosts may launch with a different PATH from your terminal. Use an absolute executable override such as `--grepwiz /home/sam/.local/bin/gwz`. For `startwiz_plan`, install or extract the standalone `startwiz` binary and use `--startwiz` if your client cannot find it. This legacy CLI plans from its bundled catalog. For current releases, check the StartWiz directory or use the [StoreWiz terminal picker](https://github.com/BatchRouter/StoreWiz#terminal-picker). On Windows, follow the PowerShell example there to run StoreWiz by its full path and wait for the prompts. If a CLI is bundled inside a macOS application, use the full path to its CLI binary. [Client examples](clients.md#backend-location)
 
 Backend releases support different architectures. Check each release for your platform. On Windows, the optional desktop launch tools use the standalone Windows 11 x64 previews. Extract each portable archive and point McpWiz at its ordinary app executable. [FileWiz](https://batchrouter.github.io/DocWiz/filewiz/) · [KeyWiz](https://batchrouter.github.io/DocWiz/keywiz/) · [ShellWiz](https://batchrouter.github.io/DocWiz/shellwiz/) · [Desktop configuration](clients.md#enable-desktop-launchers-on-windows)
 
